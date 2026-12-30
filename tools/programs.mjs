@@ -36,6 +36,16 @@ try {
   const ask = (c) => page.eval(`(kalkune.debug(${JSON.stringify(JSON.stringify(c))}), kalkune.answer)`), gd = (code) => ask({ run: code });
   for (const ev of [{ t: 'hurt', by: 1, dmg: 20 }, { t: 'siege', sec: 'home', kind: 'assault', st: 'prep', wave: 0, waves: 3, left: 0, total: 0, lives: 3, next: 90 }]) await gd(`module("net").event.emit(${JSON.stringify(ev)})`);
   for (const key of ['KeyM', 'KeyM']) { await page.key(key, true); await page.key(key, false); await Bun.sleep(2000); }
+  // the grey picture after the own death, the sight of a BTR, a charge on the ground
+  await gd('module("hud").grade(0.6, 0.0)');
+  await gd('module("hud").get("_sight").set("visible", true)');
+  const feet = await gd('player.position'), [x, y, z] = String(JSON.parse(feet).value ?? feet).match(/-?[\d.]+/g).map(Number);
+  await gd(`module("weapons").charges.add({"id": 9001, "by": 0, "fuse": 0.0, "p": [${x - 1}, ${y}, ${z - 1}], "n": [0, 1, 0], "yaw": 0.0})`);
+  await ask({ place: [x, y, z, Math.PI / 4, -0.6] });
+  await Bun.sleep(6000);
+  await gd('module("hud").grade(0.0, 0.0)');
+  await gd('module("hud").get("_sight").set("visible", false)');
+  await gd('module("weapons").charges.remove(9001)');
   await gd('module("menu").open_over_game("settings")');
   await Bun.sleep(3000);
   // the BTR, the other bodies and the far town come after the first picture (game/core/files.gd), and here a frame takes seconds
@@ -48,14 +58,15 @@ try {
   if (await town()) {
     for (const hour of [13, 23]) {
       await gd(`module("environment").set_env({"hour":${hour}.0,"rate":0.0,"weather":"clear"}, true, false)`);
-      for (let i = 0; i < 4; i++) { await ask({ place: [-36, 60, -44, i * Math.PI / 2, -0.1] }); await Bun.sleep(1500); }
+      // the last place is near enough to the far town for its own ground and the water of the river in the picture of the game
+      for (const [x, y, z] of [[-36, 60, -44], [45, 40, -470]]) for (let i = 0; i < 4; i++) { await ask({ place: [x, y, z, i * Math.PI / 2, -0.1] }); await Bun.sleep(1500); }
     }
   } else console.log('programs.mjs: the far town did not come, so its programs are not in the file');
   const n = await page.eval('kalkune.programs.used.length');
   const programs = mark(JSON.parse(await page.eval('JSON.stringify(kalkune.programs.used)'))), file = Buffer.from(await pack(programs));
   const bad = [...new Set(page.faults)];      // a world with a hole has not all programs
   if (bad.length) throw new Error(`the page has ${bad.length} faults: ${bad.slice(0, 5).map((t) => t.slice(0, 200)).join('; ')}`);
-  if (n < 140) throw new Error(`only ${n} programs, about 146 are normal: the page ended before the whole world was in its picture`);
+  if (n < 147) throw new Error(`only ${n} programs, about 152 are normal: the page ended before the whole world was in its picture`);
   const [texts, slow] = await page.eval(`((slow) => { const all = [...new Set([...sources, ...kalkune.programs.used.flatMap((p) => p.slice(0, 2))])]; return [all.length, all.filter(slow).map((t) => t.split('\\n').find(slow))]; })(${slowMath})`);
   if (slow.length) throw new Error(`${slow.length} shaders call isnan() or isinf() (tools/fastMath.mjs says why not): ${slow[0]}`);
   await Bun.write(join(ROOT, 'programs.bin'), file);

@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-31
+
+- The first own charge, the own death, the sight of the BTR and the far town do not hold the picture any more. [Details](changelog/2026-12-31-programs-of-a-long-game.md)
+
 ## 2026-12-30
 
 - The grass knows the height of the ground again after a tile of the town comes or goes. [Details](changelog/2026-12-30-late-frames-in-a-drive.md)
