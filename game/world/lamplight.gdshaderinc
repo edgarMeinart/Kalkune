@@ -122,10 +122,10 @@ vec3 lamp_surface(vec3 at, vec3 face, vec3 n, vec3 v, vec3 color, float rough, f
 			vec4 light_at = texelFetch(lamp_data, ivec2(6, i - cap - 1), 0), rooms = texelFetch(lamp_data, ivec2(7, i - cap - 1), 0);
 			if (any_lamp) on = (ab.x > 0.5 && any(equal(rooms, vec4(ab.x)))) || (ab.y > 0.5 && any(equal(rooms, vec4(ab.y))));
 			else if (outside) air = mod(light_at.w, 2.0) > 0.5;
-			else on = light_at.w > 1.5;
+			else on = mod(light_at.w, 4.0) > 1.5;
 			float w = 1.0 - d2 * d2 / (s.w * s.w * s.w * s.w);
 			c = light_at.rgb * (w * w / max(d2, 0.04));
-			c /= 1.0 + max(c.r, max(c.g, c.b)) / FLASH_CAP;
+			c /= 1.0 + max(c.r, max(c.g, c.b)) / (light_at.w > 3.5 ? min(6.0, FLASH_CAP) : FLASH_CAP);      // a torch is a point 1.5 m before the eye: a person at 2 m was 0.5 m from it, and his dark coat was white
 		} else {
 			if (i >= 2) {
 				vec4 out_light = texelFetch(lamp_data, ivec2(4, row), 0);
@@ -175,7 +175,7 @@ vec3 lamp_yard(vec3 p) {
 		if ((flash && mod(c.w, 2.0) < 0.5) || lamp_behind(s.xyz, p)) continue;
 		float q = 1.0 - d2 * d2 / (r2 * r2);
 		c.rgb *= q * q / max(d2, flash ? 0.04 : 0.01);
-		if (flash) c.rgb /= 1.0 + max(c.r, max(c.g, c.b)) / FLASH_CAP;
+		if (flash) c.rgb /= 1.0 + max(c.r, max(c.g, c.b)) / (c.w > 3.5 ? min(6.0, FLASH_CAP) : FLASH_CAP);
 		sum += c.rgb * mix(max(l.y, 0.0) / sqrt(max(d2, 1e-4)), 0.5, 0.4);
 	}
 	return sum;
