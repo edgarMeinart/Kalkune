@@ -308,6 +308,8 @@ func _before_draw() -> void:
 	_follow()
 	var weapons := _world.module(&"weapons")
 	var scope: Scope = weapons.scope if weapons else null
+	if environment.rests():      # under the map no question runs: with old answers all that houses hide was drawn again when the map closed
+		return
 	_hold = maxi(0, _hold - 1)
 	var held := not enabled or _hold > 0 or (scope and scope.active) or _opens(camera.global_position)
 	var size: Vector2i = environment.view.size
