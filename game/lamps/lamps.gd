@@ -49,7 +49,7 @@ const FLASHES := {
 	"c4": {"color": 0xffe2b0, "power": 900.0, "range": 40.0, "life": 0.14, "tail": {"color": 0xff7a2a, "power": 160.0, "life": 0.9}},
 	"arc": {"color": 0xc4d6ff, "power": 8.0, "range": 4.0, "life": 0.07}, "rico": {"color": 0xffd08a, "power": 1.5, "range": 2.5, "life": 0.04},
 	"glance": {"color": 0xffc070, "power": 30.0, "range": 8.0, "life": 0.12}, "headlight": {"color": 0xfff0d0, "power": 30.0, "range": 16.0, "hold": true},
-	"torch": {"color": 0xfff1d6, "power": 26.0, "range": 14.0, "hold": true},
+	"torch": {"color": 0xfff1d6, "power": 26.0, "range": 14.0, "hold": true, "soft": true},
 	"frag": {"color": 0xffe6b8, "power": 260.0, "range": 20.0, "life": 0.07, "tail": {"color": 0xff8a3a, "power": 30.0, "life": 0.25}},
 	"shoplamp": {"color": 0xffb060, "power": 9.0, "range": 9.0, "flicker": 0.06, "hold": true}, "kpvt": {"color": 0xffc27a, "power": 34.0, "range": 18.0, "life": 0.07},
 	"handflare": {"color": 0xff1a0c, "power": 32.0, "range": 20.0, "flicker": 0.22, "hold": true},
@@ -1009,7 +1009,7 @@ func _short_lights(delta: float, eye: Vector3) -> float:
 	for i in mini(FX_MAX, _flashes.size()):
 		var f := _flashes[i]
 		_cell(5, i, Vector4(f.position.x, f.position.y, f.position.z, f.def.range))
-		_cell(6, i, Vector4(f.color.x, f.color.y, f.color.z, f.open))
+		_cell(6, i, Vector4(f.color.x, f.color.y, f.color.z, f.open + (4 if f.def.has("soft") else 0)))      # soft: a low limit near it (lamplight.gdshaderinc)
 		_cell(7, i, f.rooms)
 	return glow
 

@@ -6,12 +6,15 @@ extends Node3D
 const LASER_RANGE := 120.0
 const BEAM := 3.0
 const TORCH_REACH := 5.0
+const BEFORE := 0.45             ## m from the middle of a person to the light of the own torch before him
+const LONGER := 3.0              ## m in a second that this light goes out again when he is gone
 
 class Holder:
 	var laser := false
 	var dot: MeshInstance3D
 	var beam: MeshInstance3D
 	var light: Object
+	var reach := INF              ## m from the eye to the light, for the own torch
 	var seen := true
 
 var combat: Combat
@@ -82,6 +85,9 @@ func show_device(id: int, laser: bool, from: Vector3, eye: Vector3, way: Vector3
 	if body:
 		d = body.dist
 	if not laser:
+		if own:
+			h.reach = minf(reach_to(eye, way, reach, people()), h.reach + LONGER * get_process_delta_time())
+			reach = h.reach
 		var at := eye + way * maxf(0.3, minf(reach, d - 0.4))
 		if h.light:
 			h.light.position = at
@@ -104,6 +110,41 @@ func show_device(id: int, laser: bool, from: Vector3, eye: Vector3, way: Vector3
 	mesh.surface_set_color(Color.BLACK)
 	mesh.surface_add_vertex(from + to * minf(BEAM, length) / maxf(length, 1e-3))
 	mesh.surface_end()
+
+
+## How far from the eye the light of the own torch stands: before each of `feet` that is near in the view. The light is a point. Behind somebody
+## it shone on his far side, and the player saw a black figure.
+static func reach_to(eye: Vector3, way: Vector3, reach: float, feet: PackedVector3Array) -> float:
+	var flat := Vector2(way.x, way.z)
+	if flat.length() < 0.3:                # he looks at the ground or into the sky
+		return reach
+	flat = flat.normalized()
+	for at in feet:
+		var to := Vector2(at.x - eye.x, at.z - eye.z)
+		var ahead := to.dot(flat)
+		if ahead > 0.0 and ahead - BEFORE < reach and absf(to.cross(flat)) < 0.3 + ahead and absf(at.y + 1.0 - eye.y) < 2.0:
+			reach = ahead - BEFORE
+	return reach
+
+
+## The feet of all who can stand before the own torch.
+func people() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var players := combat.world.module(&"players")
+	if players:
+		for p: Dictionary in players.living():
+			if not p.get("seat"):
+				out.append(p.feet)
+	var folk := combat.world.module(&"folk")
+	if folk:
+		for n: Survivor in folk.all.values():
+			out.append(n.position)
+	var zombies := combat.world.module(&"zombies")
+	if zombies:
+		for z: Zombie in zombies.all.values():
+			if z.mode != ZombieKinds.Mode.HIDDEN and z.mode != ZombieKinds.Mode.DEAD:
+				out.append(z.draw)
+	return out
 
 
 ## After the calls of a frame: the devices that are off now go out.

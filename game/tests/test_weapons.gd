@@ -554,6 +554,18 @@ func test_what_falls_into_a_hole_of_the_dead() -> bool:
 	return true
 
 
+func test_the_light_of_the_torch_stands_before_a_person_who_is_near() -> bool:
+	var eye := Vector3(0, 1.63, 0)
+	var north := Vector3(0, 0, -1)
+	var reach := func(at: Vector3) -> float: return Devices.reach_to(eye, north, 1.5, PackedVector3Array([at]))
+	t.equal(snappedf(reach.call(Vector3(0.3, 0, -1.1)), 0.01), 0.65, "between the eye and a friend at 1.1 m, not behind him")
+	t.equal(snappedf(reach.call(Vector3(0.3, 0, -3.0)), 0.01), 1.5, "one at 3 m changes nothing")
+	t.equal(snappedf(reach.call(Vector3(0.3, 0, 1.1)), 0.01), 1.5, "nor does one behind the back")
+	t.equal(snappedf(reach.call(Vector3(2.0, 0, -1.1)), 0.01), 1.5, "or far to the side")
+	t.equal(snappedf(reach.call(Vector3(0.0, -2.8, -1.1)), 0.01), 1.5, "or on the storey below")
+	return true
+
+
 func test_a_module_changes_the_gun_and_no_magazine_is_filled() -> bool:
 	await _start()
 	_guns.select(1)
