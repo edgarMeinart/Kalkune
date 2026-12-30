@@ -40,6 +40,9 @@ func test_the_log_tells_the_trials() -> bool:
 	_play(size, 60.0, 12.0, 25.0, -1)
 	t.equal(size.told(), "work=25.0 card=0.0 smaller=0/1", "only the processor is slow")
 	t.equal(size.told(), "work=0.0 card=0.0 smaller=0/0", "each line counts anew")
+	for i in 20:
+		size.step(1.0, 1.0, false, func() -> Array: return [0.0, 900.0])
+	t.equal(size.told(), "work=0.0 card=0.0 smaller=0/0", "the loading is no play")
 	_play(size, 120.0, 25.0, 8.0, -1)
 	t.check(size.told().begins_with("work=8.0 card=0.0 smaller=1/"), "only the card is slow")
 	return true

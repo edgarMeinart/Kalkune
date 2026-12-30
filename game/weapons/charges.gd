@@ -20,7 +20,7 @@ var combat: Combat
 var all: Dictionary[int, Charge] = {}
 var _now := 0.0
 var _body: ShaderMaterial        ## with the light of the lamps of a room
-var _bright := _shine()          ## it stays: without one of its kind the engine throws the shader away and makes it again for the next charge
+var bright := _shine()          ## it stays: without one of its kind the engine throws the shader away and makes it again for the next charge
 
 
 func _init(weapons: Combat) -> void:
@@ -31,7 +31,7 @@ func _init(weapons: Combat) -> void:
 	paint.roughness = 0.55
 	paint.metallic = 0.2
 	_body = Lit.from(paint)
-	_bright.get_rid()      # a material without a mesh has no shader until somebody asks
+	bright.get_rid()      # a material without a mesh has no shader until somebody asks
 
 
 ## `first`: it was there before this page came.

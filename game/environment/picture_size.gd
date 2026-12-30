@@ -78,9 +78,10 @@ func step(delta: float, most: float, playing: bool, ask: Callable) -> void:
 		_next = ASK
 		var told: Array = ask.call()
 		_page = told[1]
-		_asked += 1
-		_works += _page
-		_cards += told[0] if told[0] > 0.0 else _card if _heard < SILENT else 0.0
+		if playing:      # the loading and the menu are no play
+			_asked += 1
+			_works += _page
+			_cards += told[0] if told[0] > 0.0 else _card if _heard < SILENT else 0.0
 		if told.size() > 2 and told[2]:      # a tile or a program loads: these frames say nothing of the size
 			_stop()
 		if told[0] > 0.0:

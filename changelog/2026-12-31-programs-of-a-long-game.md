@@ -25,3 +25,9 @@ Linux, NVIDIA, Chrome.
 - Tests: `weapons`.
 
 One long wait stays: 42 to 60 ms after a death at the brick works. It was there before, and it is no program. Not measured: a Mac, and how much longer its first visit is with six programs more.
+
+## The texts of the engine
+
+The engine writes up to six texts of a shader when it draws it for the first time. It does so also when the graphics card has the program already. For the river of the far town one frame took 62 ms at the brick works.
+
+The loading now draws a grain of three more materials (`Shaders.grains`): this water, the near ground of the far town and the lamp of the charge. Two runs to the same place wrote no text of the water any more. Tests: `territory`, `weapons`.
