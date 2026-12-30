@@ -223,7 +223,7 @@ func warm_up() -> void:
 	var flame := MuzzleFlash.new(true, 1)
 	flame.hold()
 	specks.add_child(flame)
-	for m: Material in [shots.material_override, _arc.material_override]:
+	for m: Material in [shots.material_override, _arc.material_override, charges.bright]:
 		var speck := GunModels.disc(1.0)
 		speck.material_override = m
 		specks.add_child(speck)

@@ -118,6 +118,16 @@ func prepare(size: Vector2i, frame: Signal) -> void:
 	_looked = Vector3.INF
 
 
+## What the picture of the game itself shows of the city when he is near: its ground, the water of the river.
+func of_the_world() -> Array[Material]:
+	var near: Array[Material] = [_water.material_override]
+	for part in _parts:
+		var m: Material = part[0].material_override
+		if part[2] == 0 and part[1] and m not in near:
+			near.append(m)
+	return near
+
+
 func _open(view: SubViewport, eye: Camera3D, near: float) -> void:
 	view.transparent_bg = true
 	view.positional_shadow_atlas_size = 0

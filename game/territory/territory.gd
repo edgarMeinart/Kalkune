@@ -310,6 +310,8 @@ func _start_city() -> void:
 	if environment:
 		environment.feed(made.get_node("Picture"))
 	await made.prepare(_picture_size(), get_tree().process_frame)
+	# the engine writes the texts of a shader at its first draw call, 60 ms for these two: not in a drive to the river
+	await Shaders.grains(self, _world.player.camera, made.of_the_world(), [])
 	city = made
 	Files.over(&"city")
 
