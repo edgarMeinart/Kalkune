@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-30
 
+- A drive through the town has about a third fewer late frames: the grass and the inside of the houses share their work between the frames. [Details](changelog/2026-12-30-late-frames-in-a-drive.md)
 - The first shot under a street lamp at night does not stop the picture any more, and no blast or fire does. [Details](changelog/2026-12-30-late-programs.md)
 - A fight on foot against 40 to 60 zombies is faster: those behind the first ones think less often, and come as fast as before. [Details](changelog/2026-12-30-fight-on-foot.md)
 - A first visit is 6 s shorter: the graphics card gets less to prepare and does not wait for the page. [Details](changelog/2026-12-30-program-queue.md)

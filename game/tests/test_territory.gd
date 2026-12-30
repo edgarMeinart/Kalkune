@@ -207,6 +207,36 @@ func test_court_of_a_house_is_outside() -> bool:
 	return true
 
 
+func test_the_works_of_the_houses_do_not_meet_in_one_frame() -> bool:
+	await _start()
+	var all: TownHouses = _land.houses
+	var eye := Vector3(5000, 0, 5000)
+	var made: Array[TownHouses.House] = []
+	for far: float in [40.0, 5.0, 20.0, 30.0]:
+		var house := TownHouses.House.new()
+		house.id = 900000 + int(far)
+		house.box = AABB(eye + Vector3(far, -1, 0), Vector3(4, 4, 4))
+		house.panes = PackedFloat32Array([eye.x + far, 1.5, eye.z, 0, 1, 1.2, 1.4, 0])
+		all.houses[house.id] = house
+		made.append(house)
+	var solid := func() -> Array: return made.map(func(h: TownHouses.House) -> bool: return h.pane_body != null)
+	all._plan(eye)
+	t.equal(solid.call(), [false, true, false, false], "only the house beside him does not wait")
+	for title: StringName in [&"plan", &"fixtures"]:
+		all._timers[title] = INF
+	for want: Array in [[false, true, true, false], [false, true, true, true], [true, true, true, true]]:
+		all._fixtures_dirty = true
+		all.update(0.0, eye)
+		t.equal([solid.call(), all._fixtures_dirty], [want, true], "one house in a frame, the nearest first, and the lamps wait")
+	all.update(0.0, eye)
+	t.equal(all._fixtures_dirty, false, "then the lamps")
+	for house in made:
+		house.pane_body.queue_free()
+		all.houses.erase(house.id)
+	all._timers.clear()
+	return true
+
+
 func test_switch_pane_and_lamp() -> bool:
 	await _start()
 	await _go(-2, -298)

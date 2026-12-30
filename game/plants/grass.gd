@@ -13,6 +13,8 @@ const REACH: Array[float] = [6.0, 20.0, 48.0]
 const RING := 13                          ## patches round the camera
 const MOVED := 1.0                        ## m: a new list of patches
 const TURNED := 0.985
+const RAYS := 3                           ## heights that one physics step measures: a row of new patches in one step was a long frame
+const AGAIN := 1000                       ## ms until it looks once more for the ground of a patch that has none
 const DENSITY := {"k16_grass": 1.0, "k16_town_grass": 1.0, "k16_park_floor": 0.22, "k16_sands_turf": 0.45}
 const LIFT_AO := Vector2(1.6, 1.15)
 const BOX16 := [0.0, 0.0, 62.4, 11.8]
@@ -31,6 +33,11 @@ var _nodes: Array[MultiMeshInstance3D] = []
 var _grounds: Dictionary[String, Node3D] = {}
 var _cells: Array[Vector2i] = []
 var _heights: Dictionary[Vector2i, float] = {}
+var _ages: Dictionary[Vector2i, int] = {}      # the state of the ground when a height was measured
+var _age := 0
+var _none: Dictionary[Vector2i, int] = {}      # no ground there: when to look again (ms)
+var _asks: Array[Vector2i] = []                # patches to measure, the farthest first
+var _again := false                            # a height came that the list of the patches did not know
 var _middle := Vector2.INF
 var _base := 0.0                      # the height (m) round which the map was drawn: it holds only what is near it
 var _dirty := true
@@ -102,7 +109,9 @@ func setup(world: World, pack: Pack) -> void:
 		_nodes.append(node)
 	for i in range(-RING, RING + 1):
 		for k in range(-RING, RING + 1):
-			_cells.append(Vector2i(i, k))
+			if Vector2(maxi(absi(i) - 1, 0), maxi(absi(k) - 1, 0)).length() * PATCH < REACH[2]:
+				_cells.append(Vector2i(i, k))
+	_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.length_squared() < b.length_squared())
 	add_ground("site", world.site.lawn)
 	for node in world.site.get_children():
 		if node is MeshInstance3D and node.material_override and node.material_override.resource_name == "k16_grass":
@@ -112,7 +121,9 @@ func setup(world: World, pack: Pack) -> void:
 
 ## A crater is there, or the ground is whole again.
 func ground_changed() -> void:
-	_heights.clear()
+	_age += 1
+	_none.clear()
+	_again = true
 
 
 ## The mean colour of a material of the site (linear).
@@ -241,18 +252,27 @@ func _bake(eye: Vector3) -> void:
 	_dirty = false
 
 
-## The height of the ground in the middle of a patch: only for the distance to it.
-func _height(cell: Vector2i, eye: Vector3) -> float:
-	if _heights.has(cell):
-		return _heights[cell]
+## The height of the ground in the middle of a patch: only for the distance to it. `guess` = that of its neighbour, until its own is measured.
+func _height(cell: Vector2i, guess: float) -> float:
+	if _ages.get(cell, -1) != _age and Time.get_ticks_msec() >= _none.get(cell, 0):
+		_asks.append(cell)
+	return _heights.get(cell, guess)
+
+
+func _measure(cell: Vector2i, eye: Vector3) -> void:
 	var p := Vector3((cell.x + 0.5) * PATCH, 0, (cell.y + 0.5) * PATCH)
 	var hit := _world.ray(Vector3(p.x, eye.y + 40.0, p.z), Vector3(p.x, eye.y - 40.0, p.z), Site.LAYER_WORLD)
 	if hit.is_empty():
-		return eye.y - 1.6
+		_none[cell] = Time.get_ticks_msec() + AGAIN
+		return
 	if _heights.size() > 4000:
 		_heights.clear()
+		_ages.clear()
+		_none.clear()
+	if absf(_heights.get(cell, INF) - hit.position.y) > 0.5:
+		_again = true
 	_heights[cell] = hit.position.y
-	return hit.position.y
+	_ages[cell] = _age
 
 
 func _process(_delta: float) -> void:
@@ -285,7 +305,10 @@ func _physics_process(_delta: float) -> void:
 	while near.size() < 4:
 		near.append(Vector4(1e6, 1e6, 1, 0))
 	_blades.set_shader_parameter("pressed", near)
-	if eye.distance_squared_to(_eye) > MOVED * MOVED or way.dot(_way) < TURNED:
+	for _n in mini(RAYS, _asks.size()):
+		_measure(_asks.pop_back(), eye)
+	if eye.distance_squared_to(_eye) > MOVED * MOVED or way.dot(_way) < TURNED or (_again and _asks.is_empty()):
+		_again = false
 		_eye = eye
 		_way = way
 		_place(eye, way, camera)
@@ -298,6 +321,8 @@ func _place(eye: Vector3, way: Vector3, camera: Camera3D) -> void:
 	var half := atan(tan(deg_to_rad(camera.fov) / 2.0) * Vector2(size.x / size.y, 1.0).length()) + 0.18
 	var cell := Vector2i(floori(eye.x / PATCH), floori(eye.z / PATCH))
 	var counts: Array[int] = [0, 0, 0]
+	var guess := eye.y - 1.6
+	_asks.clear()
 	for c in _cells:
 		var at := cell + c
 		var x := at.x * PATCH
@@ -305,7 +330,8 @@ func _place(eye: Vector3, way: Vector3, camera: Camera3D) -> void:
 		var plain := Vector2(maxf(maxf(x - eye.x, 0.0), eye.x - x - PATCH), maxf(maxf(z - eye.z, 0.0), eye.z - z - PATCH)).length()
 		if plain >= REACH[2]:
 			continue
-		var y := _height(at, eye)
+		var y := _height(at, guess)
+		guess = y
 		var d := Vector2(plain, maxf(0.0, absf(eye.y - y) - 2.0)).length() - MOVED
 		if d >= REACH[2]:
 			continue
@@ -316,6 +342,7 @@ func _place(eye: Vector3, way: Vector3, camera: Camera3D) -> void:
 		var level := 0 if d < REACH[0] else 1 if d < REACH[1] else 2
 		_levels[level].set_instance_transform(counts[level], Transform3D(Basis(), Vector3(x, 0, z)))
 		counts[level] += 1
+	_asks.reverse()
 	for i in 3:
 		_levels[i].visible_instance_count = counts[i]
 		_nodes[i].visible = counts[i] > 0

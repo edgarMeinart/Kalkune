@@ -66,6 +66,37 @@ func test_the_map_of_the_grass_is_drawn_from_its_new_place() -> bool:
 	return true
 
 
+func test_the_grass_measures_the_ground_in_small_steps() -> bool:
+	await _start()
+	var grass: Node = _p.grass
+	var eye := grass.get_viewport().get_camera_3d().global_position
+	grass._heights.clear()
+	grass._ages.clear()
+	grass._none.clear()
+	grass._eye = Vector3.INF
+	var most := 0
+	for i in 400:
+		var before: int = grass._ages.size()
+		await (t as SceneTree).physics_frame
+		most = maxi(most, grass._ages.size() - before)
+	t.equal(most, grass.RAYS, "heights in one step")
+	t.check(grass._asks.is_empty() and grass._ages.size() > 200, "all patches round him are measured: %d" % grass._ages.size())
+	var wrong := 0
+	for cell: Vector2i in grass._heights:
+		var p := Vector3((cell.x + 0.5) * grass.PATCH, eye.y, (cell.y + 0.5) * grass.PATCH)
+		wrong += int(absf(_world.ray(p + Vector3.UP * 40.0, p + Vector3.DOWN * 40.0, Site.LAYER_WORLD).position.y - grass._heights[cell]) > 0.01)
+	t.equal(wrong, 0, "heights that are not those of the ground")
+	var known: int = grass._heights.size()
+	grass.ground_changed()
+	await (t as SceneTree).physics_frame
+	await (t as SceneTree).physics_frame
+	t.equal(grass._heights.size(), known, "a crater: the old heights hold until the new ones are there")
+	await _frames(4.0)
+	var cell := Vector2i(floori(eye.x / grass.PATCH), floori(eye.z / grass.PATCH))
+	t.equal([grass._ages[cell], grass._asks.size()], [grass._age, 0], "and all are measured again")
+	return true
+
+
 func test_a_btr_fells_a_tree_and_the_server_hears_of_it() -> bool:
 	await _start()
 	var tree := _tree(0.15, 0.3)

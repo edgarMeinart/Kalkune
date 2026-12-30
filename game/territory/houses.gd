@@ -14,6 +14,7 @@ const LOAD_R := 45.0
 const UNLOAD_R := 65.0
 const INFLIGHT := 2
 const PANES_R := 60.0
+const PANES_NOW := 10.0      ## m: so near a house does not wait for its turn
 const DOOR_FAR := 60.0
 const LAMP_FAR := 40.0
 const HOLE_FAR := 150.0
@@ -170,6 +171,7 @@ var _asked := 0
 var _rooms_dirty := false
 var _panes_dirty := false
 var _fixtures_dirty := false
+var _glazing: Array[House] = []      # their panes become solid, the nearest first, one house in a frame
 var _doors_dirty := false
 var _timers: Dictionary[StringName, float] = {}
 var _queue: Array[Room] = []
@@ -494,10 +496,14 @@ func _relight(r: Room, now: float) -> void:
 func _plan(eye: Vector3) -> void:
 	var best: Interior = null
 	var near := LOAD_R
+	var glazing: Array[Array] = []
 	for house: House in houses.values():
 		var far := _far(house.box, eye)
 		if far < PANES_R and house.pane_body == null and not house.panes.is_empty():
-			_solid_panes(house)
+			if far < PANES_NOW:
+				_solid_panes(house)
+			else:
+				glazing.append([far, house])
 		elif far > PANES_R + 20.0 and house.pane_body:
 			house.pane_body.queue_free()
 			house.pane_body = null
@@ -510,6 +516,8 @@ func _plan(eye: Vector3) -> void:
 			elif d < near and c.tile == null and not c.asked and Time.get_ticks_msec() >= c.again:
 				near = d
 				best = c
+	glazing.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	_glazing.assign(glazing.map(func(g: Array) -> House: return g[1]))
 	if best and _asked < INFLIGHT:
 		best.asked = true
 		_asked += 1
@@ -645,34 +653,33 @@ func _draw_doors(eye: Vector3) -> void:
 
 
 func _draw_fixtures(eye: Vector3) -> void:
+	var rows: Dictionary[String, Array] = {}      # kind -> the rows of each of its parts
 	for kind in _fixtures:
-		var list: Array = _fixtures[kind]
-		var rows: Array[Array] = []
-		for _k in list:
-			rows.append([])
-		for house: House in houses.values():
-			if _far(house.box, eye) > LAMP_FAR:
+		rows[kind] = _fixtures[kind].map(func(_part: Array) -> Array[Array]: return [] as Array[Array])
+	for house: House in houses.values():
+		if _far(house.box, eye) > LAMP_FAR:
+			continue
+		for r in house.rooms:
+			if not r.shown:
 				continue
-			for r in house.rooms:
-				if not r.shown or (not r.has_switch if kind == "switch" else r.kind != kind or not r.fixture):
-					continue
-				var at := r.switch_at if kind == "switch" else r.at
-				if at.distance_to(eye) > LAMP_FAR or sdf(at) < 0.05:
-					continue
-				var bare: bool = kind != "switch" and r.def.has("bulb") and broken_lamps.has(r.key)
-				var place := Transform3D(Basis(Vector3.UP, r.switch_turn if kind == "switch" else 0.0), at)
-				for k in list.size():
-					var part: String = list[k][0]
-					if (part == "glowon" and not r.lit) or (part == "glowoff" and (r.lit or bare)) or (part == "glass" and bare):
-						continue
-					var m: Transform3D = place * list[k][2]
-					if part == "key":
-						m = m * Transform3D(Basis(Vector3.RIGHT, -KEY_TILT if r.on else KEY_TILT))
-					rows[k].append([m, Color.WHITE, float(r.number)])
-		for k in list.size():
-			var own: Array[Array] = []
-			own.assign(rows[k])
-			_fill(list[k][1], own)
+			if r.fixture and rows.has(r.kind) and r.at.distance_to(eye) <= LAMP_FAR and sdf(r.at) >= 0.05:
+				_put_fixture(rows[r.kind], _fixtures[r.kind], Transform3D(Basis.IDENTITY, r.at), r, r.def.has("bulb") and broken_lamps.has(r.key))
+			if r.has_switch and rows.has("switch") and r.switch_at.distance_to(eye) <= LAMP_FAR and sdf(r.switch_at) >= 0.05:
+				_put_fixture(rows["switch"], _fixtures["switch"], Transform3D(Basis(Vector3.UP, r.switch_turn), r.switch_at), r, false)
+	for kind in _fixtures:
+		for k: int in _fixtures[kind].size():
+			_fill(_fixtures[kind][k][1], rows[kind][k])
+
+
+func _put_fixture(rows: Array, parts: Array, place: Transform3D, r: Room, bare: bool) -> void:
+	for k in parts.size():
+		var part: String = parts[k][0]
+		if (part == "glowon" and not r.lit) or (part == "glowoff" and (r.lit or bare)) or (part == "glass" and bare):
+			continue
+		var m: Transform3D = place * parts[k][2]
+		if part == "key":
+			m = m * Transform3D(Basis(Vector3.RIGHT, -KEY_TILT if r.on else KEY_TILT))
+		rows[k].append([m, Color.WHITE, float(r.number)])
 
 
 # ---------------------------------------------------------------- panes, lamps, holes
@@ -1168,8 +1175,14 @@ func _physics_process(delta: float) -> void:
 
 
 func update(delta: float, eye: Vector3) -> void:
-	if _due(&"plan", 0.2):
+	var busy := _due(&"plan", 0.2)      # one large work in a frame
+	if busy:
 		_plan(eye)
+	elif _glazing:
+		var next: House = _glazing.pop_front()
+		if houses.get(next.id) == next and next.pane_body == null:
+			_solid_panes(next)
+			busy = true
 	# the schedule of the lamps, some rooms in each frame
 	if _queue.is_empty() and _due(&"rooms", 1.0):
 		for house: House in houses.values():
@@ -1191,10 +1204,10 @@ func update(delta: float, eye: Vector3) -> void:
 	if _due(&"fixtures", 1.0):
 		_fixtures_dirty = true
 		_doors_dirty = true
-	if _fixtures_dirty:
+	if _fixtures_dirty and not busy:
 		_fixtures_dirty = false
 		_draw_fixtures(eye)
-	elif _doors_dirty:
+	elif _doors_dirty and (not busy or _moving):      # a door that turns moves in each frame
 		_doors_dirty = false
 		_draw_doors(eye)
 	if _due(&"dry", 1.0):
