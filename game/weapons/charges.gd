@@ -20,6 +20,7 @@ var combat: Combat
 var all: Dictionary[int, Charge] = {}
 var _now := 0.0
 var _body: ShaderMaterial        ## with the light of the lamps of a room
+var _bright := _shine()          ## it stays: without one of its kind the engine throws the shader away and makes it again for the next charge
 
 
 func _init(weapons: Combat) -> void:
@@ -30,6 +31,7 @@ func _init(weapons: Combat) -> void:
 	paint.roughness = 0.55
 	paint.metallic = 0.2
 	_body = Lit.from(paint)
+	_bright.get_rid()      # a material without a mesh has no shader until somebody asks
 
 
 ## `first`: it was there before this page came.
@@ -48,8 +50,7 @@ func add(ev: Dictionary, first := false) -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(0.075, 0.026, 0.05)
 	c.node.add_child(_part(Lit.painted(box), _body, Vector3(0, top + 0.013, 0.02)))
-	c.led = StandardMaterial3D.new()
-	c.led.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	c.led = _shine()
 	var bulb := SphereMesh.new()
 	bulb.radius = 0.005
 	bulb.height = 0.01
@@ -57,8 +58,7 @@ func add(ev: Dictionary, first := false) -> void:
 	bulb.rings = 4
 	c.node.add_child(_part(bulb, c.led, Vector3(0.027, top + 0.027, 0.036)))
 	if c.end > 0.0:
-		var glass := StandardMaterial3D.new()
-		glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var glass := _shine()
 		glass.albedo_color = Color(0.07, 0.016, 0.012)
 		var plate := PlaneMesh.new()
 		plate.size = Vector2(0.056, 0.028)
@@ -94,6 +94,12 @@ func add(ev: Dictionary, first := false) -> void:
 		c.from = combat.view.origin - combat.view.basis.y * 0.25 if c.own else combat.hand_of(int(ev.by), c.mouth)
 		c.fall = 0.0 if not first else 1.0
 		c.node.visible = not first
+
+
+static func _shine() -> StandardMaterial3D:
+	var out := StandardMaterial3D.new()
+	out.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return out
 
 
 func _part(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
