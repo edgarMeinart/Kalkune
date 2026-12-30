@@ -119,7 +119,7 @@ func setup(world: World, pack: Pack) -> void:
 			break
 
 
-## A crater is there, or the ground is whole again.
+## A crater is there, the ground is whole again, or a tile came or went: the old heights hold until the new ones are measured.
 func ground_changed() -> void:
 	_age += 1
 	_none.clear()
@@ -193,7 +193,7 @@ func add_ground(key: String, meshes: Array) -> void:
 	_map.add_child(root)
 	_grounds[key] = root
 	_dirty = true
-	_heights.clear()
+	ground_changed()
 
 
 func remove_ground(key: String) -> void:
@@ -201,7 +201,7 @@ func remove_ground(key: String) -> void:
 		_grounds[key].queue_free()
 		_grounds.erase(key)
 		_dirty = true
-		_heights.clear()
+		ground_changed()
 
 
 ## The vehicles near the camera press the blades down (else they stand in the cabin): [[place, nose, kind], ...].

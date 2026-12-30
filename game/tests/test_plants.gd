@@ -94,6 +94,16 @@ func test_the_grass_measures_the_ground_in_small_steps() -> bool:
 	await _frames(4.0)
 	var cell := Vector2i(floori(eye.x / grass.PATCH), floori(eye.z / grass.PATCH))
 	t.equal([grass._ages[cell], grass._asks.size()], [grass._age, 0], "and all are measured again")
+	for act: Callable in [func() -> void: grass.add_ground("of a test", []), func() -> void: grass.remove_ground("of a test")]:
+		act.call()
+		t.check(grass._heights.has(cell), "a tile comes or goes: the old heights hold")
+		await _frames(4.0)
+		t.equal([grass._ages[cell], grass._asks.size(), grass._heights.size()], [grass._age, 0, grass._ages.size()], "and all are measured again")
+		var open := 0
+		for c: Vector2i in grass._cells:
+			if c.length() <= 10.0 and not grass._none.has(cell + c):
+				open += int(not grass._heights.has(cell + c) or grass._ages[cell + c] != grass._age)
+		t.equal(open, 0, "patches in reach without a measured height")
 	return true
 
 

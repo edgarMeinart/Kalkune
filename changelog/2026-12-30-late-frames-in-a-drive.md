@@ -31,3 +31,7 @@ A flight of 60 s over 1200 m of the town at 20 m/s, the same way each time. Linu
 - Tests: `territory`, `plants`, `lamps`, `doors`.
 
 Not measured: a real drive in a vehicle, and a Mac.
+
+## Repair on the same day
+
+When a tile of the town came or went, the grass lost the heights of its patches and did not measure them again. So it used a guess for the distance to a patch. Now the old heights hold until the new ones are measured, as after a crater. The test `plants` does this with a tile that comes and one that goes.
