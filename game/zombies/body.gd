@@ -148,6 +148,24 @@ func loop(clip: String, rate := 1.0, fade := FADE) -> void:
 	base.rate = rate
 
 
+## The feet must leave the ground at the start of Leap. The page that
+## simulates the hop knows its phase. Others see only the AIR snapshots.
+## Hold the last row if the landing packet is late.
+func flight(phase: float, delta: float, duration: float) -> void:
+	var start := base == null or base.clip != "Leap"
+	loop("Leap", 0.0, 0.08)
+	if phase < 0.0:
+		phase = 0.0 if start else base.time / base.length + delta / duration
+	base.time = minf(phase, 0.9999) * base.length
+
+
+## Keep the knee bend at impact. A full second of recovery with the
+## feet planted would make a moving zombie slide several metres.
+func leave_landing(rate: float) -> void:
+	if shot and shot.clip == "LeapLand" and shot.time >= 0.16 and rate > 0.35:
+		stop(0.11)
+
+
 ## A clip once over the loop. `hold`: it stays at its last pose. Returns its length in s.
 func play(clip: String, rate := 1.0, fade := 0.12, hold := false) -> float:
 	stop(fade)

@@ -1,7 +1,7 @@
 // The rigs of the zombies: the rows of the texture and the table of the large bones say the same as the clip.
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { buildRig, CUTS, LARGE, MOST_ROWS } from '../src/zombieRig.js';
+import { buildRig, distantWeights, CUTS, LARGE, MOST_ROWS } from '../src/zombieRig.js';
 
 const DIR = new URL('../../models/', import.meta.url).pathname;
 const f16 = (h) => { const e = (h >> 10) & 31, m = h & 1023; return (h & 0x8000 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : 2 ** -14 * (m / 1024)); };
@@ -10,6 +10,7 @@ test.skipIf(!existsSync(`${DIR}zombies_fat.glb`))('zombies_fat.glb: 2 looks with
   const out = await buildRig(await Bun.file(`${DIR}zombies_fat.glb`).arrayBuffer());
   const n = new DataView(out).getUint32(0, true), base = (4 + n + 3) & ~3, doc = JSON.parse(new TextDecoder().decode(new Uint8Array(out, 4, n)));
   const half = new Uint16Array(out, base + doc.matrices[0], doc.matrices[1] / 2), poses = new Float32Array(out, base + doc.poses[0], doc.poses[1] / 4), rest = new Float32Array(out, base + doc.rest[0], doc.rest[1] / 4);
+  expect(doc.distantWeights).toBe(true);
   expect(Object.keys(doc.meshes).sort()).toEqual(['z_fat_bare', 'z_fat_bare_1', 'z_fat_bare_2', 'z_fat_shirt', 'z_fat_shirt_1', 'z_fat_shirt_2']);
   expect([Object.keys(doc.clips).length, Object.keys(doc.hits)]).toEqual([29, ['HitChest', 'HitHead']]);
   expect(half.length).toBe(doc.rows * doc.bones.length * 12);
@@ -69,4 +70,36 @@ test.skipIf(!existsSync(`${DIR}clips_thin.bin`))('clips_<rig>.bin: more clips wi
     expect(has.length).toBe({ thin: 5, fem: 5, avg: 2 }[rig] ?? 0);
     for (const n of has) expect(doc.clips[n][2]).toBeCloseTo(ways[n].s, 2);
   }
+});
+
+// A cloth panel, a knee and a small weight on a third joint.
+// The first two bones agree on the first frame and diverge on the second.
+test('distant skin keeps the swinging hem, skips a small bend, and never changes the near mesh', () => {
+  const rest = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const bent = [-1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const pair = pose => Float32Array.from([...rest, ...pose]);
+  const poses = [pair(rest), pair(bent), pair(rest)];
+  const bones = [0, 1, 2, 0];
+  const apply = (level, y, blend) => distantWeights(level, [0, y, 0], bones, blend, poses);
+  const cloth = Float32Array.from([.9, .1, 0, 0]);
+  expect(apply(0, .05, cloth)).toBe(cloth);
+  for (const level of [1, 2]) {
+    expect(apply(level, .9, cloth)).toEqual(cloth);
+    expect(apply(level, .05, cloth)).toEqual(Float32Array.from([1, 0, 0, 0]));
+    expect(apply(level, .05, [.4, .4, .1, .1])).toEqual([.5, .5, 0, 0]);
+    expect(apply(level, .8, [.75, .2, .05, 0])).toEqual([.75 / .95, .2 / .95, 0, 0]);
+  }
+  expect(apply(1, .25, cloth)).toEqual(cloth);
+  expect(apply(2, .25, cloth)).toEqual(Float32Array.from([1, 0, 0, 0]));
+  expect(cloth).toEqual(Float32Array.from([.9, .1, 0, 0]));
+});
+
+test('distant skin sees translation and an influence outside the first slot', () => {
+  const rest = new Float32Array(16), move = rest.slice();
+  move[12] = .7;
+  const poses = [rest, move], bones = [1, 0, 0, 0];
+  const p = [0, 0, 0];
+  expect(distantWeights(2, p, bones, [.18, .82, 0, 0], poses)).toEqual([.18, .82, 0, 0]);
+  expect(distantWeights(2, p, bones, [.08, .92, 0, 0], poses)).toEqual([0, 1, 0, 0]);
+  expect(distantWeights(2, p, bones, [0, 0, 0, 0], poses)).toEqual([0, 0, 0, 0]);
 });

@@ -12,6 +12,7 @@ uniform sampler2D orm_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D glow_map : source_color, filter_linear_mipmap, repeat_enable;
 uniform float glow = 0.0;
+uniform bool distant_weights = false;
 uniform float cutoff = 0.5;
 const int BODY = 0, STUMP = 1, PIECE = 2;
 uniform int form = 0;
@@ -34,9 +35,11 @@ void vertex() {
 		Body body = body_of(int(INSTANCE_CUSTOM.x + 0.5));
 		ivec4 bone = ivec4(CUSTOM0 + 0.5);
 		vec4 weight = CUSTOM1;
-		// a bone is up to 12 reads of a picture for each vertex, in 3 passes. From 9 m on a small part of one more bone does not show, from 24 m on one bone is enough
-		float top = max(max(weight.x, weight.y), max(weight.z, weight.w));
-		if (INSTANCE_CUSTOM.w > 0.5) weight *= step(vec4(INSTANCE_CUSTOM.w > 1.5 ? top : min(0.2, top)), weight);
+		// Only older packs need to drop bones here. The worker now does this once, after testing how the skin moves.
+		if (!distant_weights && INSTANCE_CUSTOM.w > 0.5) {
+			float top = max(max(weight.x, weight.y), max(weight.z, weight.w));
+			weight *= step(vec4(INSTANCE_CUSTOM.w > 1.5 ? top : min(0.2, top)), weight);
+		}
 		weight /= max(dot(weight, vec4(1.0)), 0.001);
 		mat4 m = mat4(0.0), posed = mat4(0.0);
 		int part = 0;

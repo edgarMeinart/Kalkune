@@ -67,6 +67,7 @@ func build(tree: SceneTree, pack: Pack, info: Dictionary, state: Texture2D) -> v
 		out.set_shader_parameter("glow_map", textures[int(m.glow)])
 		out.set_shader_parameter("glow", m.strength)
 		out.set_shader_parameter("cutoff", m.cutoff)
+		out.set_shader_parameter("distant_weights", bool(doc.get("distantWeights", false)))
 		_common(out, matrices, state, flags, joints, frame)
 		materials.append(out)
 	stumps = ShaderMaterial.new()

@@ -75,6 +75,74 @@ async function readClips(data) {
 }
 
 /**
+ * On a distant mesh drop the small influences once, here in the worker.
+ * A weak influence far from its joint can move a loose hem more than a
+ * strong one at the knee. Test the reduced blend on the rig's own poses.
+ */
+export function distantWeights(level, pos, joints, weights, samples, pairs = []) {
+  if (!level || !samples.length) return weights;
+  const out = weights.slice(), limit = level === 1 ? .036 : .096;
+  for (let i = 0, v = 0; i < weights.length; i += 4, v += 3) {
+    const top = Math.max(weights[i], weights[i + 1], weights[i + 2], weights[i + 3]);
+    let cutoff = level === 1 ? Math.min(.2, top) : top;
+    for (;;) {
+      let sum = 0, kept = 0, next = 0;
+      for (let j = i; j < i + 4; j++) {
+        sum += weights[j];
+        if (weights[j] >= cutoff) kept += weights[j];
+        else next = Math.max(next, weights[j]);
+      }
+      if (!next) break;
+      // Redistribute each dropped weight over the bones we keep. Estimate
+      // how far its share of the vertex can move for each pair of bones.
+      let error = 0;
+      for (let a = i; a < i + 4; a++) if (weights[a] >= cutoff) {
+        for (let b = i; b < i + 4; b++) if (weights[b] > 0 && weights[b] < cutoff) {
+          const key = Math.min(joints[a], joints[b]) * samples.length + Math.max(joints[a], joints[b]);
+          const poses = pairs[key] ??= extremes(samples[joints[a]], samples[joints[b]]);
+          let worst = 0;
+          for (let t = 0; t < poses.length; t++) {
+            const d = poses[t];
+            const x = d[0] * pos[v] + d[4] * pos[v + 1] + d[8] * pos[v + 2] + d[12];
+            const y = d[1] * pos[v] + d[5] * pos[v + 1] + d[9] * pos[v + 2] + d[13];
+            const z = d[2] * pos[v] + d[6] * pos[v + 1] + d[10] * pos[v + 2] + d[14];
+            worst = Math.max(worst, x * x + y * y + z * z);
+          }
+          error += Math.sqrt(worst) * weights[a] * weights[b];
+        }
+      }
+      // About two pixels at the beginning of each level (720p, 72 degrees, 9 or 24 m).
+      if (error > limit * kept * sum) {
+        cutoff = next;
+        continue;
+      }
+      for (let j = i; j < i + 4; j++) out[j] = weights[j] >= cutoff ? weights[j] / kept : 0;
+      break;
+    }
+  }
+  return out;
+}
+
+// Keep the pose in which the axes of the two bones point farthest apart
+// for each of x, y and z. Also keep the greatest translation.
+function extremes(a, b) {
+  const result = new Set();
+  for (let c = 0; c < 16; c += 4) {
+    let best = -1, selected = 0;
+    for (let k = c; k < a.length; k += 16) {
+      const x = a[k] - b[k], y = a[k + 1] - b[k + 1], z = a[k + 2] - b[k + 2];
+      const n = x * x + y * y + z * z;
+      if (n > best) { best = n; selected = k - c; }
+    }
+    result.add(selected);
+  }
+  return Array.from(result, start => {
+    const m = new Float32Array(16);
+    for (let i = 0; i < 16; i++) m[i] = a[start + i] - b[start + i];
+    return m;
+  });
+}
+/**
  * @param {ArrayBuffer} data zombies_<rig>.glb
  * @param {ArrayBuffer} [more] clips_<rig>.bin: more clips, and the names of those in `data` that go out or need only 15 rows a second
  * @returns {Promise<ArrayBuffer>} a pack: { bones: [name], info: [bits for the shader], rest: run (16 floats for each bone), rows, matrices: run (half
@@ -129,6 +197,11 @@ export async function buildRig(data, more) {
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) matrices[at + 4 * r + c] = half(m[4 * c + r]);
   };
   const table = {}, additive = {};
+  // Five poses a second and the last of each clip, grouped by bone and still at full precision.
+  const stride = c => Math.max(1, Math.round(.2 * c.fps));
+  const size = plain.reduce((sum, c) => sum + Math.ceil((c.frames - 1) / stride(c)) + 1, 0);
+  const samples = Array.from({ length: count }, () => new Float32Array(16 * size));
+  let offset = 0;
   let row = 0;
   for (const c of plain) {
     table[c.name] = [row, c.frames, c.dur, c.fps];
@@ -136,6 +209,10 @@ export async function buildRig(data, more) {
       const at = pose(c, f / c.fps);
       const skins = at.map((m, i) => multiply(m, Array.from(inverseBind.subarray(16 * i, 16 * i + 16))));
       skins.forEach((m, i) => write(row, i, m));
+      if (f % stride(c) === 0 || f === c.frames - 1) {
+        for (let i = 0; i < count; i++) samples[i].set(skins[i], offset);
+        offset += 16;
+      }
       large.forEach((b, k) => { const m = skins[b]; poses.set([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10], m[12], m[13], m[14]], 12 * (row * LARGE.length + k)); });
     }
   }
@@ -149,17 +226,19 @@ export async function buildRig(data, more) {
     }
   }
 
-  const meshes = {};
+  const meshes = {}, pairs = [];
   for (const node of doc.nodes) {
     if (node.mesh === undefined) continue;
     const p = doc.meshes[node.mesh].primitives[0], at = p.attributes, idx = Uint32Array.from(src.read(p.indices, true));
     const pos = src.read(at.POSITION), nor = src.read(at.NORMAL), uv = src.read(at.TEXCOORD_0), tan = tangents(pos, nor, uv, idx);
     for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];      // Godot: clockwise
-    meshes[node.name] = { pos: pack.add(pos), nor: pack.add(nor), tan: pack.add(tan), uv: pack.add(uv), bones: pack.add(src.read(at.JOINTS_0)), weights: pack.add(src.read(at.WEIGHTS_0)), idx: pack.add(idx), material: p.material };
+    const bones = src.read(at.JOINTS_0), level = node.name.endsWith('_2') ? 2 : node.name.endsWith('_1') ? 1 : 0;
+    const weights = distantWeights(level, pos, bones, src.read(at.WEIGHTS_0), samples, pairs);
+    meshes[node.name] = { pos: pack.add(pos), nor: pack.add(nor), tan: pack.add(tan), uv: pack.add(uv), bones: pack.add(bones), weights: pack.add(weights), idx: pack.add(idx), material: p.material };
   }
   const image = (t) => doc.textures[t.index].extensions?.KHR_texture_basisu?.source ?? doc.textures[t.index].source;
   return pack.finish({
-    bones: names, rows, clips: table, more: Object.fromEntries(added.map((c) => [c.name, c.info])), hits: additive, meshes,
+    bones: names, rows, clips: table, more: Object.fromEntries(added.map((c) => [c.name, c.info])), hits: additive, meshes, distantWeights: true,
     info: names.map((n, i) => PARTS.indexOf(partOf(n)) | (under(i, 'spine_01') ? 16 : 0) | (under(i, 'spine_03') ? 32 : 0) | (CUTS.findIndex((c) => under(i, c)) + 1) << 6),
     rest: pack.add(new Float32Array(bind.flat())), matrices: pack.add(matrices), poses: pack.add(poses),
     materials: doc.materials.map((m) => ({ albedo: image(m.pbrMetallicRoughness.baseColorTexture), orm: image(m.pbrMetallicRoughness.metallicRoughnessTexture), normal: image(m.normalTexture), glow: image(m.emissiveTexture), strength: m.emissiveFactor[0], cutoff: m.alphaCutoff ?? 0.5 })),
