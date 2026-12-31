@@ -70,8 +70,8 @@
    "size": 230789
   },
   "data.tar.gz": {
-   "sha256": "8a5ac561ccf1b0721370cc69cdecf539a7c45a355825bfe6f2a886e747d6e042",
-   "size": 35053357
+   "sha256": "45246ac2148025f7cf16b9ff7908c68124be582458876470011c58fae6c3daf0",
+   "size": 35067355
   },
   "detail_parts.glb": {
    "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
@@ -94,8 +94,8 @@
    "size": 73158656
   },
   "kvartal.glb": {
-   "sha256": "2108ff44e91e6578b85646ad7891ecc48b41f943542359a87a3c7554d4ea2695",
-   "size": 6198156
+   "sha256": "375c44bc93a5dc84f06fba830ebdd1f9fbeb7a4bd6002fc9e7fcfaeaddde4b40",
+   "size": 8069048
   },
   "lights.glb": {
    "sha256": "ca01c67bd0b4f64a415c1f844756e5cfb35f0b6c86f3d213de8c07a954e9ff31",

@@ -536,7 +536,7 @@ func test_the_parts_are_those_of_the_server() -> bool:
 	var n: Array[int] = net.part_counts(meta, kv)
 	t.equal(n.size(), 56, "7 kinds of 8 houses")
 	t.equal(n.slice(0, 7), [444, 492, 358, 324, 20, 80, 320], "house 16")
-	t.equal(n[49], 347, "the doors of the quarter")
+	t.equal(n[49], 435, "the doors of the quarter")
 	return true
 
 

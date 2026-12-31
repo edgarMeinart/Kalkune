@@ -15,7 +15,7 @@ const COLUMNS := 11                       ## of lamp_data (lamplight.gdshaderinc
 ## The last column is a map: which lamps of the yard reach a square of 8 m. The same numbers are in lamplight.gdshaderinc.
 const YARD_AT := Vector2(-24, -260)
 const YARD_CELL := 8.0
-const YARD_W := 32
+const YARD_W := 44
 const YARD_H := 48
 const FX_MAX := 6
 const HALO_MAX := 512
