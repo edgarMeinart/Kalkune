@@ -42,36 +42,36 @@
    "size": 3875976
   },
   "clips_avg.bin": {
-   "sha256": "d900ee735b884f2ea677b2aae97891f3871cf02b9c43296e6da9112534653a99",
-   "size": 253972
+   "sha256": "6bfcdbbe10b8e22dd28911dfe1f513a41c515d18b1b898e6df22683d0d2f471b",
+   "size": 258971
   },
   "clips_brute.bin": {
-   "sha256": "3300bcc3fc7fe79ab5fe987b4fed2f55bf9a54f68e4744d26c5aa8847487840a",
-   "size": 106766
+   "sha256": "1bbdba2546d547c46a4304f6670a56145b13237cd274bf4d3349d09b5f49d11c",
+   "size": 106984
   },
   "clips_fat.bin": {
-   "sha256": "1c33f29385cfd6edc9d1667f443e1233e1c1218380e14bed034e0a00d4ac050d",
-   "size": 81058
+   "sha256": "8e6a14ace506cdbd9c3bb6f86567f91e095884e716a595391cb9752132a47556",
+   "size": 79531
   },
   "clips_fem.bin": {
-   "sha256": "6003843c6f3c3b298de93f321ad8715d80d7826ec96501a6434e6a2ac3683fbf",
-   "size": 288693
+   "sha256": "f612035848276874a2df378f5c2b985f6ab0f538d682b2f35cd81d3760cda210",
+   "size": 294858
   },
   "clips_glutton.bin": {
-   "sha256": "f028f5debcb26afaab6bcd93dfdae98187f54a867b01add444e95565b7bba350",
-   "size": 39061
+   "sha256": "854fbcc125268285a7ab4290402e4e5ccf8b70b3aa4156d8f823bd47cb04267c",
+   "size": 36378
   },
   "clips_siren.bin": {
-   "sha256": "2491ad7122a5f75fcac491f3a73ca33fbee1db3f30a2a3f25a111526bf000df8",
-   "size": 32500
+   "sha256": "c443bbc8c75d5d4459924dbe315d432ea0e6aef9def455bb1fce3bf826774545",
+   "size": 32632
   },
   "clips_thin.bin": {
-   "sha256": "cd68d9ccc1549fb6e5af0f8d130347708af512bbd53bb89cc468b03abe25ebd9",
-   "size": 230789
+   "sha256": "a9a401ad495009a9aee53768d309552f8ca59634fd1756d55fde67dc81a3e1ce",
+   "size": 234411
   },
   "data.tar.gz": {
-   "sha256": "d1b1a987ece2cdcb1c31da5d7fa3a260929c3424def90df8a85e3b7b510a5494",
-   "size": 35067360
+   "sha256": "352ca14dd725cfba235b68a38a4efe4ac5aa3833a928844fa25adf304fa9c6be",
+   "size": 35067648
   },
   "detail_parts.glb": {
    "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
@@ -130,36 +130,36 @@
    "size": 25888160
   },
   "zombies_avg.glb": {
-   "sha256": "c7a816c2db6bd828581f610484cf1ab21b17a6ab743eecc8fe00d363a885a90c",
-   "size": 11393272
+   "sha256": "e5b4e0cb7cf5aa0f3147ae8c60c10006d3c54b24bda559dc5aa913c0005d2e90",
+   "size": 11840552
   },
   "zombies_brute.glb": {
-   "sha256": "c8996385b7aa80f7df43db91bb66900fae21fcfccc54e6dc5a88f72997e0e7de",
-   "size": 5786632
+   "sha256": "4af6f106846287cce7817c3450e3c779646325b4307f270150e872577b54a878",
+   "size": 2416716
   },
   "zombies_fat.glb": {
-   "sha256": "e1c820df167749c3106c3b40d50b2dafcbcac069a48ca1cb96869d18bb9c8e7e",
-   "size": 3882204
+   "sha256": "c21d948bc5345b59aa4933975dbd87568d448774cff39bf18b350fd7a5a85876",
+   "size": 4021820
   },
   "zombies_fem.glb": {
-   "sha256": "bc99c3fcfd671f215deea42ebb14735b785ef046d2a0adae4ab1cc1090d2cc56",
-   "size": 5833792
+   "sha256": "6c442cf3094a360cf51323da940a1ff85056513eb96a8876329fb4e009aa7c0f",
+   "size": 6144704
   },
   "zombies_glutton.glb": {
-   "sha256": "ca9547b441a98b1ad787979ed7a91c11591ddde9dd57afa7f49bd386139c1b74",
-   "size": 6183992
+   "sha256": "2556b807ab197b1f76a34e8a027d085a310a1e3073905aae2c38eb45f49afe9e",
+   "size": 2538484
   },
   "zombies_gore.glb": {
    "sha256": "6f148c5e6519b0035f4f78b718b3a6fa1d3e05a44974c5beb89e2e27e61f0ba6",
    "size": 1552876
   },
   "zombies_siren.glb": {
-   "sha256": "fbce4b67a0618e7ebb1de9a99b94fc005a1113d7dd3c613858cb3df6f7012de8",
-   "size": 4429356
+   "sha256": "80a6c9bc24aca72f00973f78f29e3934e7765ca7d7fecbe056a3d348cf54f5a6",
+   "size": 2003292
   },
   "zombies_thin.glb": {
-   "sha256": "605d57ceb608057dc047e394a4d9deb79d75ce72b2ac1b42ec09d13e5cbb90a1",
-   "size": 5409924
+   "sha256": "089220cac9bb63cec5837ef15fc260a26ea863727ae93b4cc880c077043845f8",
+   "size": 5635632
   }
  }
 }

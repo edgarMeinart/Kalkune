@@ -5,8 +5,8 @@ extends RefCounted
 const NEAR := 0.012
 const STAIR := Color(0.5535, 0.6427, 0.6136)
 const STAIR_N := Color(0.5000, 0.5000, 0.9994)
-const BODY := Color(0.3770, 0.2852, 0.2213)
-const BODY_N := Color(0.4975, 0.5013, 0.9893)
+const BODY := Color(0.3207, 0.2258, 0.1802)
+const BODY_N := Color(0.4984, 0.5028, 0.9854)
 
 var t: Object
 
