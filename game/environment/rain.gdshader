@@ -11,12 +11,12 @@ uniform float strength = 0.0;
 uniform float snow = 0.0;
 uniform float part = 1.0;                 // the part of the drops
 uniform float day = 1.0;
-uniform vec4 row[60];                     // the turned roofs: middle, axis
-uniform vec4 row_size[60];                // half length, half depth, the height of the roof
+uniform vec4 row[76];                     // the turned roofs: middle, axis
+uniform vec4 row_size[76];                // half length, half depth, the height of the roof
 varying float alpha;
 
 bool in_row(vec3 p) {
-	for (int i = 0; i < 60; i++) {
+	for (int i = 0; i < 76; i++) {
 		vec2 d = p.xz - row[i].xy, a = row[i].zw;
 		if (abs(dot(d, a)) < row_size[i].x && abs(dot(d, vec2(-a.y, a.x))) < row_size[i].y && p.y < row_size[i].z) return true;
 	}

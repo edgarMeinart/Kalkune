@@ -47,7 +47,7 @@ float own_shade(vec3 at, vec3 l) {
 // The lamps of the yard near a point (YARD_AT … in lamps.gd): row + 1, 0 = none.
 vec4 yard_lamps(vec3 p) {
 	ivec2 c = ivec2(floor((p.xz - vec2(-24.0, -260.0)) / 8.0));
-	return lamp_count.z < 1.5 || c.x < 0 || c.y < 0 || c.x >= 32 || c.y >= 48 ? vec4(0.0) : texelFetch(lamp_data, ivec2(9, c.y * 32 + c.x), 0);
+	return lamp_count.z < 1.5 || c.x < 0 || c.y < 0 || c.x >= 44 || c.y >= 48 ? vec4(0.0) : texelFetch(lamp_data, ivec2(9, c.y * 44 + c.x), 0);
 }
 
 float lamp_fall(float d2, float range) {
