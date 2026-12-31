@@ -67,6 +67,7 @@ class Tile:
 			sheet.queue_free()
 
 signal layer_changed
+signal named                                  ## the names of the ground are there
 signal clicked(px: Vector2, at: Vector2)      ## of the page, of the game: each click that is no drag
 signal over(on: CanvasItem)                   ## over the icons, under the cursor
 
@@ -151,6 +152,7 @@ func setup(places: Places) -> void:
 	if not failed:
 		_data = JSON.parse_string(answer.get_string_from_utf8())
 		ready_to_draw = true
+		named.emit()
 		# behind the loading page: who opens the map in his first seconds has no black squares
 		_take_ratio()
 		var tiles := _whole()
@@ -457,6 +459,24 @@ static func cone(on: CanvasItem, at: Vector2, yaw: float, r: float) -> void:
 ## The way point: a brass drop with its point at `at`.
 static func pin(on: CanvasItem, at: Vector2, r: float) -> void:
 	Glyphs.stamp(on, "map.way", at + Vector2(0, -16.0 * r / 11.0), 34.0 * r / 11.0)
+
+
+## Orders the letters of the names that the map can show at its opening (`_draw_names`, `FrontView`).
+func order_letters(letters: MapLetters) -> void:
+	if _data.is_empty():
+		return
+	var over := _over()
+	for p: Dictionary in _data.spots:
+		letters.order(I18n.named(p.name), _spaced(true, 1.0), 17, 3, over)
+	for w: Dictionary in _data.waters:
+		letters.order(w.name, _spaced(false, 2.2), 17, roundi(2.5), over)
+	for p: Dictionary in _data.streets:
+		letters.order(p.name, _spaced(false, 0.8), 17 if p.main else 15, roundi(3.6), over)
+	for h in houses:
+		letters.order(h.label.call(), _spaced(true, 0.0), 16 if h.small else 18, 0, over)
+	for name in front.all_names():
+		letters.order(name, _spaced(true, 0.0), 18, 5, over)
+	letters.order("0123456789/", _spaced(true, 0.0), 17, 5, over)
 
 
 func _plate(on: CanvasItem, at: Vector2, name: String, note: String) -> void:

@@ -480,6 +480,11 @@ func names(name: String) -> bool:
 	return _shown and _names.has(name)
 
 
+## The names of all sectors that the server told.
+func all_names() -> Array:
+	return _sectors.rows.values().map(func(s: Sectors.Sector) -> String: return s.name) if _sectors else []
+
+
 ## `drawn` = the settlements in the picture: a sector with the same name keeps only its sign.
 func place_names(free: Callable, drawn: Array[String]) -> void:
 	_titles.clear()
