@@ -1088,6 +1088,17 @@ func test_no_kind_misses_a_clip() -> bool:
 	return true
 
 
+## The worker measured each distant vertex. A second cutoff would undo the saved blends.
+func test_the_crowd_keeps_the_weights_from_the_worker() -> bool:
+	await _start()
+	var body: ZombieBody = _zombies.horde.create(8, 0)
+	for skin: Mesh in body.rig.looks[body.look.id]:
+		var mat := skin.surface_get_material(0) as ShaderMaterial
+		t.equal(mat.get_shader_parameter("distant_weights"), true, "the shader keeps the worker's blend")
+	_zombies.horde.dispose(body)
+	return true
+
+
 ## The way finder keeps one box and one round thing and makes them larger: the same triangles as those of a mesh of that size.
 func test_the_triangles_of_a_shape_are_those_of_its_mesh() -> bool:
 	var root := StaticBody3D.new()
@@ -1611,6 +1622,57 @@ func test_the_poses_of_a_large_horde() -> bool:
 		for i in f[1]:
 			ids[f.decode_u16(2 + 17 * i)] = true
 	t.equal(ids.size(), 120, "each zombie once")
+	_reset()
+	return true
+
+
+func test_poses_follow_the_jump() -> bool:
+	await _start()
+	_reset()
+	# _animate normally runs after begin has read the camera for this frame.
+	# The previous siege can have ended kilometres from the test jump.
+	_zombies.horde.begin(0.0)
+	for kind: int in [0, 5]:
+		# A pose test needs no spawn event and must leave the siege's ID counter alone.
+		var z := Zombie.new({"id": 901 + kind, "k": kind, "v": 0, "p": [24, -0.96, -12],
+			"yaw": 0.0, "hp": 100.0, "max": 100.0, "how": 0, "own": _net.my_id})
+		var body: ZombieBody = _zombies._body(z)
+		t.check(body.has("Leap") and body.has("LeapLand"), "both jump clips are retained")
+		z.mode = Mode.AIR
+		for seconds: float in [0.49, 0.58, 0.675, 0.95]:
+			for hz: int in [10, 30, 60]:
+				var frames := ceili(hz * seconds)
+				for i in frames:
+					var progress := i / (seconds * hz)
+					z.hop = {"t": progress, "dur": seconds}
+					_zombies._animate(z, 1.0 / hz)
+					t.check(is_equal_approx(body.base.time, body.base.length * progress), "the owner follows the arc at %d Hz" % hz)
+				body.play("LeapLand", 1.0, 0.05)
+				z.mode = Mode.WALK
+				z.velocity = Vector3(3, 0, 0)
+				var landing := body.shot
+				_zombies._animate(z, 0.12)
+				t.check(body.shot == landing, "let the knees take the impact")
+				_zombies._animate(z, 0.06)
+				_zombies._animate(z, FRAME)
+				t.check(body.shot == null, "pass the weight to the next stride")
+				z.mode = Mode.AIR
+		# The network has no takeoff timestamp. A new owner can still
+		# have an old hop dictionary when a different page takes over.
+		z.own = 2
+		z.hop = {"t": 0.67}
+		_zombies._animate(z, FRAME)
+		t.equal(body.base.time, 0.0, "a remote jump starts at takeoff")
+		_zombies._animate(z, 0.29 if kind == 5 else 0.475)
+		t.check(is_equal_approx(body.base.time, body.base.length * 0.5), "the observer sees the apex")
+		_zombies._animate(z, 1.0)
+		t.check(body.base.time / body.base.length > 0.999, "a late packet does not replay the jump")
+		z.mode = Mode.WALK
+		z.velocity = Vector3.ZERO
+		_zombies._animate(z, 0.23)
+		_zombies._animate(z, FRAME)
+		t.check(body.shot and body.shot.clip == "LeapLand", "the observer sees a landing at rest")
+		_zombies.horde.dispose(body)
 	_reset()
 	return true
 

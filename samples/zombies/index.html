@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Infected · Kalkūnes iela 16</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="mark" viewBox="0 0 42 36" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M1 34V15h10V2h18v13h11v19zm14-7h4V9h-5v3h1zm6 0h6v-9h-3v-6h3V9h-6zm3-6h1v3h-1zM4 19h4v3H4zm28 0h4v3h-4zM4 26h4v3H4zm28 0h4v3h-4z"/>
+      </svg>
+      <span>Kalkūnes iela 16</span>
+      <h1>Infected</h1>
+      <a id="download" href="avg_worker.avif" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        <span>Save AVIF</span>
+      </a>
+    </header>
+    <div class="layout">
+      <section class="study" aria-label="Model viewer">
+        <div class="screen" id="screen">
+          <div class="media" id="media"></div>
+          <div class="angles" id="angles" role="group" aria-label="Inspect a single view" hidden></div>
+          <p id="errors" role="status"></p>
+          <noscript>Open an AVIF in this folder to see the animation, or enable JavaScript for the gallery.</noscript>
+        </div>
+        <nav class="step" aria-label="Browse characters">
+          <div class="format" role="group" aria-label="View">
+            <button type="button" id="motion" aria-pressed="true">Motion</button>
+            <button type="button" id="plate" aria-pressed="false">Four views</button>
+          </div>
+          <div class="pager">
+            <button type="button" id="back" title="Previous (left arrow)" aria-label="Previous">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+            </button>
+            <span id="counter"></span>
+            <button type="button" id="next" title="Next (right arrow)" aria-label="Next">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+            </button>
+          </div>
+          <button type="button" id="expand" aria-label="Enlarge" aria-pressed="false" title="Enlarge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          </button>
+        </nav>
+      </section>
+      <section class="directory" aria-label="Roster">
+        <div class="caption" aria-live="polite" aria-atomic="true">
+          <div class="tag" id="number"></div>
+          <h2 id="name"></h2>
+          <p id="story"></p>
+        </div>
+        <div class="index">
+          <div class="filters" id="filters" aria-label="Filter roster" role="group"></div>
+          <div class="roster" id="roster"></div>
+        </div>
+        <footer>
+          <span id="label">Kalkūnes iela 16</span>
+          <span id="rate">30 FPS</span>
+        </footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

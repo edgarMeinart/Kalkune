@@ -26,6 +26,14 @@ const SIREN := 8
 const GLUTTON := 9
 const KILL_ZOMBIE := 230          ## `kill.w`: 230 + the kind
 const KILL_ACID := 240
+## Revision 1 of the local preview. The server sends these causes only
+## for its own specialists. A gas cloud can outlive its carrier.
+const KILL_SPECIAL := {
+	241: "z.special.sprinter", 242: "z.special.jumper", 243: "z.special.frog",
+	244: "z.special.vomit", 245: "z.special.gas", 246: "z.special.sharkhead",
+	247: "z.special.chainsawhead", 248: "z.special.pinhead", 249: "z.special.succubus",
+	250: "z.special.incubus", 251: "z.special.witch", 252: "z.fumes",
+}
 
 enum How { FIELD, DIG, DEAD, HIDE, STAND }
 enum Mode { IDLE, WALK, RUN, CRAWL, BASH, HIDDEN, DEAD, RISE, AIR, CHARGE, EAT, STAGGER }
@@ -65,4 +73,6 @@ static func crawls(kind: int, lost: int) -> bool:
 
 ## The text key of what killed a player (`kill.w`), "" = no zombie.
 static func killer(w: int) -> String:
+	if w > KILL_ACID:
+		return KILL_SPECIAL.get(w, "")
 	return "z.acid" if w == KILL_ACID else "z.%s" % KINDS[w - KILL_ZOMBIE].id if w >= KILL_ZOMBIE and w < KILL_ZOMBIE + KINDS.size() else ""

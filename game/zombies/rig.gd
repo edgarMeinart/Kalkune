@@ -25,6 +25,7 @@ const FLAGS := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT |
 const STUMP := 1                   ## `form` of body.gdshader
 const PIECE := 2
 
+var pieces: Array[SpecialistPiece] = []
 var stumps: ShaderMaterial
 var spans: Dictionary[Vector2, Dictionary] = {}      ## for the bodies: size and width -> ZombieBody._spans
 var _pack: Pack
@@ -67,6 +68,7 @@ func build(tree: SceneTree, pack: Pack, info: Dictionary, state: Texture2D) -> v
 		out.set_shader_parameter("glow_map", textures[int(m.glow)])
 		out.set_shader_parameter("glow", m.strength)
 		out.set_shader_parameter("cutoff", m.cutoff)
+		out.set_shader_parameter("distant_weights", bool(doc.get("distantWeights", false)))
 		_common(out, matrices, state, flags, joints, frame)
 		materials.append(out)
 	stumps = ShaderMaterial.new()
@@ -85,8 +87,23 @@ func build(tree: SceneTree, pack: Pack, info: Dictionary, state: Texture2D) -> v
 		var look := title.trim_prefix("z_").left(-2 if level else 999)
 		if not looks.has(look):
 			looks[look] = [null, null, null]
+		if doc.meshes[title].has("motion"):
+			var skin := materials[int(doc.meshes[title].material)]
+			if look == "chainsawhead":
+				skin.set_shader_parameter("moving_chain", true)
+			elif look in ["frog", "sharkhead"]:
+				var bite: Array = clips.Bite
+				var fps: float = bite[3]
+				var jaw := Vector3(bite[0] + meta.Bite.hit * fps, 1.0 / fps, 0.218 if look == "frog" else 0.273)
+				skin.set_shader_parameter("jaw_motion", jaw)
 		looks[look][level] = _mesh(doc.meshes[title], materials)
 		await tree.process_frame
+	if doc.has("fragments"):
+		var skin: ShaderMaterial = materials[0].duplicate()
+		skin.set_shader_parameter("form", PIECE)
+		skin.set_shader_parameter("glow", 0.0)
+		for entry: Dictionary in doc.fragments:
+			pieces.append(SpecialistPiece.new(pack, entry, skin))
 	_pack = null
 
 
@@ -107,6 +124,8 @@ func _mesh(d: Dictionary, materials: Array[ShaderMaterial]) -> ArrayMesh:
 	a[Mesh.ARRAY_NORMAL] = _pack.vec3(d.nor)
 	a[Mesh.ARRAY_TANGENT] = _pack.floats(d.tan)
 	a[Mesh.ARRAY_TEX_UV] = _pack.vec2(d.uv)
+	if d.has("motion"):
+		a[Mesh.ARRAY_TEX_UV2] = _pack.vec2(d.motion)
 	a[Mesh.ARRAY_CUSTOM0] = _pack.floats(d.bones)
 	a[Mesh.ARRAY_CUSTOM1] = _pack.floats(d.weights)
 	a[Mesh.ARRAY_INDEX] = _pack.ints(d.idx)

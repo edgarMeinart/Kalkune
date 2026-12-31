@@ -3,6 +3,7 @@ extends RefCounted
 ## What this page knows of one zombie of the server.
 
 var id: int
+var specialist := ""                ## the optional role within this kind
 var k: int                           ## its kind
 var kind: Dictionary                 ## ZombieKinds.KINDS[k]
 var look: int                        ## the random number of the server
@@ -87,6 +88,7 @@ var seen: ZombieWalls.Over
 var wall_t := -1.0
 var along_at := -9.0               ## when it last went along a wall to a free place
 var blow := 0
+var landing := 0.0                   ## s on both feet after a specialist pounce
 var hop := {}                        ## {a, b, t, dur, up, hit}
 var course := Vector3.ZERO           ## of a charge
 var hit_one := false
@@ -113,10 +115,14 @@ var up_for := 0.0                    ## s that it is on a vehicle
 var beat_in := 0.0                   ## s until its next blow on a vehicle is heard
 
 
-func _init(e: Dictionary) -> void:
+func _init(e: Dictionary, allow_specialists := false) -> void:
 	id = int(e.id)
 	k = int(e.k)
 	kind = ZombieKinds.KINDS[k]
+	var role := str(e.get("specialist", ""))
+	if allow_specialists and ZombieSpecialists.accepts(role, k):
+		specialist = role
+		kind = kind.merged(ZombieSpecialists.ROLES[role], true)
 	look = int(e.v)
 	position = Vector3(e.p[0], e.p[1], e.p[2])
 	draw = position
@@ -149,6 +155,9 @@ func _init(e: Dictionary) -> void:
 	cooldown = randf_range(0.0, 0.5)
 	look_in = randf() * 0.2
 	special = randf_range(3.0, 7.0)
+	if specialist:
+		pace = 1.0
+		special = 0.0 if specialist == "sprinter" else randf_range(0.65, 1.6)
 	voice_in = randf_range(0.5, 6.0)
 	stuck.x = position.x
 	stuck.z = position.z
@@ -173,6 +182,10 @@ func idles() -> bool:
 
 func crawls() -> bool:
 	return kind.has("low") or lost & ZombieKinds.LEGS != 0
+
+
+func title_key() -> String:
+	return "z.special." + specialist if specialist else "z." + str(kind.id)
 
 
 func boss() -> bool:

@@ -16,6 +16,7 @@ const HOP_H := 2.35
 const HOP_LEN := 2.4
 const SIGHT := 60.0
 const SIGHT_BTR := 95.0          ## m: from here a Brute sees the BTR of the own player, and charges at it
+const STAGGER_BRAKE := 4.0      ## decay of speed per second
 const CHARGE_FROM := 26.0        ## m
 const CHARGE_EACH := 5.0         ## s between two charges over the open ground
 ## m by day and by night: how far a resident sees the player who stands, crouches, lies: `horde.sees` of the server.
@@ -240,6 +241,10 @@ func think(z: Zombie, h: float) -> void:
 	z.cooldown -= h
 	z.special -= h
 	z.time -= h
+	if z.landing > 0.0:
+		z.landing = maxf(0.0, z.landing - h) if z.mode == Mode.WALK else 0.0
+		if z.landing > 0.0:
+			return
 	var d := INF
 	var dy := 0.0
 	if hunted:
@@ -298,7 +303,7 @@ func think(z: Zombie, h: float) -> void:
 				set_mode(z, Mode.WALK)
 			return
 		Mode.STAGGER:
-			z.velocity *= exp(-4.0 * h)
+			z.velocity *= exp(-STAGGER_BRAKE * h)
 			_move(z, h)
 			if z.time <= 0.0:
 				set_mode(z, Mode.WALK)
@@ -337,7 +342,10 @@ func think(z: Zombie, h: float) -> void:
 
 	# ---- what now
 	var length: float = z.kind.reach * (0.85 if z.crawls() and not z.kind.has("low") else 1.0)
-	if z.sees and flat and d < length * 0.88 and z.cooldown <= 0.0:
+	var start := length * 0.88
+	if _keeps_gap(z):
+		start = maxf(start, z.kind.gap + 0.04)
+	if z.sees and flat and d < start and z.cooldown <= 0.0:
 		attack(z)
 		return
 	if (_boss(z, at, d) if z.boss() else not _hunt.thing and _special(z, at, d, flat)):
@@ -448,12 +456,16 @@ static func _yaw_to(from: Vector3, to: Vector3) -> float:
 	return atan2(-(to.x - from.x), -(to.z - from.z))
 
 
+func _keeps_gap(z: Zombie) -> bool:
+	return not z.specialist.is_empty() and _hunt == prey and wagon == null and not z.crawls()
+
+
 func _walk(z: Zombie, h: float, at: Vector3, d: float, dy: float, length: float) -> void:
 	if doors.keeps(z, h) or walls.keeps(z, h):
 		return
 	if z.cheap and _stride(z, h, at, d):
 		return
-	var speed: float = z.kind.speed * z.pace
+	var speed: float = ZombieSpecialists.speed(z, d) if z.specialist else z.kind.speed * z.pace
 	var run: bool = z.kind.has("run")
 	if z.rage and z.kind.has("rage"):
 		speed = z.kind.rage
@@ -489,7 +501,8 @@ func _walk(z: Zombie, h: float, at: Vector3, d: float, dy: float, length: float)
 	if z.k == ZombieKinds.SIREN and not z.rage:
 		speed = z.kind.speed * 0.6 if d > 25.0 else 0.5       # she weeps and comes slowly, until somebody disturbs her
 	# near the victim: not into him
-	if to == at and d < length * 0.6:
+	var close := _keeps_gap(z) and z.sees and to == at and absf(dy) < 1.1 and length > 0.0
+	if to == at and d < (z.kind.gap + 0.01 if close else length * 0.6):
 		speed = 0.0
 	var face := Vector3(to.x - z.position.x, 0, to.z - z.position.z)
 	if free:
@@ -508,6 +521,9 @@ func _walk(z: Zombie, h: float, at: Vector3, d: float, dy: float, length: float)
 	# they walk where they look: a body does not slide sideways
 	var ahead := Vector3(-sin(z.yaw), 0, -cos(z.yaw))
 	z.velocity = z.velocity.lerp(ahead * speed * maxf(0.15, ahead.dot(face)), 1.0 - exp(-(5.0 if run else 8.0) * h))
+	if close and h > 0.0:
+		# A sprinter can cover most of a metre between two thoughts.
+		z.velocity = z.velocity.limit_length(maxf(0.0, d - z.kind.gap) / h)
 	set_mode(z, Mode.IDLE if speed < 0.05 else Mode.CRAWL if z.crawls() else Mode.RUN if run else Mode.WALK)
 	_move(z, h)
 	_look_stuck(z, h, speed, at)
@@ -546,6 +562,8 @@ func _stride(z: Zombie, h: float, at: Vector3, d: float) -> bool:
 	var low := z.crawls()
 	var run: bool = not low and (z.kind.has("run") or z.rage)
 	var speed: float = (minf(1.0, z.kind.speed) if low else z.kind.speed) * z.pace
+	if z.specialist and not low:
+		speed = ZombieSpecialists.speed(z, d)
 	if d > 32.0 and not z.kind.has("run"):
 		speed *= 2.0 if low else 2.1
 	var face := Vector3(at.x - z.position.x, 0, at.z - z.position.z).normalized()
@@ -786,7 +804,13 @@ func _fly(z: Zombie, h: float, hunted: bool, d: float) -> void:
 	var from: Vector3 = z.hop.a
 	z.position = from.lerp(z.hop.b, k)
 	z.position.y += 4.0 * z.hop.up * k * (1.0 - k)
-	if not z.hop.hit and hunted and d < 1.25 and absf(_hunt.feet.y - z.position.y) < 1.4:
+	var contact := d < 1.25
+	if not z.hop.hit and hunted and _keeps_gap(z):
+		# Test this step's end point. A long jump can cover the whole
+		# contact interval in the final step.
+		var v := _hunt.feet - z.position
+		contact = Vector2(v.x, v.z).length() < z.kind.gap + 0.1 and sight(z, _hunt.feet)
+	if not z.hop.hit and hunted and contact and absf(_hunt.feet.y - z.position.y) < 1.4:
 		z.hop.hit = true
 		_say_hit(z, Attack.LEAP)
 	if k < 1.0:
@@ -797,6 +821,9 @@ func _fly(z: Zombie, h: float, hunted: bool, d: float) -> void:
 	z.hop = {}
 	z.velocity = Vector3.ZERO
 	set_mode(z, Mode.WALK)
+	if z.specialist in ["frog", "jumper"]:
+		# Keep both feet planted until the knees have taken the impact.
+		z.landing = 0.25 if z.specialist == "frog" else 0.32
 	if z.body and z.body.has("LeapLand"):
 		z.body.play("LeapLand", 1.0, 0.05)
 	z.cooldown = maxf(z.cooldown, 0.5)
@@ -872,6 +899,10 @@ func _strike(z: Zombie, h: float, hunted: bool, d: float, dy: float) -> void:
 		if a.t < a.hit * 0.8:
 			_turn(z, _yaw_to(z.position, _hunt.feet), h, 1.8 if z.boss() else 4.0)
 		var go: float = z.kind.speed * (0.45 if z.kind.has("run") else 0.6) if a.t < a.hit and d > z.kind.reach * 0.55 else 0.0
+		if go > 0.0 and _keeps_gap(z):
+			# The body already lunges in the clip. Spread the remaining
+			# approach across the wind-up, stopping at the player's chest.
+			go = minf(go, maxf(0.0, d - z.kind.gap) / (a.hit - a.t + h))
 		z.velocity = Vector3(-sin(z.yaw), 0, -cos(z.yaw)) * go
 	else:
 		z.velocity = Vector3.ZERO
@@ -893,8 +924,16 @@ func _strike(z: Zombie, h: float, hunted: bool, d: float, dy: float) -> void:
 
 
 func _special(z: Zombie, at: Vector3, d: float, flat: bool) -> bool:
-	if z.kind.has("leap") and z.sees and flat and d > 2.8 and d < 6.5 and z.special <= 0.0:
-		z.special = randf_range(4.0, 7.0)
+	if z.specialist and z.crawls():
+		return false
+	if z.specialist and z.kind.has("spit") and z.sees and z.special <= 0.0 and d > z.kind.from and d < z.kind.to:
+		z.special = z.kind.spit
+		attack(z, "Spit")
+		return true
+	if z.kind.has("leap") and z.sees and flat and d > z.kind.get("from", 2.8) and d < z.kind.get("to", 6.5) and z.special <= 0.0:
+		if z.specialist and not _arc_free(z, at, d):
+			return false
+		z.special = z.kind.jump_gap if z.specialist else randf_range(4.0, 7.0)
 		_leap(z, at, d)
 		return true
 	if z.kind.has("scream") and z.sees and d < 24.0 and z.special <= 0.0:
@@ -904,9 +943,31 @@ func _special(z: Zombie, at: Vector3, d: float, flat: bool) -> bool:
 	return false
 
 
+func _landing(z: Zombie, at: Vector3, d: float) -> Vector3:
+	var gap: float = z.kind.gap if _keeps_gap(z) else 0.7
+	var end := z.position.lerp(at, maxf(0.0, (d - gap) / d))
+	end.y = at.y
+	return end
+
+
+## Sample the same parabola as _fly. A clear view of the target does
+## not guarantee enough headroom for the high jumper under a ceiling.
+func _arc_free(z: Zombie, at: Vector3, d: float) -> bool:
+	var landing := _landing(z, at, d)
+	var from: Vector3 = z.position + Vector3.UP * z.kind.h
+	for i in range(1, 7):
+		var t := i / 6.0
+		var to: Vector3 = z.position.lerp(landing, t) + Vector3.UP * (z.kind.h + 4.0 * z.kind.apex * t * (1.0 - t))
+		if reach(from, from.direction_to(to), from.distance_to(to)) < from.distance_to(to) - 0.01:
+			return false
+		from = to
+	return true
+
+
 func _leap(z: Zombie, at: Vector3, d: float) -> void:
-	var k := maxf(0.0, (d - 0.7) / d)
-	z.hop = {"a": z.position, "b": Vector3(lerpf(z.position.x, at.x, k), at.y, lerpf(z.position.z, at.z, k)), "t": 0.0, "dur": 0.35 + d * 0.05, "up": 0.55, "hit": false}
+	z.hop = {"a": z.position, "b": _landing(z, at, d), "t": 0.0, "dur": 0.35 + d * 0.05, "up": z.kind.get("apex", 0.55), "hit": false}
+	if z.specialist:
+		z.hop.dur = sqrt(8.0 * z.hop.up / GRAVITY)
 	z.yaw = _yaw_to(z.position, at)
 	shows.emit(z, Attack.LEAP)
 	says.emit({"t": "zatk", "z": z.id, "a": Attack.LEAP})
@@ -1022,9 +1083,26 @@ func _charge(z: Zombie, h: float, hunted: bool, d: float) -> void:
 		_turn(z, _yaw_to(z.position, _hunt.feet), h, 0.45)
 	z.course = Vector3(-sin(z.yaw), 0, -cos(z.yaw))
 	z.velocity = z.course * z.kind.charge
-	if hunted and not z.hit_one and d < 1.9 and absf(_hunt.feet.y - z.position.y) < 1.8:
-		z.hit_one = true
-		_say_hit(z, Attack.SLAM)
+	if hunted and not z.hit_one and d < 1.9 + z.kind.charge * h and absf(_hunt.feet.y - z.position.y) < 1.8:
+		# A direct shoulder hit takes the giant off balance. A player
+		# outside the shoulders can let him run past.
+		var giant := z.specialist == "pinhead" and _hunt == prey and wagon == null
+		var offset := _hunt.feet - z.position
+		var direct := not giant or (offset.dot(z.course) >= 0.0 and absf(offset.cross(z.course).y) < 0.9 and sight(z, _hunt.feet))
+		if direct and d < 1.9:
+			z.hit_one = true
+			_say_hit(z, Attack.SLAM)
+			if giant:
+				stagger(z, 0.82)
+				# During the stagger the remaining travel is at most
+				# speed / STAGGER_BRAKE. Keep the arms out of the camera.
+				z.velocity = z.velocity.limit_length(maxf(0.0, d - z.kind.gap) * STAGGER_BRAKE)
+				z.cooldown = maxf(z.cooldown, 0.95)
+				return
+		elif direct and giant:
+			# Save part of the closing distance for the recoil even
+			# on a long step. A sidestep leaves the course clear.
+			z.velocity = z.velocity.limit_length((d - 1.8) / h)
 	if _door_between(z.position, z.position + z.course * 1.5):      # he goes through the door, not through the wall beside it
 		set_mode(z, Mode.WALK)
 		return
@@ -1052,6 +1130,11 @@ static func rounded(v: Vector3) -> Array:
 
 func _spit(z: Zombie) -> void:
 	var from := z.body.joint("head") if z.body else z.position + Vector3(0, 1.9, 0)
+	if z.specialist:
+		from = ZombieSpecialists.outlet(z, from)
+	if z.specialist == "gas":
+		says.emit({"t": "zspit", "z": z.id, "o": rounded(from), "d": [0.0, 0.0, 0.0]})
+		return
 	var v := (_hunt.feet + Vector3(0, 0.2, 0) - from) / SPIT_T
 	v.y += GRAVITY * SPIT_T / 2.0
 	says.emit({"t": "zspit", "z": z.id, "o": rounded(from), "d": rounded(v)})

@@ -19,7 +19,7 @@ const HIT_S := 0.12            ## s: the X
 const MARK_S := 2.0            ## s: the mark of a gun in an outer view after its use
 const DROWNED := 202
 const TURRETS := 220           ## … by a turret, and its kind
-const ZOMBIES: Array[int] = [230, 240]      ## `w` of a death by a zombie
+const ZOMBIES: Array[int] = [230, 252]      ## `w` of a death by a zombie
 const MODES: Dictionary[String, String] = {"semi": "semi", "burst": "burst", "auto": "mode"}      ## one shot, three shots, on and on
 ## The pictogram and the text of a door by its kind.
 const DOORS: Dictionary[String, String] = {"gate": "gate", "house_gate": "gate", "fence_gate": "gate", "wicket": "gate", "garage": "gate", "lift": "gate", "hatch": "hatch"}

@@ -79,6 +79,15 @@ class Hiss:
 
 func setup(at: World) -> void:
 	world = at
+	var net := world.module(&"net")
+	if net and net.get("specialists"):
+		# The preview packs the extra one-shots separately. Leave the
+		# original JSON resource and the ordinary siege load unchanged.
+		_t = _t.duplicate(true)
+		var cues: Dictionary = (load("res://zombies/specialist_mix.json") as JSON).data
+		for title: String in cues:
+			_t.mix[title] = cues[title]
+			_t.takes[title] = 1
 	_own_steps = Walker.new(self, true)
 	open()
 	volume = Options.opts.volume / 100.0
