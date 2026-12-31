@@ -17,13 +17,13 @@ vec2 lamp_cell(vec3 p, vec3 n, out bool yard) {
 	yard = true;
 	p += n * 0.005;      // a door or a ceiling lies exactly on the border of 2 cells: without it each pixel took another room
 	// The zones are data and no code: tables and boxes in each program took NVIDIA a tenth of the first visit. A square of the ground
-	// knows its zones: a loop over all 30 for each pixel took 50 of 70 ms in the open country in Firefox.
+	// knows its zones: a loop over all 43 for each pixel took 50 of 70 ms in the open country in Firefox.
 	if (lamp_places > 0) {
 		ivec2 square = ivec2(floor((p.xz - vec2(-51.0, -411.0)) / 10.0));
-		if (square.x >= 0 && square.y >= 0 && square.x < 35 && square.y < 40) {
-			vec2 some = texelFetch(lamp_data, ivec2(10, square.y * 35 + square.x), 0).xy;
-			int last = 1400 + 4 * int(some.y);
-			for (int i = 1400 + 4 * int(some.x); i < last; i += 4) {
+		if (square.x >= 0 && square.y >= 0 && square.x < 39 && square.y < 44) {
+			vec2 some = texelFetch(lamp_data, ivec2(10, square.y * 39 + square.x), 0).xy;
+			int last = 1716 + 4 * int(some.y);
+			for (int i = 1716 + 4 * int(some.x); i < last; i += 4) {
 				vec4 place = texelFetch(lamp_data, ivec2(10, i), 0), size = texelFetch(lamp_data, ivec2(10, i + 1), 0);
 				vec2 d = p.xz + n.xz * size.w - place.xy, q = vec2(d.x * place.z + d.y * place.w, d.y * place.z - d.x * place.w);
 				if (q.x < 0.0 || q.y < 0.0 || q.x >= size.x || q.y >= size.y) continue;

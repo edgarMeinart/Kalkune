@@ -1,5 +1,5 @@
 extends RefCounted
-## The night of 1756 lamps against the old game, and the hands of the player at switches, panels, meters, curtains.
+## The night of 1886 lamps against the old game, and the hands of the player at switches, panels, meters, curtains.
 
 const Stage := preload("res://tests/stage.gd")
 var t: Object

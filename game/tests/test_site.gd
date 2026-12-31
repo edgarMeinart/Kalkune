@@ -37,7 +37,7 @@ func test_doors_have_the_numbers_of_the_server() -> bool:
 	var count := [0, 0, 0, 0, 0, 0, 0, 0]
 	for d in _site.doors:
 		count[d.house] += 1
-	t.equal(count, [444, 370, 444, 358, 4, 8, 233, 347], "doors of each house")
+	t.equal(count, [444, 370, 444, 358, 4, 8, 233, 435], "doors of each house")
 	return true
 
 
