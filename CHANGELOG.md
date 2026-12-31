@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-31
 
+- The first look at the map holds the picture for 41 ms in place of 60. [Details](changelog/2026-12-31-map-letters.md)
 - In the light of the torch a friend near you is no longer white or black: you see his clothes. [Details](changelog/2026-12-31-torch-near.md)
 - When the map closes, the game no longer draws what the houses hide. [Details](changelog/2026-12-31-map-closes.md)
 - The first own charge, the own death, the sight of the BTR and the far town do not hold the picture any more. [Details](changelog/2026-12-31-programs-of-a-long-game.md)

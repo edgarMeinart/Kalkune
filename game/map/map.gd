@@ -3,6 +3,7 @@ extends Node
 ## place texts; the signs at the roads.
 
 const TICK := 0.1                ## s: the place and the plan
+const REHEARSAL := 4             ## frames: the map comes nearer at its opening, and each size has letters of its own
 const MINI := 432.0              ## px of the minimap: the ground outside, the plan of a house
 const MINI_PLAN := 240.0
 const MINI_M := 60.0             ## m from its middle to its rim: on foot, in a car
@@ -15,6 +16,8 @@ const INK := Color("1f3527")
 var world: World
 var places: Places
 var world_map := WorldMap.new()
+var letters := MapLetters.new()
+var _rehearses := false
 var open := false                ## the sheet of key M
 var world_shown := false         ## … and it is the world map: it takes the mouse, the keys 1 and 2, the slot KeyF
 
@@ -361,6 +364,7 @@ func setup(at: World) -> void:
 	if sectors:
 		world_map.front.open(sectors)
 		sectors.war_changed.connect(_fill_panels)
+		sectors.war_changed.connect(_order_letters)
 	var menu := world.module(&"menu")
 	if menu:
 		menu.options_changed.connect(_fit)
@@ -370,17 +374,54 @@ func setup(at: World) -> void:
 		menu.language_changed.connect(func() -> void:
 			_seen = ""
 			_bar.remove_meta("wide")      # the unit has another word
-			_fill_panels())
+			_fill_panels()
+			letters.clear()
+			_order_letters())
 	var environment := world.module(&"environment")
 	if environment:      # each way to take the map away ends here, also a page that hides its layer
-		world_map.visibility_changed.connect(func() -> void: environment.cover(world_map.is_visible_in_tree()))
+		world_map.visibility_changed.connect(func() -> void: environment.cover(world_map.is_visible_in_tree() and not _rehearses))
 	get_viewport().size_changed.connect(_fit)
+	get_viewport().size_changed.connect(_order_letters)
 	_fill_panels()
 	var signs := RoadSigns.new()
 	signs.name = "Signs"
 	add_child(signs)
 	signs.setup(world, (await Files.json("models/detail.json")).tiles, places.town.tiles)
+	add_child(letters)
+	world_map.named.connect(_order_letters)
 	world_map.setup(places)
+
+
+## While the page loads, the map opens once and is clear as air: its first picture needs 60 ms, for the most part for letters that the engine draws for the
+## first time. The names of the war come later, with the join (`_order_letters`).
+func warm_up() -> void:
+	if not world_map.ready_to_draw:
+		await world_map.named
+	if open or not Shaders.loading:
+		return
+	_rehearses = true
+	var p := world.player.position
+	world_map.me = Vector3(p.x, world.player.yaw, p.z)
+	world_map.reopen()
+	_write_head(p)
+	_show_scale()
+	for n: CanvasItem in [world_map, _panels]:
+		n.modulate.a = 0.0      # the engine makes the letters all the same, and shows nothing
+		n.visible = true
+	_layer.visible = true
+	for i in REHEARSAL:
+		await get_tree().process_frame
+	_layer.visible = false
+	for n: CanvasItem in [world_map, _panels]:
+		n.visible = false
+		n.modulate.a = 1.0
+	_rehearses = false
+
+
+## All letters of the first look at the map, in small parts (map_letters.gd).
+func _order_letters() -> void:
+	world_map.order_letters(letters)
+	letters.order_labels(_panels)
 
 
 func _zoom() -> float:
@@ -708,7 +749,7 @@ func _draw_marks(on: CanvasItem, z: float, px: float, one := 1.0) -> void:
 # ---------------------------------------------------------------- each frame
 
 func _process(delta: float) -> void:
-	if places == null:
+	if places == null or _rehearses:
 		return
 	var menu := world.module(&"menu")
 	var hud := world.module(&"hud")

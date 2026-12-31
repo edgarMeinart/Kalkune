@@ -103,3 +103,21 @@ func test_the_map_without_a_page_has_its_names_and_the_records_of_a_tile() -> bo
 	map.free()
 	t.check(not DirAccess.dir_exists_absolute(room), "and its directory goes with the map")
 	return true
+
+
+func test_the_letters_of_the_first_look_come_in_small_parts_and_each_once() -> bool:
+	var letters := MapLetters.new()
+	t.root.add_child(letters)
+	letters.order("Tirgonu iela", Glyphs.font(), 17, 4)
+	t.equal(letters.left(), 1, "10 letters are one part")
+	letters.order("Tirgonu gatve", Glyphs.font(), 17, 4)
+	t.equal(letters._jobs[1][3], "tv", "a second name brings only what is new")
+	letters.order("Tirgonu iela", Glyphs.font(), 15, 4)
+	t.equal(letters.left(), 3, "another size is another picture of each letter")
+	letters.order("ABCDEFGHIJKLMNOPQRSTUVWXYZ", Glyphs.font(800), 18, 5)
+	t.equal(letters.left(), 6, "26 letters are 3 parts")
+	for i in 20:
+		await t.process_frame
+	t.equal([letters.left(), letters.is_processing()], [0, false], "after some frames nothing is left to do")
+	letters.queue_free()
+	return true
