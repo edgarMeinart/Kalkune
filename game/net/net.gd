@@ -1,5 +1,5 @@
 extends Node
-## The link to the game server (kalkune-16-server, protocol 19). Text frames carry JSON events; binary frames (little
+## The link to the game server (kalkune-16-server, protocol 20). Text frames carry JSON events; binary frames (little
 ## endian, byte 0 = type): 1 = the own state (out), 2 = the snapshot of the players that moved (in), 3 / 4 / 5 = `shot`,
 ## `land`, `rico` of the bullets of the others (in, they come as `event`), 6 = the state of a car that this page drives
 ## (out), 7 = the cars that changed (in), 8 = the zombies (in), 9 = the zombies that this page moves (out).
@@ -15,7 +15,7 @@ signal snapshot(data: PackedByteArray)
 signal cars(data: PackedByteArray)
 signal zombies(data: PackedByteArray)
 
-const PROTO := 19                ## another number of the server: it answers `stale`, and the player reloads the page or downloads the new app
+const PROTO := 20                ## another number of the server: it answers `stale`, and the player reloads the page or downloads the new app
 const PRODUCTION := "wss://k16.70-34-221-126.sslip.io/ws"
 const PARTS := ["doors", "panes", "lamps", "switches", "panels", "meters", "curtains"]      ## the order of the server
 const SEND := 1.0 / 30.0         ## s: the tick of the server
@@ -96,11 +96,6 @@ func _init() -> void:
 	if report.faults:
 		report.faults.send = _send_report
 	_url = _page.get("server", OS.get_environment("KALKUNE_SERVER") if OS.has_environment("KALKUNE_SERVER") else PRODUCTION)
-	if OS.has_feature("web") and not tests and _page.get("specialists") == "1" and is_local(_url):
-		specialists = JavaScriptBridge.eval("""
-			['127.0.0.1', 'localhost'].includes(location.hostname) &&
-			document.querySelector('meta[name="k16-specialists"]')?.content === '1'
-		""", true)
 	if not OS.has_feature("web"):
 		print("net: alone" if is_alone() else "net: the server %s" % _url.get_slice("://", 1).get_slice("/", 0))
 
@@ -176,7 +171,6 @@ const ACCEPTED := true
 var accepted := ACCEPTED            ## a test changes it
 ## Only the published page and the app of the owner join the players: a build on the computer of a developer, a test and the CI never do.
 const PUBLISHED := "edgarmeinart.github.io"
-var specialists := false            ## Only an explicit local preview can negotiate this roster.
 var published := false              ## this page is it; a test changes it
 ## The app is a build of mac-app.yml from `main` (`AppUpdate.is_official`), and no check runs it; a test changes it.
 var official := false
@@ -453,8 +447,6 @@ static func is_local(url: String) -> bool:
 
 func _join() -> void:
 	var ev := {"t": "join", "name": player_name, "spec": mode == "spec", "look": look, "lang": language, "v": PROTO, "n": part_counts(_world.meta, _world.kv)}
-	if specialists:
-		ev.specialists = 1
 	if kit.has("k"):
 		ev.k = kit.k
 		ev.m = kit.m

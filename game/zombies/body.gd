@@ -68,6 +68,7 @@ var crowd: RefCounted                  ## where ZombieHorde draws it at `crowd_l
 var crowd_level := -1
 var tall := 0.0                        ## m, `look.h`
 var posed := false                     ## its row of the texture has a pose of its own, not that of the body before it
+var family := ""                      ## the skeleton whose clips it has: a specialist has a model of his own (`source`)
 var cut: Cut                           ## it is a piece of a body (slice.gd), null = whole
 var swing := Vector3.ZERO              ## the chest after a hit: axis × angle in the world
 var base: Act
@@ -98,6 +99,7 @@ func _init(k: int, l: Dictionary, r: ZombieRig) -> void:
 				own[key] = p[key] * size
 		parts.append(own)
 	_spans = r.spans.get_or_add(Vector2(size, wide), {})
+	family = look.get("source", look.get("rig", ""))
 	_fitted = look.has("source") and ZombieSpecialists.SKULLS.has(look.id)
 	if _fitted:
 		# Two heads on the same bones can reach different distances.

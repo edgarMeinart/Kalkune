@@ -1,6 +1,6 @@
 class_name ZombieSpecialists
 extends RefCounted
-## Local siege revision 1. The server chooses a role. Keep the ten wire
+## The specialists of the great siege. The server chooses a role. Keep the ten wire
 ## families and the original dictionaries intact for ordinary arrivals.
 
 ## gap is the distance from the root to the player at contact, in metres.

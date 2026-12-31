@@ -1,9 +1,9 @@
-# Local siege effects
+# The sounds of the specialists
 
-These nine original one-shot effects were made for this preview with OpenAI Sound. They contain no music.
+These nine original one-shot effects were made for this game with OpenAI Sound. They contain no music.
 Each take was trimmed, filtered below its useful range, mixed to mono, adjusted for pitch and level, and encoded
-as a Vorbis file at 44.1 kHz. The preview installer puts them into its own late-loading sound pack. The level,
-reference distance and maximum distance are in `game/zombies/specialist_mix.json`.
+as a Vorbis file at 44.1 kHz. They load with the other sounds of the siege. The level,
+reference distance and maximum distance are in `game/audio/mix.json`.
 
 | Take | Timing |
 | --- | --- |

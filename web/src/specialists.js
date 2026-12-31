@@ -1,5 +1,5 @@
-// Only the local preview contains these files. Each uses one original,
-// unmodified binary library for interactions with the world.
+// The specialists of the great siege. Each uses the binary library of its
+// family for interactions with the world.
 export const sources = {
   sprinter: 'thin', jumper: 'thin', frog: 'thin', vomit: 'fat', gas: 'fat',
   sharkhead: 'thin', chainsawhead: 'avg', pinhead: 'brute', succubus: 'fem',
@@ -13,9 +13,6 @@ const actions = {
 };
 
 export function rigFiles(url) {
-  const match = /specialists\/zombies_([a-z]+)\.glb$/.exec(url);
-  if (!match) return { binary: url.replace(/zombies_(\w+)\.glb/, 'clips_$1.bin'), keep: [] };
-  const id = match[1];
-  if (!Object.hasOwn(sources, id)) throw Error('Unknown specialist ' + id);
-  return { binary: url.slice(0, match.index) + 'clips_' + sources[id] + '.bin', keep: actions[id] ?? [] };
+  const id = /zombies_(\w+)\.glb$/.exec(url)[1], family = Object.hasOwn(sources, id) ? sources[id] : id;
+  return { binary: url.replace(/zombies_\w+\.glb$/, `clips_${family}.bin`), keep: actions[id] ?? [] };
 }

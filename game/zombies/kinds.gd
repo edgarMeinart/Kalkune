@@ -26,8 +26,7 @@ const SIREN := 8
 const GLUTTON := 9
 const KILL_ZOMBIE := 230          ## `kill.w`: 230 + the kind
 const KILL_ACID := 240
-## Revision 1 of the local preview. The server sends these causes only
-## for its own specialists. A gas cloud can outlive its carrier.
+## The causes of a death by a specialist. A gas cloud can outlive its carrier.
 const KILL_SPECIAL := {
 	241: "z.special.sprinter", 242: "z.special.jumper", 243: "z.special.frog",
 	244: "z.special.vomit", 245: "z.special.gas", 246: "z.special.sharkhead",

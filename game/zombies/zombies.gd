@@ -43,7 +43,7 @@ var horde: ZombieHorde
 var ways := WayFinder.new()
 var brain: ZombieBrain
 var doors: ZombieDoors
-var _specialists: ZombieSpecialists
+var _specialists := ZombieSpecialists.new()
 var _role_label: Label3D
 var acid: ZombieAcid
 var hulls := ZombieHulls.new()
@@ -85,9 +85,7 @@ func setup(world: World) -> void:
 	_effects = ZombieEffects.new(world)
 	_voices = ZombieVoices.new(_effects)
 	horde = ZombieHorde.new(_effects)
-	if _net and _net.get("specialists"):
-		_specialists = ZombieSpecialists.new()
-		horde.specialists = true
+	horde.came.connect(_change_bodies)
 	add_child(horde)
 	burrows = ZombieBurrows.new(world, _effects)
 	add_child(burrows)
@@ -490,8 +488,7 @@ func clear() -> void:
 	riders.take_all([])
 	heaves.take_all([])
 	acid.clear()
-	if _specialists:
-		_specialists.clear()
+	_specialists.clear()
 	dodges.clear()
 	burrows.clear()
 	doors.clear()
@@ -515,7 +512,7 @@ func clear() -> void:
 func add(e: Dictionary) -> void:
 	if all.has(int(e.id)):
 		return
-	var z := Zombie.new(e, _specialists != null)
+	var z := Zombie.new(e)
 	if z.specialist:
 		z.name = ""    # one role label, even if a field arrival has a name
 		_specialists.members.append(z)
@@ -566,6 +563,14 @@ func _body(z: Zombie) -> ZombieBody:
 		horde.set_lost(z.body, z.lost)
 	z.fresh = false
 	return z.body
+
+
+## The model of the specialist `role` came: who has the body of his family until then gets his own.
+func _change_bodies(role: String) -> void:
+	for z in _specialists.members:
+		if z.specialist == role and z.body and z.body.look.id != role:
+			horde.dispose(z.body)
+			z.body = null
 
 
 ## It comes out of the ground in this frame.
@@ -1214,7 +1219,7 @@ func _on_die(z: Zombie, ev: Dictionary) -> void:
 	if body:
 		_collapse(z, body, head, ev.get("gib", false), ev.b if ev.get("b") is Dictionary else {})
 	if z.k != ZombieKinds.FAT:
-		_effects.sound(z.kind.get("die", "z_death_f" if body and body.look.rig == "fem" else "z_death"), at, 0.35 if head else 1.0)
+		_effects.sound(z.kind.get("die", "z_death_f" if body and body.family == "fem" else "z_death"), at, 0.35 if head else 1.0)
 	if z.boss():
 		_effects.quake(at, 0.5)
 		_title(I18n.text("siege.down", {"name": I18n.text(z.title_key())}), "win")
@@ -1271,7 +1276,7 @@ func _on_siege(ev: Dictionary, first := false) -> void:
 	if ev.has("sec"):
 		_on_assault(ev, first)
 		return
-	if _specialists and ev.st != "wave":
+	if ev.st != "wave":
 		_specialists.clear()
 	var was := state
 	state = ev
@@ -1509,10 +1514,9 @@ func _on_event(ev: Dictionary) -> void:
 		"zblast":
 			_smash(ev)
 		"zfumes":
-			if _specialists:
-				_specialists.fumes(Vector3(ev.p[0], ev.p[1], ev.p[2]), ev.r, ev.seconds, ev.get("until", INF))
+			_specialists.fumes(Vector3(ev.p[0], ev.p[1], ev.p[2]), ev.r, ev.seconds, ev.get("until", INF))
 		"zmend":
-			if _specialists and z:
+			if z:
 				ZombieSpecialists.mend(z, int(ev.hp), _effects, all.get(int(ev.source)))
 		"zspit":
 			acid.spit(Vector3(ev.o[0], ev.o[1], ev.o[2]), Vector3(ev.d[0], ev.d[1], ev.d[2]))
@@ -1658,16 +1662,14 @@ func _process(delta: float) -> void:
 	_hear_in -= delta
 	if _hear_in <= 0.0:
 		_voices.ambience(HEAR - _hear_in, all, now.st, signs.left() if now.has("sec") else INF, brain.fed_at, _feeds)
-		if _specialists:
-			_specialists.hear(_effects)
+		_specialists.hear(_effects)
 		_hear_in = HEAR
 	burrows.step(delta, _net.server_time() if _net else INF)
 	signs.step(delta, _net.server_time() if _net else INF)
 	_move_daze(delta)
 	doors.step(delta)
 	horde.begin(delta)
-	if _specialists:
-		_specialists.step(delta, _effects, _now())
+	_specialists.step(delta, _effects, _now())
 	if all.is_empty() and horde.bodies.is_empty() and acid.drops.is_empty() and acid.pools.is_empty():
 		if horde.shows() or horde.gibs:          # the picture of the last body goes with it, the torn parts still lie there
 			horde.finish()
@@ -1746,7 +1748,7 @@ func _process(delta: float) -> void:
 			z.rest = 0.0
 		if z.name:
 			_show_name(z, eye)
-	if _specialists and not _specialists.members.is_empty():
+	if not _specialists.members.is_empty():
 		_show_role(eye)
 	_move_sinking(delta)
 	burrows.hear_climbs(climbing().filter(func(z: Zombie) -> bool: return z.ready == 0.0))      # BossEntrance has the sounds of the others

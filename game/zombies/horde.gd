@@ -42,7 +42,7 @@ class Crowd:
 	var level := 0.0             ## how few bones move a vertex (body.gdshader)
 	var torn := false            ## torn parts
 
-var specialists := false
+signal came(look: String)               ## the model of a look is there
 var ready_to_draw := false
 var bodies: Array[ZombieBody] = []
 var corpses: Array[ZombieBody] = []
@@ -85,17 +85,10 @@ func load_models() -> void:
 	_loading = true
 	var meta: Dictionary = await Files.json("models/zombies_meta.json")
 	await Files.turn(&"zombies")
-	var extra: Array = []
-	if specialists:
-		var extension: Dictionary = await Files.json("models/specialists/specialists.json")
-		for look: Dictionary in extension.looks:
-			extra.append(look.rig)
-		meta.looks.append_array(extension.looks)
-		meta.clips.merge(extension.clips)
 	var gore := Glb.open(await Files.fetch("models/zombies_gore.glb", Files.FLAT))
 	if gore == null:
 		push_error("zombies: zombies_gore.glb did not load")
-		_finish_turn(&"zombies")
+		Files.over(&"zombies")
 		return
 	var flesh := _flesh(gore)
 	for n: Dictionary in gore.nodes:
@@ -110,11 +103,10 @@ func load_models() -> void:
 		if title != names[0]:
 			turn = &"rigs"
 			await Files.turn(turn)
-		var dir := "models/specialists/" if title in extra else "models/"
-		var pack := Pack.open(await Files.fetch(dir + "zombies_%s.glb" % title, Files.RIG))
+		var pack := Pack.open(await Files.fetch("models/zombies_%s.glb" % title, Files.RIG))
 		if pack == null:
 			push_error("zombies: zombies_%s.glb did not load" % title)
-			_finish_turn(turn)
+			Files.over(turn)
 			return
 		var rig := ZombieRig.new()
 		await rig.build(get_tree(), pack, meta.clips[title], _texture)
@@ -124,30 +116,17 @@ func load_models() -> void:
 		await _warm_up(title, meta.looks)
 		if Files.waits:
 			_dress(meta.looks)
-		_finish_turn(turn)
-	_dress(meta.looks)
-	for k in ZombieKinds.KINDS:
-		if not _by_kind.has(k.id):
-			push_error("zombies: no look for %s" % k.id)
-			return
-	if specialists and ready_to_draw:
-		Files.over(&"zombies")
-
-
-## The ordinary game can join with just the first rig. In the local preview
-## the role is also its ability, so let other loads run but wait to join.
-func _finish_turn(turn: StringName) -> void:
-	if specialists and turn == &"zombies":
-		Files.pass_on(turn)
-	else:
+			came.emit(title)
 		Files.over(turn)
+	_dress(meta.looks)
+	for kind: String in ZombieKinds.KINDS.map(func(k: Dictionary) -> String: return k.id) + ZombieSpecialists.ROLES.keys():
+		if not _by_kind.has(kind):
+			push_error("zombies: no look for %s" % kind)
 
 
 ## The looks of each kind with a rig that is there. While some are on their way, a kind without one has the looks of the others: nobody is invisible.
 func _dress(looks: Array) -> void:
 	var there := looks.filter(func(l: Dictionary) -> bool: return _rigs.has(l.rig))
-	if specialists and there.size() < looks.size():
-		return
 	_by_kind.clear()
 	for l: Dictionary in there:
 		for k: String in l.kinds:
@@ -156,11 +135,6 @@ func _dress(looks: Array) -> void:
 		for k in ZombieKinds.KINDS:
 			if not _by_kind.has(k.id):
 				_by_kind[k.id] = there
-	if specialists:
-		for role: String in ZombieSpecialists.ROLES:
-			if not _by_kind.has(role):
-				push_error("zombies: no look for %s" % role)
-				return
 	ready_to_draw = true
 
 
@@ -222,8 +196,8 @@ func _place(body: ZombieBody) -> void:
 func create(kind: int, v: int, specialist := "") -> ZombieBody:
 	if not ready_to_draw or _rows.is_empty():
 		return null
-	var role := specialists and ZombieSpecialists.accepts(specialist, kind)
-	var list: Array = _by_kind[specialist if role else ZombieKinds.KINDS[kind].id]
+	# a specialist whose model is on its way has a body of his family (`came`)
+	var list: Array = _by_kind.get(specialist, _by_kind[ZombieKinds.KINDS[kind].id])
 	var l: Dictionary = list[v % list.size()]
 	var body := ZombieBody.new(kind, l, _rigs[l.rig])
 	_place(body)

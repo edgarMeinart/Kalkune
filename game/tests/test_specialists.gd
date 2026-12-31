@@ -1,6 +1,5 @@
 extends RefCounted
-## Local siege revision 1. Test the actual movement and attack signals
-## without requiring the optional meshes on an ordinary checkout.
+## The specialists of the great siege: their movement and the signals of their attacks, without their models.
 
 var t: Object
 
@@ -63,50 +62,68 @@ class Arena extends ZombieBrain:
 		return most
 
 
-func _spawn(role: String, allowed := true, family := -1) -> Zombie:
+func _spawn(role: String, family := -1) -> Zombie:
 	var k: int = ZombieSpecialists.ROLES[role].family if family < 0 else family
 	return Zombie.new({"id": 13, "k": k, "v": 0, "p": [0.0, 0.0, 0.0], "yaw": 0.0,
-		"hp": 80, "max": 100, "own": 1, "how": 0, "specialist": role}, allowed)
+		"hp": 80, "max": 100, "own": 1, "how": 0, "specialist": role})
 
 
-func test_opt_in() -> bool:
-	t.equal(ZombieSpecialists.ROLES.size(), 11, "the eleven local specialists")
+func test_roles() -> bool:
+	t.equal(ZombieSpecialists.ROLES.size(), 11, "the eleven specialists")
 	for role: String in ZombieSpecialists.ROLES:
 		t.check(ZombieSpecialists.SKULLS.has(role), role + " has a fitted head target")
-		var normal := _spawn(role, false)
-		var local := _spawn(role)
-		t.equal(normal.specialist, "", role + " is off by default")
-		t.equal(normal.kind, ZombieKinds.KINDS[normal.k], role + " leaves the family alone")
-		t.equal(local.specialist, role, role + " is selected on the local server")
-		t.equal(local.kind.family, local.k, role + " belongs to its wire family")
-		t.equal(_spawn(role, true, (local.k + 1) % 10).specialist, "", role + " cannot change families")
-	t.equal(_spawn("unknown", true, 1).specialist, "", "an unknown revision is an ordinary runner")
+		var z := _spawn(role)
+		t.equal(z.specialist, role, role + " by the word of the server")
+		t.equal(z.kind.family, z.k, role + " belongs to its wire family")
+		t.equal(_spawn(role, (z.k + 1) % 10).specialist, "", role + " cannot change families")
+		var plain := _spawn("", z.k)
+		t.equal(plain.kind, ZombieKinds.KINDS[z.k], role + " leaves the family alone")
+	t.equal(_spawn("unknown", 1).specialist, "", "an unknown role is an ordinary runner")
 	return true
 
 
-func test_partial_load() -> bool:
-	var ordinary := ZombieHorde.new(null)
-	var looks := [{"kinds": ["walker"], "rig": "avg"}, {"kinds": ["runner"], "rig": "thin"}]
-	ordinary._rigs["avg"] = ZombieRig.new()
-	ordinary._dress(looks)
-	t.check(ordinary.ready_to_draw, "an ordinary game joins after one rig")
-	t.equal(ordinary._by_kind["runner"], [looks[0]], "a runner has a temporary body")
-	ordinary.free()
-	var preview := ZombieHorde.new(null)
-	preview.specialists = true
-	preview._rigs["avg"] = ZombieRig.new()
-	preview._rigs["thin"] = ZombieRig.new()
+## The game does not wait for the models of the specialists: until then they have a body of their family.
+func test_a_specialist_before_his_model() -> bool:
+	var group: Node = load("res://zombies/zombies.gd").new()
+	var horde := ZombieHorde.new(null)
+	group.horde = horde
+	horde.came.connect(group._change_bodies)
+	var looks := [{"id": "avg_worker", "kinds": ["walker"], "rig": "avg", "h": 1.8}, {"id": "thin_jaw", "kinds": ["runner"], "rig": "thin", "h": 1.8},
+		{"id": "sprinter", "kinds": ["sprinter"], "rig": "sprinter", "source": "thin", "h": 1.8}]
+	horde._rigs["avg"] = ZombieRig.new()
+	horde._dress(looks)
+	t.check(horde.ready_to_draw, "the game joins after one rig")
+	t.equal(horde._by_kind["runner"], [looks[0]], "a runner has the body of another one")
+	horde._rigs["thin"] = ZombieRig.new()
+	horde._dress(looks)
+	var z := _spawn("sprinter")
+	var other := _spawn("gas")
+	group._specialists.members.assign([z, other])
+	z.body = horde.create(z.k, 0, z.specialist)
+	other.body = horde.create(ZombieKinds.KINDS.find_custom(func(k: Dictionary) -> bool: return k.id == "walker"), 0)
+	t.equal(z.body.look.id, "thin_jaw", "a sprinter without his model is a runner")
+	horde._rigs["sprinter"] = ZombieRig.new()
+	horde._dress(looks)
+	horde.came.emit("sprinter")
+	t.check(z.body == null and other.body != null, "his model came: only he gets a new body")
+	t.equal(horde.bodies.size(), 1, "the old one is gone")
+	t.equal(horde.create(z.k, 0, z.specialist).look.id, "sprinter", "his own")
+	t.equal(horde.create(z.k, 0).look.id, "thin_jaw", "an ordinary runner stays one")
+	group.ways.free()
+	horde.free()
+	group.free()
+	return true
+
+
+## A closed door before him: each skeleton has its place at the leaf, and a specialist has that of his family.
+func test_at_a_door() -> bool:
+	var doors: Script = load("res://zombies/doors.gd")
 	for role: String in ZombieSpecialists.ROLES:
-		looks.append({"kinds": [role], "rig": role})
-	for role: String in ZombieSpecialists.ROLES:
-		preview._dress(looks)
-		t.check(not preview.ready_to_draw, "wait for " + role + " before the local siege")
-		preview._rigs[role] = ZombieRig.new()
-	preview._dress(looks)
-	t.check(preview.ready_to_draw, "the preview has the whole roster")
-	for role: String in ZombieSpecialists.ROLES:
-		t.equal(preview._by_kind[role][0].rig, role, "the right body for " + role)
-	preview.free()
+		var z := _spawn(role)
+		var source: String = {"sprinter": "thin", "jumper": "thin", "frog": "thin", "sharkhead": "thin", "vomit": "fat", "gas": "fat",
+			"chainsawhead": "avg", "incubus": "avg", "pinhead": "brute", "succubus": "fem", "witch": "fem"}[role]
+		z.body = ZombieBody.new(z.k, {"id": role, "rig": role, "source": source, "h": 1.8}, ZombieRig.new())
+		t.equal(doors.far_of(z), doors.FAR[source], role + " stands where his family does")
 	return true
 
 
@@ -221,7 +238,7 @@ func test_boss_caption() -> bool:
 		t.equal(group.bosses(wave)[0].name, title, "the giant has its own bar")
 		group.all.erase(13)
 		t.equal(group.bosses(wave)[0].name, title, "its name stays on the empty bar")
-		group.all[13] = _spawn("pinhead", false)
+		group.all[13] = _spawn("", ZombieKinds.BRUTE)
 		t.equal(group.bosses(wave)[0].name, I18n.text("z.brute"), "ordinary siege")
 	I18n.language = previous
 	group.ways.free()
@@ -317,7 +334,7 @@ func test_shoulder() -> bool:
 			var gap := ram.position.distance_to(brain.prey.feet)
 			t.check(gap >= ram.kind.gap - 0.001 and gap < 1.9, "giant stops at %.3f m at %.0f Hz" % [gap, 1.0 / h])
 	brain.prey.feet = Vector3.FORWARD * 1.72
-	var ordinary := _spawn("pinhead", false)
+	var ordinary := _spawn("", ZombieKinds.BRUTE)
 	brain._ram(ordinary, Vector3.FORWARD, 2.6)
 	brain._charge(ordinary, 1.0 / 30.0, true, 1.72)
 	t.check(ordinary.hit_one and ordinary.mode == ZombieKinds.Mode.CHARGE, "the ordinary Brute continues his charge")

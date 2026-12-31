@@ -37,13 +37,13 @@ for (const name of selected) assert.ok(Object.hasOwn(actions, name), name);
 
 const profile = process.env.AQ_PROFILE;
 if (!profile) throw Error('Run through the chrome lease of agent_queue.py');
-const root = fileURLToPath(new URL('../build/specialists/', import.meta.url));
+const root = fileURLToPath(new URL('../build/web/', import.meta.url));
 const out = join(root, '..', 'siege-check', 'looks');
 mkdirSync(out, { recursive: true });
-const base = await Bun.file(join(root, 'models/zombies_meta.json')).json();
-const pack = await Bun.file(join(root, 'models/specialists/specialists.json')).json();
+const meta = await Bun.file(join(root, 'models/zombies_meta.json')).json(), special = (l) => Object.hasOwn(sources, l.id);
+const base = { looks: meta.looks.filter((l) => !special(l)) }, pack = { looks: meta.looks.filter(special), clips: meta.clips };
 const web = serve(root);
-const page = await open('http://127.0.0.1:' + web.port + '/?debug&server=ws://127.0.0.1:9&specialists=1',
+const page = await open('http://127.0.0.1:' + web.port + '/?debug&server=ws://127.0.0.1:9',
   { profile, size: measure ? [1280, 720] : [1600, 1000], expected: /WARNING: net: |no server at/, network: true });
 const gd = code => page.eval('k16(' + JSON.stringify(code) + ')');
 const group = 'module("zombies")', horde = group + '.horde', body = horde + '.bodies[0]';
@@ -386,7 +386,6 @@ async function crowd(mixed) {
 
 try {
   await page.until(() => page.log.some(([, s]) => s.includes('site: ready')), 240000);
-  assert.equal(await gd('module("net").specialists'), 'true');
   await gd(horde + '.load_models()');
   await page.until(async () => await gd(horde + '.ready_to_draw') === 'true', 240000);
   y = await floor(x, z);

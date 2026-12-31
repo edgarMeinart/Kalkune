@@ -356,8 +356,8 @@ func _is_open(b: Breach) -> bool:
 	return _world.site.doors[b.index].target != 0.0
 
 
-func _far_of(z: Zombie) -> float:
-	return LOW if z.crawls() else FAR[z.body.look.rig] if z.body else 0.62
+static func far_of(z: Zombie) -> float:
+	return LOW if z.crawls() else FAR[z.body.family] if z.body else 0.62
 
 
 ## Where the zombie `z` stands at the leaf: the first one before it, the others beside and behind him where a body has room.
@@ -365,7 +365,7 @@ func _place(z: Zombie, b: Breach, i: int) -> Vector3:
 	var out := b.out()
 	var floor_y := z.position.y
 	if i == 0:
-		return Vector3(b.middle.x, floor_y, b.middle.z) + out * (_far_of(z) + 0.02)
+		return Vector3(b.middle.x, floor_y, b.middle.z) + out * (far_of(z) + 0.02)
 	var side := b.along * (1.0 if i == 1 else -1.0)
 	var back: float = 0.62 + BACK + 0.02
 	for by: Vector2 in [Vector2(SIDE, 0), Vector2(-SIDE, 0), Vector2(0.45, 0.2), Vector2(-0.45, 0.2), Vector2(0.2, 0.45 if i == 1 else 1.0)]:

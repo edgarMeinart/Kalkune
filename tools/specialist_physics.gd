@@ -22,11 +22,13 @@ func _initialize() -> void:
 	var roles: Dictionary = load("res://zombies/specialists.gd").ROLES
 	var skulls: Dictionary = load("res://zombies/specialists.gd").SKULLS
 	var dir := OS.get_cmdline_user_args()[0]
-	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("specialists.json")))
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("raw/zombies_meta.json")))
 	var parts := {}
 	for look: Dictionary in meta.looks:
 		var id: String = look.id
-		var pack := Pack.open(FileAccess.get_file_as_bytes(dir.path_join(id + ".pack")))
+		if not roles.has(id):
+			continue
+		var pack := Pack.open(FileAccess.get_file_as_bytes(dir.path_join("rig/zombies_%s.glb" % id)))
 		var rig: Object = rig_script.new()
 		await rig.build(self, pack, meta.clips[id], null)
 		var body: Object = body_script.new(roles[id].family, look, rig)

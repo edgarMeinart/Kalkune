@@ -1,174 +1,55 @@
-import { test, expect, afterAll } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { addSounds, checkPack, ordinaryFiles, writePreviewModel } from '../../tools/specialists.mjs';
+// The specialists of the great siege: their models fit the skeletons, the clips and the times of their families.
+import { expect, test } from 'bun:test';
+import { existsSync, readFileSync } from 'node:fs';
 import { rigFiles, sources } from '../src/specialists.js';
 import { pieces } from '../src/specialistPieces.js';
 import { buildRig, MOST_ROWS } from '../src/zombieRig.js';
-import { createSounds } from '../src/sounds.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'k16-specialists-'));
-afterAll(() => rmSync(dir, { recursive: true }));
+const DIR = new URL('../../models/', import.meta.url).pathname, HAS = existsSync(`${DIR}zombies_witch.glb`);
 
-// The fields that the preflight reads, without any real model files.
-function model(id, reversed = false) {
-  const joints = Array.from({ length: 53 }, (_, i) => i);
-  const doc = {
-    skins: [{ joints: reversed ? [...joints].reverse() : joints }],
-    nodes: [...joints.map(i => ({ name: 'joint' + i })), ...['', '_1', '_2'].map((suffix, mesh) => ({ name: 'z_' + id + suffix, mesh, skin: 0 }))],
-    meshes: [0, 1, 2].map(indices => ({ primitives: [{ material: 0, indices }] })),
-    materials: [{}], images: [{}, {}, {}, {}],
-    accessors: [{ count: 300 }, { count: 150 }, { count: 60 }],
-    animations: [{ name: 'Bite' }],
-  };
-  const entry = Buffer.from(JSON.stringify(doc));
-  const header = Buffer.alloc(20);
-  header.write('glTF');
-  header.writeUInt32LE(2, 4);
-  header.writeUInt32LE(20 + entry.length, 8);
-  header.writeUInt32LE(entry.length, 12);
-  header.write('JSON', 16);
-  const file = Buffer.concat([header, entry]);
-  writeFileSync(join(dir, 'zombies_' + id + '.glb'), file);
-  return createHash('sha256').update(file).digest('hex');
-}
-
-function fixture() {
-  const sources = { avg: ['chainsawhead', 'incubus'], brute: ['pinhead'], fat: ['vomit', 'gas'],
-    fem: ['succubus', 'witch'], thin: ['sprinter', 'jumper', 'frog', 'sharkhead'] };
-  const timing = { Bite: { dur: 1.27, hit: 0.5, loop: false } };
-  const clips = {}, looks = [], base = {};
-  for (const [source, ids] of Object.entries(sources)) {
-    base[source] = timing;
-    model(source);
-    for (const id of ids) {
-      looks.push({ id, source, rig: id, kinds: [id], h: 1.7, r: 0.25, tris: [100, 50, 20], sha256: model(id) });
-      clips[id] = structuredClone(timing);
-    }
-  }
-  writeFileSync(join(dir, 'zombies_meta.json'), JSON.stringify({ clips: base }));
-  return { revision: 1, clips, looks };
-}
-
-function check(meta) {
-  writeFileSync(join(dir, 'specialists.json'), JSON.stringify(meta));
-  return checkPack(dir, dir);
-}
-
-test('the preview needs a complete, undamaged pack of the right revision', () => {
-  const meta = fixture();
-  expect(check(meta).looks).toHaveLength(11);
-  expect(() => check({ ...meta, revision: 2 })).toThrow(/revision/);
-  expect(() => check({ ...meta, looks: meta.looks.slice(1) })).toThrow(/complete/);
-  meta.looks[1].sha256 = 'f'.repeat(64);
-  expect(() => check(meta)).toThrow(/Damaged/);
-});
-
-test('reject a correct hash with wrong joints, triangle counts or hit times', () => {
-  const meta = fixture();
-  const first = meta.looks[0];
-  first.sha256 = model(first.id, true);
-  expect(() => check(meta)).toThrow(/skeleton/);
-  first.sha256 = model(first.id);
-  first.tris[1] = 51;
-  expect(() => check(meta)).toThrow(/meshes/);
-  first.tris[1] = 50;
-  meta.clips.gas.Bite.hit += 0.1;
-  expect(() => check(meta)).toThrow(/timing/);
-});
-
-test('preview hashes describe the web geometry and leave the source alone', () => {
-  const input = join(import.meta.dir, '../../models/zombies_thin.glb');
-  if (!existsSync(input)) return;
-  const path = join(dir, 'preview.glb'), again = join(dir, 'again.glb');
-  const hash = data => createHash('sha256').update(data).digest('hex');
-  const original = readFileSync(input), digest = hash(original);
-  const shipped = writePreviewModel(input, path);
-  expect(hash(readFileSync(input))).toBe(digest);
-  expect(hash(readFileSync(path))).toBe(shipped);
-  expect(readFileSync(path).length).toBeLessThanOrEqual(original.length);
-  expect(writePreviewModel(path, again)).toBe(shipped);
-});
-
-test('ordinary rigs keep the default file names and clip selection', () => {
+test('a rig has the library of its family', () => {
   expect(rigFiles('models/zombies_fat.glb')).toEqual({ binary: 'models/clips_fat.bin', keep: [] });
-  expect(() => rigFiles('models/specialists/zombies_mistake.glb')).toThrow(/Unknown/);
-  for (const [role, source] of Object.entries(sources)) {
-    const rig = rigFiles('./models/specialists/zombies_' + role + '.glb');
-    expect(rig.binary).toBe('./models/clips_' + source + '.bin');
+  expect(rigFiles('./models/zombies_witch.glb')).toEqual({ binary: './models/clips_fem.bin', keep: [] });
+  expect(rigFiles('zombies_gas.glb')).toEqual({ binary: 'clips_fat.bin', keep: ['Spit', 'Run1'] });
+});
+
+// The indexes in the library are only right for the same order of the joints, and the server knows the times of the family.
+test.skipIf(!HAS)('each specialist has the joints and the clips of his family, and a limited number of triangles', () => {
+  const meta = JSON.parse(readFileSync(`${DIR}zombies_meta.json`, 'utf8'));
+  const open = (id) => { const b = readFileSync(`${DIR}zombies_${id}.glb`); return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); };
+  const joints = ({ skins, nodes }) => skins[0].joints.map((i) => [nodes[i].name, (nodes[i].children ?? []).map((c) => skins[0].joints.indexOf(c)).filter((c) => c >= 0).sort((a, b) => a - b)]);
+  expect(meta.looks.length).toBe(28);
+  for (const [id, family] of Object.entries(sources)) {
+    const doc = open(id), look = meta.looks.find((l) => l.id === id), most = family === 'brute' ? [14400, 4200, 1300] : [14000, 3500, 1100];
+    expect([look.rig, look.kinds, look.source]).toEqual([id, [id], family]);
+    expect(joints(doc)).toEqual(joints(open(family)));
+    expect(meta.clips[id]).toEqual(meta.clips[family]);
+    expect(doc.animations.map((a) => a.name).sort()).toEqual(Object.keys(meta.clips[id]).sort());
+    ['', '_1', '_2'].forEach((suffix, level) => {
+      const mesh = doc.meshes[doc.nodes.find((n) => n.name === `z_${id}${suffix}`).mesh];
+      expect(doc.accessors[mesh.primitives[0].indices].count).toBe(3 * look.tris[level]);
+      expect(look.tris[level]).toBeLessThanOrEqual(most[level]);
+    });
   }
 });
 
-const models = new URL('../../models/', import.meta.url).pathname;
-test.skipIf(!existsSync(models + 'clips_avg.bin'))('the packed GPU clips include the field run, spit and rally for the roles that need them', async () => {
-  for (const [id, action] of [['vomit', 'Spit'], ['gas', 'Spit'], ['incubus', 'Scream'], ['chainsawhead', 'Run1']]) {
-    const { binary, keep } = rigFiles(models + 'specialists/zombies_' + id + '.glb');
-    for (const selected of [[], keep]) {
-      const out = await buildRig(await Bun.file(models + 'zombies_' + sources[id] + '.glb').arrayBuffer(),
-        await Bun.file(binary).arrayBuffer(), selected);
-      const n = new DataView(out).getUint32(0, true);
-      const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(out, 4, n)));
-      expect(doc.rows).toBeLessThanOrEqual(MOST_ROWS);
-      expect(Boolean(doc.clips[action])).toBe(selected.length > 0);
-      expect(Boolean(doc.clips.Run1)).toBe(selected.length > 0);
-      expect(doc.clips.DigOut).toBeUndefined();
-    }
-  }
-});
-
-test('the preview appends a single late pack and keeps the ordinary sound offsets', async () => {
-  const sfx = join(dir, 'models/sfx');
-  mkdirSync(sfx, { recursive: true });
-  const original = { packs: ['pack_0.bin'], files: { 'old.ogg': [0, 0, 4] } };
-  writeFileSync(join(sfx, 'packs.json'), JSON.stringify(original));
-  writeFileSync(join(sfx, 'pack_0.bin'), 'OggS');
-  addSounds(dir);
-  const index = JSON.parse(readFileSync(join(sfx, 'packs.json'), 'utf8'));
-  expect(index.packs).toEqual(['pack_0.bin', 'specialists.bin']);
-  expect(index.files['old.ogg']).toEqual([0, 0, 4]);
-  const reads = [];
-  const sound = createSounds({ dir: sfx, get: async path => {
-    reads.push(path);
-    return Bun.file(path).arrayBuffer();
-  } });
-  await sound('old.ogg');
-  expect(reads).not.toContain(join(sfx, 'specialists.bin'));
-  const titles = Object.keys(index.files).filter(n => n.startsWith('z_sp_'));
-  expect(titles).toHaveLength(9);
-  for (const name of titles) {
-    const data = await sound(name);
-    expect(new TextDecoder().decode(new Uint8Array(data, 0, 4))).toBe('OggS');
-    expect(Buffer.compare(Buffer.from(data), readFileSync(new URL('../../data/specialists/' + name, import.meta.url)))).toBe(0);
-  }
-  expect(reads.filter(r => r.endsWith('specialists.bin'))).toHaveLength(1);
-  expect(() => addSounds(dir)).toThrow(/new Ogg/);
-});
-
-
-test('the optional 274 overlay only replaces matching ordinary models and their mesh counts', () => {
-  const base = join(dir, 'original');
-  mkdirSync(base);
-  const name = 'zombies_meta.json';
-  const first = { id: 'avg', rig: 'avg', kinds: ['walker'], h: 1.7, r: .3, tris: [83, 42, 18] };
-  const meta = { looks: [first], clips: { avg: { Bite: { dur: 1.27, hit: .5, loop: false } } } };
-  model('avg');
-  writeFileSync(join(base, name), JSON.stringify(meta));
-  writeFileSync(join(base, 'zombies_avg.glb'), readFileSync(join(dir, 'zombies_avg.glb')));
-  const check = () => {
-    writeFileSync(join(dir, name), JSON.stringify(meta));
-    return ordinaryFiles(dir, base);
+test.skipIf(!HAS)('the worker keeps what each specialist does, and makes his 5 torn parts', async () => {
+  const skills = {
+    sprinter: ['Run1', 'Run2'], jumper: ['Leap', 'LeapLand'], frog: ['Leap', 'LeapLand', 'Bite'], vomit: ['Spit', 'Run1'], gas: ['Spit', 'Run1'],
+    sharkhead: ['Run2', 'Bite'], chainsawhead: ['Bite', 'Run1'], pinhead: ['Charge', 'Slam'], succubus: ['Bite'], incubus: ['Scream', 'Run1'], witch: ['Scream', 'Run1'],
   };
-  expect(check).toThrow(/mesh/);
-  first.tris = [100, 50, 20];
-  expect(check()).toEqual([name, 'zombies_avg.glb']);
-  first.h = 1.85;
-  expect(check).toThrow(/capsules/);
-  first.h = 1.7;
-  model('avg', true);
-  expect(check).toThrow(/rig/);
-});
+  expect(Object.keys(skills).sort()).toEqual(Object.keys(sources).sort());
+  for (const [id, clips] of Object.entries(skills)) {
+    const { binary, keep } = rigFiles(`${DIR}zombies_${id}.glb`);
+    const out = await buildRig(await Bun.file(`${DIR}zombies_${id}.glb`).arrayBuffer(), await Bun.file(binary).arrayBuffer(), keep);
+    const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(out, 4, new DataView(out).getUint32(0, true))));
+    for (const c of ['Idle1', 'Idle2', 'Crawl', ...clips]) expect(doc.clips[c]).toBeDefined();
+    expect(doc.rows).toBeLessThanOrEqual(MOST_ROWS);
+    expect(doc.fragments.length).toBe(5);
+    // the chain and the jaws move: a second pair of texture coordinates
+    expect(Boolean(doc.meshes[`z_${id}`].motion)).toBe(['chainsawhead', 'frog', 'sharkhead'].includes(id));
+  }
+}, 60000);
 
 test('a detached hand includes the fingers, keeps the atlas and closes on the wrist', () => {
   const pos = Float32Array.of(0, -4, 0, 0, 0, 0, 1, 1, 0, -1, 1, 0, 0, 2, 1, 7, -4, 2, 5, -2, 0);

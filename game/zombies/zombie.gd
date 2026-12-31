@@ -115,12 +115,12 @@ var up_for := 0.0                    ## s that it is on a vehicle
 var beat_in := 0.0                   ## s until its next blow on a vehicle is heard
 
 
-func _init(e: Dictionary, allow_specialists := false) -> void:
+func _init(e: Dictionary) -> void:
 	id = int(e.id)
 	k = int(e.k)
 	kind = ZombieKinds.KINDS[k]
 	var role := str(e.get("specialist", ""))
-	if allow_specialists and ZombieSpecialists.accepts(role, k):
+	if ZombieSpecialists.accepts(role, k):
 		specialist = role
 		kind = kind.merged(ZombieSpecialists.ROLES[role], true)
 	look = int(e.v)
