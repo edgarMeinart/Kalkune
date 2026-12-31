@@ -13,6 +13,7 @@ import { sharp } from './sharp.js';
 import { buildSite } from './site.js';
 import { unpackGlb } from './unpackGlb.js';
 import { buildRig } from './zombieRig.js';
+import { rigFiles } from './specialists.js';
 import { weatherNoise } from './weatherNoise.js';
 
 const again = createGet({ kept: createKept({ base: self.location.href, fetch: (...a) => fetch(...a) }), seen: (file) => self.postMessage({ seen: file }) });
@@ -25,8 +26,11 @@ let destruction = null;
 const MAKE = {
   flat: async (url) => flattenGlb(await buffer(url)),
   scene: async (url) => unpackGlb(await buffer(url)),
-  // `url` = zombies_<rig>.glb: the clips of clips_<rig>.bin belong to it
-  rig: async (url) => buildRig(...await Promise.all([buffer(url), buffer(url.replace(/zombies_(\w+)\.glb/, 'clips_$1.bin'))])),
+  rig: async (url) => {
+    const { binary, keep } = rigFiles(url);
+    const [data, more] = await Promise.all([buffer(url), buffer(binary)]);
+    return buildRig(data, more, keep);
+  },
   raw: buffer,
   picture: async (url) => {
     const image = await createImageBitmap(new Blob([await buffer(url)]), { colorSpaceConversion: 'none' }), side = image.width;

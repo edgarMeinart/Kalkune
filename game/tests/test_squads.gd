@@ -514,6 +514,11 @@ func test_each_order_comes_from_the_view() -> bool:
 	t.equal(_base._hud.lines, [["me", &"aim", "All on: Walker"], ["#5", &"down", "Fall back"]], "both see the name of the other")
 	orders.mark_until = 0
 	t.equal(orders.marked(), Vector3.INF, "the mark goes after 1 s")
+	# The hint at the crosshair and the order on the other page use the same local name.
+	_base._zombies.all[9].specialist = "chainsawhead"
+	t.equal(look.call(place.call(0.0, 1.0, -20.0)).name, "Chainsaw head", "the specialist in the sights")
+	_base._tell({"t": "forder", "s": SEC, "by": 1, "k": "shoot", "z": 9})
+	t.equal(_base._hud.lines.back(), ["me", &"aim", "All on: Chainsaw head"], "the specialist named by a squad")
 	# too far, wounded, dead
 	player.position = place.call(0, 0, 40)
 	t.equal(look.call(place.call(0, 0, 0)), {}, "from 40 m nobody hears him")

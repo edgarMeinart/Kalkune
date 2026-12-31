@@ -40,6 +40,7 @@ var rig: ZombieRig
 var row: int                    ## of the state texture
 var size: float                 ## against a player of 1.75 m
 var _chest_trim := 0.0
+var _fitted := false
 var parts: Array[Dictionary] = []      ## the hit capsules: `Actor.BODY` in the size of this body
 var _spans: Dictionary                 ## row of the clips -> m that its parts reach from the axis of the body; one for all of this size
 var position := Vector3.ZERO
@@ -97,6 +98,10 @@ func _init(k: int, l: Dictionary, r: ZombieRig) -> void:
 				own[key] = p[key] * size
 		parts.append(own)
 	_spans = r.spans.get_or_add(Vector2(size, wide), {})
+	_fitted = look.has("source") and ZombieSpecialists.SKULLS.has(look.id)
+	if _fitted:
+		# Two heads on the same bones can reach different distances.
+		_spans = _spans.get_or_add(look.id, {})
 	# Actor.BODY starts with pelvis, chest and head. A hemisphere wider
 	# than the length of the head can hide the entire skull at the neck.
 	var radius: float = parts[1].r
@@ -269,10 +274,11 @@ func joint(bone: String) -> Vector3:
 	return transform() * _local(bone, mix())
 
 
-func _local(bone: String, m: PackedFloat32Array) -> Vector3:
+func _local(bone: String, m: PackedFloat32Array, offset := Vector3.ZERO) -> Vector3:
 	var i: int = ZombieRig.LARGE[bone]
-	var a := rig.at(i, rig.rest[i], int(m[0]), int(m[1]), m[2])
-	return a if m[3] <= 0.0 else a.lerp(rig.at(i, rig.rest[i], int(m[4]), int(m[5]), m[6]), m[3])
+	var v := rig.rest[i] + offset
+	var a := rig.at(i, v, int(m[0]), int(m[1]), m[2])
+	return a if m[3] <= 0.0 else a.lerp(rig.at(i, v, int(m[4]), int(m[5]), m[6]), m[3])
 
 
 ## The two ends of the capsule `p` of `parts`.
@@ -304,6 +310,12 @@ func _span(n: int) -> float:
 			for bone: String in [p.a, p.from if p.has("from") else p.b]:
 				var at := rig.at(ZombieRig.LARGE[bone], rig.rest[ZombieRig.LARGE[bone]], n, n, 0.0)
 				most = maxf(most, Vector2(at.x, at.z).length() + float(p.r) + float(p.get("len", 0.0)) + float(p.get("ext", 0.0)))
+		if _fitted:
+			var face: Array = ZombieSpecialists.SKULLS[look.id]
+			var head: int = ZombieRig.LARGE.head
+			for i in 2:
+				var tip := rig.at(head, rig.rest[head] + face[i], n, n, 0.0)
+				most = maxf(most, Vector2(tip.x, tip.z).length() + float(face[2]))
 		_spans[n] = most + 0.01
 	return _spans[n]
 
@@ -331,7 +343,11 @@ func raycast(from: Vector3, way: Vector3, far: float, was := {}) -> Dictionary:
 		span = maxf(span, maxf(_span(int(m[4])), _span(int(m[5]))))
 	if absf(flat.cross(Vector2(o.x, o.z))) > span * flat.length() and flat.length_squared() > 1e-6:
 		return {}
+	if _fitted:
+		best = ZombieSpecialists.upper_body(self, from, way, far, to, m, was.get("lost", lost))
 	for p in parts:
+		if _fitted and p.part in ["chest", "head"]:
+			continue
 		if gone(p.part, was.get("lost", lost)):
 			continue
 		var ends := _capsule(p, m, to)

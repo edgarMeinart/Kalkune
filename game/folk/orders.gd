@@ -56,7 +56,7 @@ func take(ev: Dictionary) -> void:
 	var name := ""
 	if ev.k == "shoot":
 		var z := _zombie(mark_z)
-		name = I18n.text("z." + z.kind.id) if z else ""
+		name = I18n.text(z.title_key()) if z else ""
 	elif ev.k == "repair":
 		var works := _world.module(&"works")
 		var p: Object = works.pieces.get(int(ev.b)) if works and ev.get("b") != null else null
@@ -121,7 +121,7 @@ func look() -> Dictionary:
 	if zombies:
 		var body: Dictionary = zombies.hit(from, hit.position if hit else to)
 		if body:
-			return {"s": sec, "k": "shoot", "z": body.id, "name": I18n.text("z." + _zombie(body.id).kind.id)}
+			return {"s": sec, "k": "shoot", "z": body.id, "name": I18n.text(_zombie(body.id).title_key())}
 	if hit:
 		var point := Squads.points[sec]
 		var at: Vector3 = Basis(Vector3.UP, point.yaw).inverse() * (hit.position - point.crate)

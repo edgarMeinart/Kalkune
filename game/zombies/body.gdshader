@@ -27,6 +27,33 @@ varying vec4 cut_at;             // of a piece: its place in the pose of its dea
 varying flat ivec2 body_cut;     // the row of its cuts, 0 = whole; its parts
 varying flat vec2 body_soil;     // the earth on it, how much more the eyes shine
 
+// The local saw uses the same head joint and cut as the other bodies.
+// UV2 holds metres along the guide plus one, and the cutter's radius.
+// Return the two coordinates on the guide and the angle of the link.
+const float SAW_BAR = 0.571, SAW_RADIUS = 0.070, SAW_BEND = PI * SAW_RADIUS;
+const float SAW_LAP = 2.0 * (SAW_BAR + SAW_BEND);
+uniform vec3 jaw_motion = vec3(0.0);  // contact row, seconds per row, maximum gape in radians
+uniform bool moving_chain = false;
+
+// Seconds from the contact row in the same clip blend as the head.
+// The brief clamp is followed by a much smaller opening and a settle.
+float jaw_at(vec4 pose) {
+	float t = (mix(pose.x, pose.y, pose.z) - jaw_motion.x) * jaw_motion.y;
+	return jaw_motion.z * (smoothstep(-0.409, -0.127, t) - 1.63 * smoothstep(-0.105, 0.0, t)
+			+ 0.86 * smoothstep(0.062, 0.223, t) - 0.23 * smoothstep(0.223, 0.473, t));
+}
+
+vec3 cutter_at(float d, float r) {
+	if (d < SAW_BAR) return vec3(d, r, 0.0);
+	if (d < SAW_BAR + SAW_BEND) {
+		float a = (d - SAW_BAR) / SAW_RADIUS;
+		return vec3(SAW_BAR + r * sin(a), r * cos(a), a);
+	}
+	if (d < 2.0 * SAW_BAR + SAW_BEND) return vec3(2.0 * SAW_BAR + SAW_BEND - d, -r, PI);
+	float a = PI + (d - 2.0 * SAW_BAR - SAW_BEND) / SAW_RADIUS;
+	return vec3(r * sin(a), r * cos(a), a);
+}
+
 void vertex() {
 	body_soil = vec2(0.0);
 	body_cut = ivec2(0);
@@ -54,6 +81,27 @@ void vertex() {
 					part = info[bone[i]] & 15;
 				}
 			}
+		}
+		if (((moving_chain && body.hit.w < 0.5) || jaw_motion.z > 0.0) && UV2.x > 0.5) {
+			float a;
+			if (moving_chain) {
+				float d = UV2.x - 1.0;
+				vec3 before = cutter_at(d, UV2.y);
+				vec3 after = cutter_at(mod(d + fract(TIME * 1.25) * SAW_LAP, SAW_LAP), UV2.y);
+				vec2 guide = normalize(vec2(0.481, 0.877));
+				VERTEX.yz += guide * (after.x - before.x) + vec2(guide.y, -guide.x) * (after.y - before.y);
+				a = after.z - before.z;
+			} else {
+				a = mix(jaw_at(body.a), jaw_at(body.b), body.a.w);
+			}
+			mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
+			if (!moving_chain) {
+				vec2 radius = UV2 - vec2(1.0, 0.0);
+				VERTEX.yz += turn * radius - radius;
+			}
+			NORMAL.yz = turn * NORMAL.yz;
+			TANGENT.yz = turn * TANGENT.yz;
+			BINORMAL.yz = turn * BINORMAL.yz;
 		}
 		rest_at = VERTEX;
 		body_row = body.row;
