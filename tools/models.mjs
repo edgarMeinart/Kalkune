@@ -20,6 +20,7 @@ import { buildPlants } from '../web/src/plants.js';
 import { buildSite } from '../web/src/site.js';
 import { unpackGlb } from '../web/src/unpackGlb.js';
 import { buildRig } from '../web/src/zombieRig.js';
+import { rigFiles } from '../web/src/specialists.js';
 import { smallModels } from './textures.mjs';
 import { SET, write } from './tiles.mjs';
 import { weatherNoise } from '../web/src/weatherNoise.js';
@@ -112,10 +113,10 @@ async function native() {
   const from = (n) => join(n.endsWith('.glb') ? join(ROOT, 'build/models') : DIR, n);      // the models as in the web build
   const make = { flat: flattenGlb, scene: unpackGlb, rig: buildRig };
   for (const n of Object.keys(lock().files).filter((f) => f.endsWith('.glb'))) {
-    const how = /^zombies_(?!gore)/.test(n) ? 'rig' : SKELETON.test(n) ? 'scene' : 'flat', to = join(ROOT, 'build', how, n);
-    const all = how === 'rig' ? [from(n), from(n.replace(/zombies_(\w+)\.glb/, 'clips_$1.bin'))] : [from(n)];
+    const how = /^zombies_(?!gore)/.test(n) ? 'rig' : SKELETON.test(n) ? 'scene' : 'flat', to = join(ROOT, 'build', how, n), { binary, keep } = how === 'rig' ? rigFiles(n) : {};
+    const all = binary ? [from(n), from(binary)] : [from(n)];
     if (existsSync(to) && statSync(to).mtimeMs > Math.max(...all.map((f) => statSync(f).mtimeMs))) continue;
-    await Bun.write(to, await make[how](...await Promise.all(all.map((f) => Bun.file(f).arrayBuffer()))));
+    await Bun.write(to, await make[how](...await Promise.all(all.map((f) => Bun.file(f).arrayBuffer())), keep));
     // game/tests/test_textures.gd compares its images after GLTFDocument
     if (n === 'zombies_glutton.glb') await Bun.write(join(ROOT, 'build/scene', n), await unpackGlb(await Bun.file(join(DIR, n)).arrayBuffer()));
   }

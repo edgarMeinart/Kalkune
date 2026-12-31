@@ -6,7 +6,7 @@ Open [index.html](index.html) from a checkout or an extracted copy of the galler
 
 Each 1080 × 1350 AVIF loops at 30 frames per second. The camera makes a full turn around the moving character, then cuts to an attack. Some studies add a leap, sprint or close-up. The files are silent. Each link below opens the animation or its still sheet separately.
 
-The studies use the original skinned models and animation clips in a Blender scene. Some actions play in slow motion. In the [local siege](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) the engine supplies travel, lighting, sounds and effects. See the [gameplay comparisons](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/changelog/2026-12-30-zombie-specialists.md) and [render instructions](https://github.com/edgarMeinart/kalkune-16/blob/feat/zombie-realism-specialists/zreport/gallery.md). The gallery loads no game code and makes no connection to a game server.
+The studies use the original skinned models and animation clips in a Blender scene. Some actions play in slow motion. In the [game](../../docs/zombie-specialists.md) the engine supplies travel, lighting, sounds and effects. See the [gameplay comparisons](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/changelog/2026-12-30-zombie-specialists.md) and [render instructions](https://github.com/edgarMeinart/kalkune-16/blob/feat/zombie-realism-specialists/zreport/gallery.md). The gallery loads no game code and makes no connection to a game server.
 
 [Model and movement credits](https://github.com/edgarMeinart/kalkune-16/blob/feat/zombie-realism-specialists/web/public/LICENSE_zombies.txt) include the MakeHuman and MPFB system assets and the Quaternius motion libraries. The gallery uses the game’s [Fira font](../../game/hud/font/OFL.txt).
 
@@ -37,7 +37,7 @@ The studies use the original skinned models and animation clips in a Blender sce
 | [The Siren](siren.avif) | SirenRun → Scream | 7.37 s | [Open sheet](plates/siren.webp) |
 | [The Glutton](glutton.avif) | BellyWalk → Spit | 6.93 s | [Open sheet](plates/glutton.webp) |
 
-## Local specialists
+## Specialists
 
 | Appearance | Action clips | Duration | Four views |
 |---|---|---:|---|

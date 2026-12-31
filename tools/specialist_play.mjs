@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Run once per mode through agent_queue.py run chrome. Build the matching
-// server with cargo build --locked --features specialists first.
-// bun tools/specialist_play.mjs <server checkout> normal|unselected|preview|encounter [role [--fire]]|peer gas|jumper
+// server with cargo build --locked first.
+// bun tools/specialist_play.mjs <server checkout> wave|encounter [role [--fire]]|peer gas|jumper
 import { strict as assert } from 'node:assert';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -15,14 +15,13 @@ import { sources } from '../web/src/specialists.js';
 const [server, mode, role, fire] = process.argv.slice(2);
 const profile = process.env.AQ_PROFILE;
 const paired = mode === 'peer';
-if (!server || !profile || !['normal', 'unselected', 'preview', 'encounter', 'peer'].includes(mode))
-  throw Error('Run under agent_queue.py run chrome with server directory and normal|unselected|preview|encounter|peer');
+if (!server || !profile || !['wave', 'encounter', 'peer'].includes(mode))
+  throw Error('Run under agent_queue.py run chrome with server directory and wave|encounter|peer');
 if (paired && (!['gas', 'jumper'].includes(role) || fire)) throw Error('Expected peer gas or peer jumper');
 if (!paired && role && (mode !== 'encounter' || !Object.hasOwn(sources, role))) throw Error('Expected encounter and a known role');
 if (fire && (fire !== '--fire' || !['sharkhead', 'succubus'].includes(role)))
   throw Error('Use --fire with a sharkhead or succubus encounter');
 const build = fileURLToPath(new URL('../build/', import.meta.url));
-const enabled = paired || mode === 'preview' || mode === 'encounter';
 const out = join(build, 'siege-check', paired ? join(mode, role) : role ? join(fire ? 'wounded' : 'field', role) : mode);
 mkdirSync(out, { recursive: true });
 
@@ -30,13 +29,13 @@ const free = createServer().listen(0, '127.0.0.1');
 await once(free, 'listening');
 const addr = '127.0.0.1:' + free.address().port;
 await new Promise(resolve => free.close(resolve));
-const site = serve(join(build, mode === 'normal' ? 'web' : 'specialists'));
+const site = serve(join(build, 'web'));
 const origin = 'http://127.0.0.1:' + site.port;
 const socket = 'ws://' + addr + '/ws';
 const app = spawn(resolve(server, 'target/debug/k16-server'), [], {
   cwd: resolve(server), stdio: ['ignore', 'ignore', 'inherit'], env: {
     PATH: process.env.PATH, K16_ADDR: addr, K16_ORIGINS: origin, K16_ROOMS: '0',
-    K16_SPECIALISTS: enabled ? '1' : '0', K16_SIEGE_FAST: '1',
+    K16_SIEGE_FAST: '1',
   },
 });
 const started = performance.now();
@@ -270,7 +269,6 @@ async function together(ask, viewer, found, group) {
   await see('module("net").spectate()');
   await viewer.until(async () => Number(await see('module("net").my_id')) > 0, 90000);
   assert.equal(await see('module("net").mode'), 'spec');
-  assert.equal(await see('module("net").specialists'), 'true');
   const players = [...found].map(([, id]) => group + '.all[' + id + ']');
   assert.deepEqual(arrivals, found, 'late spectator must receive the complete roster in the greeting');
   const ready = players.map(z => z + '.body != null').join(' and ');
@@ -372,54 +370,43 @@ async function together(ask, viewer, found, group) {
 
 let page, viewer;
 try {
-  const selector = mode === 'unselected' ? '' : '&specialists=1';
-  page = await open(origin + '/?debug&join=Lookout&server=' + socket + selector,
+  page = await open(origin + '/?debug&join=Lookout&server=' + socket,
     { profile: paired ? join(profile, 'player') : profile, size: [1440, 900], network: true });
   if (paired)
-    viewer = await open(origin + '/?debug&server=' + socket + selector,
+    viewer = await open(origin + '/?debug&server=' + socket,
       { profile: join(profile, 'spectator'), size: [1440, 900], network: true });
   const ask = code => page.eval('k16(' + JSON.stringify(code) + ')');
   const group = 'module("zombies")', horde = group + '.horde';
   await page.until(() => page.log.some(([, t]) => t.includes('site: ready')), 240000);
-  assert.equal(await ask('module("net").specialists'), String(enabled));
-  assert.equal(await ask(horde + '.specialists'), String(enabled));
   await page.until(async () => Number(await ask('module("net").my_id')) > 0, 90000);
   const atJoin = Number(await ask(horde + '._rigs.size()'));
-  if (enabled) {
-    assert.equal(atJoin, 18, 'the first wave must have all the specialist rigs');
-    assert.equal(await ask(horde + '.ready_to_draw'), 'true');
-  } else assert.ok(atJoin >= 1 && atJoin <= 7);
+  assert.ok(atJoin >= 1, 'the join waits for the first rig only');
   log('joined local server with', atJoin, 'rigs ready');
   await page.click();
   await ask('module("audio").load_siege()');
   await ask(horde + '.load_models()');
-  await page.until(async () => Number(await ask(horde + '._rigs.size()')) === (enabled ? 18 : 7), 240000);
+  await page.until(async () => Number(await ask(horde + '._rigs.size()')) === 18, 240000);
   await page.until(async () => await ask(horde + '.ready_to_draw') === 'true', 240000);
   await page.until(async () => await ask('module("audio")._waiting') === '0', 90000);
-  const loaded = page.net().filter(r => r.url.includes('/models/specialists/'));
-  const sounds = await Bun.file(join(build, '../game/zombies/specialist_mix.json')).json();
-  for (const title of Object.keys(sounds)) {
-    assert.equal(await ask('module("audio").has("' + title + '")'), String(enabled), title);
+  const loaded = page.net().filter(r => Object.keys(sources).some(id => r.url.includes('zombies_' + id + '.glb')));
+  const sounds = Object.keys((await Bun.file(join(build, '../game/audio/mix.json')).json()).mix).filter(t => t.startsWith('z_sp_'));
+  for (const title of sounds) {
+    assert.equal(await ask('module("audio").has("' + title + '")'), 'true', title);
   }
-  assert.equal(page.net().some(r => r.url.includes('/sfx/specialists.bin')), enabled);
-  assert.equal(loaded.length > 0, enabled);
   assert.ok(page.sockets().length && page.sockets().every(s => s === socket));
-  assert.equal(Number(await ask(horde + '._rigs.size()')), enabled ? 18 : 7);
-  if (enabled) {
-    for (const id of Object.keys(sources)) {
-      const rig = horde + '._rigs["' + id + '"]';
-      assert.equal(Number(await ask(rig + '.looks["' + id + '"].size()')), 3, id);
-      assert.equal(Number(await ask(rig + '.bones.size()')), 53, id);
-      const action = { frog: 'Leap', jumper: 'Leap', pinhead: 'Charge', vomit: 'Spit',
-        gas: 'Spit', incubus: 'Scream', witch: 'Scream', sprinter: 'Run2' }[id] ?? 'Bite';
-      assert.equal(await ask(rig + '.has("' + action + '")'), 'true', id + ' ' + action);
-      assert.ok(loaded.some(r => r.url.includes('zombies_' + id + '.glb') && r.status === 200), id);
-    }
+  for (const id of Object.keys(sources)) {
+    const rig = horde + '._rigs["' + id + '"]';
+    assert.equal(Number(await ask(rig + '.looks["' + id + '"].size()')), 3, id);
+    assert.equal(Number(await ask(rig + '.bones.size()')), 53, id);
+    const action = { frog: 'Leap', jumper: 'Leap', pinhead: 'Charge', vomit: 'Spit',
+      gas: 'Spit', incubus: 'Scream', witch: 'Scream', sprinter: 'Run2' }[id] ?? 'Bite';
+    assert.equal(await ask(rig + '.has("' + action + '")'), 'true', id + ' ' + action);
+    assert.ok(loaded.some(r => r.url.includes('zombies_' + id + '.glb') && r.status === 200), id);
   }
   log('models ready, requests for the expansion', loaded.length);
   if (paired) {
     await viewer.until(() => viewer.log.some(([, t]) => t.includes('site: ready')), 240000);
-    await viewer.until(() => viewer.eval(`k16('module("zombies").horde.ready_to_draw') === 'true'`), 240000);
+    await viewer.until(() => viewer.eval(`k16('module("zombies").horde._rigs.size()') === '18'`), 240000);
     assert.deepEqual(viewer.sockets(), []);
   }
   const ids = async () => JSON.parse(await ask(group + '.all.keys()'));
@@ -431,7 +418,7 @@ try {
       const z = group + '.all[' + key + ']';
       const role = await ask(z + '.specialist');
       if (role) {
-        assert.ok(enabled && Object.hasOwn(sources, role), role);
+        assert.ok(Object.hasOwn(sources, role), role);
         if (await ask(z + '.body != null') !== 'true') continue;
         assert.equal(await ask(z + '.body.look.id'), role);
         assert.equal(await ask(z + '.body.look.source'), sources[role]);
@@ -440,8 +427,7 @@ try {
       }
       active.add(key);
     }
-    return enabled ? found.size === Object.keys(sources).length :
-      (await ask(group + '.state.st')) === 'wave' && (await ids()).length >= 11;
+    return found.size === Object.keys(sources).length;
   }, 125000);
   await page.shot(join(out, 'arrivals.png'));
   if (paired) {
@@ -454,12 +440,10 @@ try {
     await Bun.sleep(14000);
   }
   await page.shot(join(out, 'approach.png'));
-  if (enabled) {
-    const boss = found.get('pinhead');
-    assert.equal(await ask(group + '._seen_bosses[' + boss + ']'), 'z.special.pinhead');
-  }
+  const boss = found.get('pinhead');
+  assert.equal(await ask(group + '._seen_bosses[' + boss + ']'), 'z.special.pinhead');
   await ask(group + '.siege(false)');
-  assert.deepEqual([...found.keys()].sort(), enabled ? Object.keys(sources).sort() : []);
+  assert.deepEqual([...found.keys()].sort(), Object.keys(sources).sort());
   assert.ok(page.sockets().every(s => s === socket));
   assert.deepEqual(page.faults, []);
   assert.deepEqual(page.log.filter(([k]) => k === 'exception'), []);

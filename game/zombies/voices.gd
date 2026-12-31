@@ -72,7 +72,7 @@ func step(z: Zombie, delta: float, speed: float) -> void:
 			elif low:
 				_say("z_crawl", at, rate)
 			elif z.kind.voice:
-				_say("z_idle_f" if z.k == 0 and z.body and z.body.look.rig == "fem" else z.kind.voice, at, rate)
+				_say("z_idle_f" if z.k == 0 and z.body and z.body.family == "fem" else z.kind.voice, at, rate)
 	# the steps: by the way, not by the time
 	var brute := z.k == ZombieKinds.BRUTE
 	if z.walked > (1.25 if brute else 1.5 if z.kind.has("run") else 0.75) and z.mode != Mode.AIR:

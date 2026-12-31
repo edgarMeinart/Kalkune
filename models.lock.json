@@ -70,8 +70,8 @@
    "size": 234411
   },
   "data.tar.gz": {
-   "sha256": "352ca14dd725cfba235b68a38a4efe4ac5aa3833a928844fa25adf304fa9c6be",
-   "size": 35067648
+   "sha256": "61d2ab4095dfbe650ad8cf6ad0852601c3924593dd31efc5551bfee34a53e97a",
+   "size": 35068342
   },
   "detail_parts.glb": {
    "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
@@ -137,6 +137,10 @@
    "sha256": "4af6f106846287cce7817c3450e3c779646325b4307f270150e872577b54a878",
    "size": 2416716
   },
+  "zombies_chainsawhead.glb": {
+   "sha256": "3ec60b7a7e46f29536c97262180354be4f629d5b685432e986b0e169345a2444",
+   "size": 2400808
+  },
   "zombies_fat.glb": {
    "sha256": "c21d948bc5345b59aa4933975dbd87568d448774cff39bf18b350fd7a5a85876",
    "size": 4021820
@@ -144,6 +148,14 @@
   "zombies_fem.glb": {
    "sha256": "6c442cf3094a360cf51323da940a1ff85056513eb96a8876329fb4e009aa7c0f",
    "size": 6144704
+  },
+  "zombies_frog.glb": {
+   "sha256": "7e09217236deb17383cfa2efc6ef5bb8412396763d5c95bd03e47390697511c0",
+   "size": 2374996
+  },
+  "zombies_gas.glb": {
+   "sha256": "b3cc579f3366aad62ef75dea6edbc5a98fbc4b3c1e92cdd9a0c1bf1205563507",
+   "size": 2447072
   },
   "zombies_glutton.glb": {
    "sha256": "2556b807ab197b1f76a34e8a027d085a310a1e3073905aae2c38eb45f49afe9e",
@@ -153,13 +165,45 @@
    "sha256": "6f148c5e6519b0035f4f78b718b3a6fa1d3e05a44974c5beb89e2e27e61f0ba6",
    "size": 1552876
   },
+  "zombies_incubus.glb": {
+   "sha256": "7f8ebbf547d1749d11781e82aaa766db25573ec2b91e7bd06fe2c234ddb8fe0a",
+   "size": 2184364
+  },
+  "zombies_jumper.glb": {
+   "sha256": "5c2f219d54b2738dce8693fa8b97569a621ecebd9abc79651034326c3f604be7",
+   "size": 2246144
+  },
+  "zombies_pinhead.glb": {
+   "sha256": "a7d2ee449d7843a66f68fdddb8da86ed4961e92199ababb44b77a5bc0f2e6316",
+   "size": 2507648
+  },
+  "zombies_sharkhead.glb": {
+   "sha256": "7a4fd0f452193e93422ff9a9f859c6c0c586b2c00540e3ef3e9b84de4362cb11",
+   "size": 2346760
+  },
   "zombies_siren.glb": {
    "sha256": "80a6c9bc24aca72f00973f78f29e3934e7765ca7d7fecbe056a3d348cf54f5a6",
    "size": 2003292
   },
+  "zombies_sprinter.glb": {
+   "sha256": "80a31784983cfa79449ac945cef7f66edcb63c38c84d225a097e34d3f4a49fc0",
+   "size": 2356092
+  },
+  "zombies_succubus.glb": {
+   "sha256": "b6c41e5554074927379d9154e598a70ee30db40a2920453a5079f85fa5107493",
+   "size": 2199456
+  },
   "zombies_thin.glb": {
    "sha256": "089220cac9bb63cec5837ef15fc260a26ea863727ae93b4cc880c077043845f8",
    "size": 5635632
+  },
+  "zombies_vomit.glb": {
+   "sha256": "e24ac3d25c998d0439e508a1c46b6405dc8a3c92d67e4019cbc51d6134281030",
+   "size": 2501896
+  },
+  "zombies_witch.glb": {
+   "sha256": "bf95c75d692f4f7022fb8244ce422d2532a71529d2e5210eacf77b1e0391a59b",
+   "size": 2466168
   }
  }
 }

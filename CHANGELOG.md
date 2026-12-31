@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-31
 
+- Eleven new enemies come in the great siege, for all players: from a sprinter and a bog frog to a giant and a swamp witch. [Details](changelog/2026-12-31-specialists-live.md)
 - All zombies have new bodies, clothes, faces and motion. [Details](changelog/2026-12-31-realistic-dead.md)
 - Selhoztekhnika at Kalkūnes iela 19 stands opposite the houses 16 and 18: the repair works with an office block, a brick shell that nobody finished, garages, stores, columns of a hall without walls, the fence and the yard with its machines. A player can go into each building. [Details](changelog/2026-12-31-selhoztekhnika.md)
 - The first look at the map holds the picture for 41 ms in place of 60. [Details](changelog/2026-12-31-map-letters.md)
