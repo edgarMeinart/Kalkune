@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-31
 
+- All zombies have new bodies, clothes, faces and motion. [Details](changelog/2026-12-31-realistic-dead.md)
 - The first look at the map holds the picture for 41 ms in place of 60. [Details](changelog/2026-12-31-map-letters.md)
 - In the light of the torch a friend near you is no longer white or black: you see his clothes. [Details](changelog/2026-12-31-torch-near.md)
 - When the map closes, the game no longer draws what the houses hide. [Details](changelog/2026-12-31-map-closes.md)
