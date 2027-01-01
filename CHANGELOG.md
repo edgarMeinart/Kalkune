@@ -4,8 +4,11 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- The houses of the town show their age: damp and mud at the foot, streaks under eaves and windows, fallen plaster, peeled paint, moss and rust on the roofs. [Details](changelog/2027-01-01-town-age.md)
 - The whole map is built again: scenes from four flights over it, the real trees of the open land, two places to fight, eight blocks of flats with the typical project, no invisible walls on roads. [Details](changelog/2027-01-01-whole-map.md)
 - Eight blocks of flats of Lower Kalkūni (Ķieģeļu iela 6, 8, 10, 12, 16, 17, 18, 19) have the flats, the stairs and the basement of Kalkūnes iela 16 behind their own walls. A player goes in from the street. [Details](changelog/2027-01-01-typical-houses.md)
+- The houses of the town show their age: damp and mud at the foot, streaks under eaves and windows, fallen plaster, peeled paint, moss and rust on the roofs. [Details](changelog/2027-01-01-town-age.md)
+- All tracers fly as a piece of light, the flash lights the smoke of a shot, a cone of light hangs under the street lamps in fog and rain, embers rise over burning fuel, and the rays of the sun have its colour. [Details](changelog/2027-01-01-night-fire.md)
 - Six more cars stand beside the streets, at 165 places: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - The meadows are no green carpet any more: stands of dead straw, darker damp hollows. Ploughed fields are brown, not black. [Details](changelog/2027-01-01-meadows.md)
 - In the inventory the prices of the guns no longer lie over their names: 25 guns have room. [Details](changelog/2027-01-01-eight-guns.md)
@@ -26,11 +29,9 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 - Two new places to fight: the sleeper depot on the railway sidings, with a track-laying crane and a work train, and the farm yard in Randene, with a hay loft, a grain hangar and a pump house. Both have light at night. [Details](changelog/2027-01-01-places.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 - The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
-- The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)
 - The dealer sells eight new guns: АКМ, СКС, Mosin rifle with a bolt, the shotguns ТОЗ-34 and Сайга-12, ППШ-41, ДП-27 and the grenade launcher РГ-6. [Details](changelog/2027-01-01-eight-guns.md)
 - The wall that a rocket hits opens first, before the floors behind it, and the light switch in the middle of the view works, not its neighbour. [Details](changelog/2027-01-01-house-faults.md)
 - Blasts, hits on each surface, smoke and the air look real: fire that tears, smoke that the fire lights, pieces that stay, deep bullet holes, splashes of rain, drops from roofs, leaves, breath in the cold. [Details](changelog/2027-01-01-blasts-and-air.md)
-- A player has a profession: track walker, electrician, poacher or feldsher. Each one has a tool with charges, two specializations and a page in the record book of the menu. [Details](changelog/2027-01-01-professions.md)
 - A new wall in the wheel (Y): the machine gun nest, a half round of sandbags with a 12.7 mm machine gun behind a steel shield. Build it, press the use key and fire; a friend can take the gun after you. [Details](changelog/2027-01-01-nest.md)
 - The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 

@@ -36,10 +36,9 @@ mkdirSync(dir, { recursive: true });
 const page = await open(`${here}?debug&server=ws://127.0.0.1:9${server && o.tiles ? `&tiles=${here}town` : ''}`, { profile: o.profile });
 const bad = [];
 try {
-  await page.ready();
-  await page.until(() => page.eval('!!window.k16'));
+  await page.until(() => page.eval('!!window.kalkune?.town && !!window.k16'), 900000);      // a Mac of GitHub needs minutes for it
   const run = (code) => page.eval(`k16(${JSON.stringify(code)})`);
-  await page.until(() => page.log.some(([, text]) => /site: ready/.test(text)), 600000);
+  await page.until(() => page.log.some(([, text]) => /site: ready/.test(text)), 900000);
   await run(`module("environment").set_env({"hour":13.0,"rate":0.0,"weather":"${o.weather}"}, true, false)`);
   // the hud is a node with a layer, the hands hang on the camera: the nodes of the modules alone hide neither; the weapons show the hands again in their next frame
   for (const code of ['module("hud").get("_layer").set("visible", false)', 'module("menu").set("visible", false)', 'module("weapons").set_process(false)', 'module("weapons").get("hands").set("visible", false)']) await run(code);
@@ -48,7 +47,7 @@ try {
     try {
       await page.town(ask);
       // the first time the ground is not there: the camera stands at the height 0 until the tile is loaded
-      await page.until(async () => { const s = await page.town(ask); return s.ready && s.ground !== null; }, 30000).catch(() => bad.push(`${v.name}: the tiles are not complete after 30 s`));
+      await page.until(async () => { const s = await page.town(ask); return s.ready && s.ground !== null; }, 45000).catch(() => bad.push(`${v.name}: the tiles are not complete after 45 s`));
       await run(`player.camera.set("fov", ${v.fov ?? 70}.0)`.replace(/(\.\d+)\.0\)/, '$1)'));
       await Bun.sleep(1200);      // the lamps, the grass and the programs of new things
       await Bun.write(join(dir, `${v.name}.webp`), Buffer.from((await page.send('Page.captureScreenshot', { format: 'webp', quality: 80 })).data, 'base64'));

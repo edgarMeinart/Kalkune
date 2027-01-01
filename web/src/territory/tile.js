@@ -3,6 +3,7 @@
 // buffers of the surfaces, the squares of the collision, the rows of the parts, the things that fall, the height field.
 import OFF from './townOff.json';            // posts of the tiles that stand on a carriageway
 import { createPack } from '../pack.js';
+import { agesOf, OUTSIDE, stains } from './age.js';
 import { borderOf, onBorder } from './border.js';
 import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 import { trisOf } from './cuts.js';
@@ -350,11 +351,17 @@ function mergeDetail(meshes, extras, file, size, msg) {
   return D;
 }
 
+/** (x, z) -> the height of the ground at the nearest node of the height field. */
+const groundAt = (hf, { x0, z0, size }) => (x, z) => {
+  const at = (v, from) => Math.min(HF_N - 1, Math.max(0, Math.round((v - from) / size * (HF_N - 1))));
+  return hf[at(z, z0) * HF_N + at(x, x0)];
+};
+
 /** The rows of the fence and of the sleepers without those on the bank of the city and on the bridges. */
 const keepRows = (rows, fence) => rows.filter(([x, y, z]) => !cityOwns(x, z) && !onBridge(x, y, z) && !(fence && fenceInRiver(x, y, z)));
 
-/** The pieces of the drawn meshes for the page: one or more for each shader (materials.js). */
-export function drawn(pack, meshes) {
+/** The pieces of the drawn meshes for the page: one or more for each shader (materials.js). `ages`: house -> what its walls and roofs add to the number of their material (age.js). */
+export function drawn(pack, meshes, ages = null) {
   const by = new Map();
   for (const m of meshes) {
     if (m.name.startsWith('col__')) continue;
@@ -367,7 +374,7 @@ export function drawn(pack, meshes) {
     window: (m, v, out, at) => { out[at] = m.fid[v]; out[at + 1] = m.fid1[v]; },                       // house, window
     cable: (m, v, out, at) => { out[at] = numberOf(m.material); out[at + 1] = m.span?.[v] ?? 0; },
   };
-  const material = (m, v, out, at) => { out[at] = Math.max(0, numberOf(m.material)); out[at + 1] = m.fid1 ? m.fid1[v] : KEEP_BIT; };
+  const material = (m, v, out, at) => { out[at] = Math.max(0, numberOf(m.material)) + (ages && m.fid && OUTSIDE.test(m.material) ? ages.get(m.fid[v]) ?? 0 : 0); out[at + 1] = m.fid1 ? m.fid1[v] : KEEP_BIT; };
   return [...by].flatMap(([layer, list]) => surfaces(list, custom[layer] ?? material, { pieces: !WATERS.has(layer) }).map((p) => packed(pack, layer, p)));
 }
 
@@ -388,7 +395,7 @@ function waterCells(pack, meshes, tile) {
 }
 
 /** The ground as triangles for the module `plants`: that with grass, 'bare' (nothing grows there: it lies over grass), '' = the waters. */
-function grassFaces(pack, meshes) {
+export function grassFaces(pack, meshes) {
   const out = [];
   for (const material of [...GRASS, 'bare', '']) {
     const faces = [], colors = [];
@@ -443,7 +450,9 @@ export async function buildTile(msg, get) {
     dropTriangles(m, (t) => own(m.pos, m.idx[t], m.idx[t + 1], m.idx[t + 2]));
     if (m.material === 'k16_dt_st_metal') openHedges(m, extras.trees ?? []);
   }
-  const pack = createPack(), ground = solids(pack, meshes, tile);
+  const pack = createPack(), ground = solids(pack, meshes, tile), inhabited = detail?.houses?.filter((h) => msg.detail.bases.has(h.id)) ?? [];
+  const streaks = stains(meshes, inhabited);
+  if (streaks) meshes.push(streaks);
   // The other bank of the Daugava belongs to the city: the meshes there stay solid, but are not drawn. The parts go, and so
   // does the wood outside the fence that would stand in the view.
   if (city) {
@@ -461,7 +470,7 @@ export async function buildTile(msg, get) {
   const draw = [[{ ...rows, ...extras.inst }, null], [detail?.inst, detail?.brk]];
   const { entries, numbers } = packInstances(pack, draw);
   return pack.finish({
-    i: msg.i, j: msg.j, missing, surfaces: drawn(pack, meshes), solids: ground, entries, things: packThings(pack, things, lists, numbers, spans, tile), hf: pack.add(hf), trees: pack.add(trees),
+    i: msg.i, j: msg.j, missing, surfaces: drawn(pack, meshes, agesOf(inhabited, groundAt(hf, tile))), solids: ground, entries, things: packThings(pack, things, lists, numbers, spans, tile), hf: pack.add(hf), trees: pack.add(trees),
     reeds: pack.add(Float32Array.from(extras.reeds ?? [])), falls: extras.falls ?? [], lit: detail?.lit ?? [], grass: grassFaces(pack, meshes),
     water: water ? { flow: water.flow, ...waterCells(pack, meshes.filter((m) => m.material === 'k16_flow_water'), tile) } : null, houses: packHouses(pack, detail?.houses ?? [], msg.detail?.bases),
   });

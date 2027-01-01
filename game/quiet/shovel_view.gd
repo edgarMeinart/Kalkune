@@ -146,16 +146,21 @@ func update(dt: float) -> void:
 		_shovel.transform = held
 
 
-## The wrist for a fist round the handle. The left hand holds a stick as `hold.stick` says; in the right hand of this skeleton all axes look the other way.
+## The wrist for a fist round the handle. The left hand holds a stick as `hold.stick` says; the right hand is its mirror picture in the x of its bone.
 func _fist(held: Transform3D, out: Pose) -> void:
 	var hold: Dictionary = _body().hold.stick
-	var stick := Transform3D(Basis(_quat(hold.q)) * Basis(Vector3.RIGHT, PI), -_vec(hold.p))
+	var stick := Transform3D(Basis(_mirrored(hold.q)), _vec(hold.p) * Vector3(-1, 1, 1))
 	var hand := held * Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO) * stick.affine_inverse()
 	var frame := hand.basis * Basis(_quat(_body().frame.r)).inverse()
 	out.at = hand.origin
 	out.f = frame.x
 	out.p = frame.y
 	out.e = Vector3(0.6, -1.0, 0.15)
+
+
+## A turn of the left hand or of its finger, for the right one.
+static func _mirrored(a: Array) -> Quaternion:
+	return Quaternion(a[0], -a[1], -a[2], a[3]).normalized()
 
 
 ## The fist of a raised shovel: the knuckles look ahead and to the left, the back of the hand to the right.
@@ -172,10 +177,10 @@ func _best_turn() -> float:
 	return best
 
 
-## The right fingers close round the handle; the local turns of a finger are the same in both hands of this skeleton.
+## The right fingers close round the handle.
 func _close(k: float) -> void:
 	var bones := _hands.skeleton()
 	var grasp: Dictionary = _body().hold.stick.fingers
 	for title in FINGERS:
 		var bone := bones.find_bone(title + "_r")
-		bones.set_bone_pose_rotation(bone, bones.get_bone_pose_rotation(bone).slerp(_quat(grasp[title + "_l"]), clampf(k, 0.0, 1.0)))
+		bones.set_bone_pose_rotation(bone, bones.get_bone_pose_rotation(bone).slerp(_mirrored(grasp[title + "_l"]), clampf(k, 0.0, 1.0)))

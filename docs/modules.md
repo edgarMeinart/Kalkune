@@ -265,6 +265,9 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
   (`marks.webp`, `marks_n.webp`) and that of the particles (`particles.webp`). A new effect is a recipe with these tiles and no new shader. A particle can be born later (`later` in `FxParticles.add`),
   so a blast makes all of its stages in one frame, also the tails of its flying pieces. Smoke that fire lights from inside gets its colour from `_lit`.
 - `game/tests/fx_look.gd` makes pictures of the effects and of the weather in the game without a page, always from the same places with the same random numbers. Use it for before and after.
+- **The age of the houses** is a function of the place (`game/territory/age.gdshaderinc`): damp, dirt, streaks under the eaves, fallen plaster, peeled paint, moss, rust. `AGES` in `materials.gd` says which
+  material has which kind. The shader needs the ground and the eaves of the house: the worker packs them into the number of the material of each outside vertex (`web/src/territory/age.js`, the same format of
+  the mesh). The streaks under the windows are faces in the layer `decal` with a `uv` from 10 on: only the worker knows where a window is, and a hole in the wall takes them away.
 - Give each sampler a texture, also a 1 x 1 one. The engine has one white texture for all samplers without one. The filter belongs to the texture, so two
   samplers with different hints change it at each draw call, and each change costs a Mac time: 3 to 4 ms in a frame.
 - `web/src/passes.js` makes one program of the variants that the engine has for each light pass, for the shadow and for a MultiMesh.

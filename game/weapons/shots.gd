@@ -133,9 +133,9 @@ func drop(b: Bullet, show := false) -> void:
 		_ends.append({"a": _tail(b), "b": b.p, "bright": b.e.tracer, "until": _now + LAST_LOOK})
 
 
-## A line of a round that this file does not move (guns of a BTR): for one picture, or for `seconds`.
-func streak(a: Vector3, b: Vector3, bright: bool, seconds := 0.0) -> void:
-	_ends.append({"a": a, "b": b, "bright": bright, "until": _now + seconds, "new": true})
+## A line of a round that this file does not move (guns of a BTR): for one picture, or for `seconds`. `heavy` = how wide the light of a tracer is.
+func streak(a: Vector3, b: Vector3, bright: bool, seconds := 0.0, heavy := 1.0) -> void:
+	_ends.append({"a": a, "b": b, "bright": bright, "heavy": heavy, "until": _now + seconds, "new": true})
 
 
 func clear() -> void:
@@ -165,6 +165,8 @@ func _draw() -> void:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
 	for line: Dictionary in lines:
+		if line.bright:
+			combat.fx_call(&"tracer", [line.a, line.b, 0xff6a30, line.get("heavy", 1.0)])
 		_mesh.surface_set_color(Color.TRANSPARENT if line.bright else Color.WHITE)
 		_mesh.surface_add_vertex(line.a)
 		_mesh.surface_add_vertex(line.b)
