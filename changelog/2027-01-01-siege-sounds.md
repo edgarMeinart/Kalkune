@@ -13,7 +13,14 @@
 
 The page decoded every take after the start and kept it for the whole visit: about 2370 s of sound, 450 MB as samples at 48 kHz.
 
-Now the page keeps the files as they are and decodes a take when it plays (`web/src/takes.js`). The decoded takes have a limit of 64 MB. When it is full, the takes that were not heard for the longest time go. MEASURED
+Now the page keeps the files as they are and decodes a take when it plays (`web/src/takes.js`). The decoded takes have a limit of 64 MB. When it is full, the takes that were not heard for the longest time go. In the real page:
+
+| | Files | Decoded |
+| --- | --- | --- |
+| Before (computed from the lengths) | 0 | about 450 MB |
+| After the load of all 422 titles | 22.8 MB | 23.3 MB |
+| After shots at three places, four blasts, a walk, a rainy night and a train | 22.8 MB | 63.1 MB |
+| After 50 more titles one after the other | 22.8 MB | 63.9 MB |
 
 A take that is not decoded begins some milliseconds late. When another take of the same title is ready, that one plays, and the chosen one is decoded for the next time. A single sound that is more than 0.6 s late does not come.
 
@@ -84,7 +91,8 @@ The recipes are `tools/world_sounds/siege.py`, `bosses.py` and `flats.py`. The m
 
 ## Checks
 
-CHECKS
+- All suites and the web build pass on GitHub. New tests: `web/test/audio.test.mjs` (the length of a file before it is decoded; only takes that play are decoded, and the oldest ones go over the limit).
+- `tools/play_sounds.mjs --only '^(siege|boss|flat|door|switch)'` played each of these 50 titles in the web build and measured the output: none is silent, none reaches the limit (the highest peak is -0.9 dBFS), no fault in the page.
 
 ## Limits
 
