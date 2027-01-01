@@ -15,11 +15,10 @@ void vertex() {
 }
 void fragment() {
 	float r = 2.0 * length(UV - 0.5);
-	float a = r < 0.15 ? mix(1.0, 0.6, r / 0.15) : r < 0.45 ? mix(0.6, 0.12, (r - 0.15) / 0.3) : mix(0.12, 0.0, min(1.0, (r - 0.45) / 0.55));
-	float edge = 1.0 - smoothstep(0.95, 1.0, r);
+	float a = exp(-5.0 * r), edge = 1.0 - smoothstep(0.4, 1.0, r);      // without a step: the eye finds each ring in the dark
 	if (cone > 0.5) {
 		float down = UV.y, side = abs(UV.x - 0.5) * 2.0 / mix(0.06, 1.0, down);
-		a = exp(-2.2 * side * side) * (1.0 - smoothstep(0.75, 1.0, side)) * pow(1.0 - down, 1.3) / mix(0.35, 1.0, down);
+		a = exp(-3.2 * side * side) * (1.0 - smoothstep(0.45, 1.0, side)) * pow(1.0 - down, 1.3) / mix(0.35, 1.0, down);
 		edge = 1.0;
 	}
 	ALBEDO = max(1.055 * pow(light * a, vec3(0.416666667)) - 0.055, vec3(0.0)) * edge;
