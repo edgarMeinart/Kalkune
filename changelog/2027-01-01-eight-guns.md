@@ -15,7 +15,19 @@ On 2027-01-01 the owner asked for more weapons. The dealer sells eight new guns.
 | ДП-27 | 2000 | 47 rounds, 27 damage, a bipod |
 | РГ-6 | 4200 | 6 grenades that fly in an arc |
 
-SHOTS
+![The dealer with the new guns](img/2027-01-01-eight-guns/shop.webp)
+
+![One shot of the ТОЗ-34 at 7 m: the first of four walkers lies](img/2027-01-01-eight-guns/shotgun.webp)
+
+![The scope ПУ of the Mosin rifle](img/2027-01-01-eight-guns/mosin.webp)
+
+![One grenade of the РГ-6 at 22 m killed four walkers; the smoke hangs before the door](img/2027-01-01-eight-guns/launcher.webp)
+
+![The ППШ-41](img/2027-01-01-eight-guns/ppsh.webp)
+
+![The rounds go in one by one](img/2027-01-01-eight-guns/rounds.webp)
+
+The guns have the models of older guns in these pictures: their own ones come with the next pull request.
 
 ## What changes
 
@@ -32,7 +44,9 @@ There is no loot of guns in the game: the dealer is the only source.
 
 ## Checks
 
-CHECKS
+- New tests in `test_weapons.gd`: the pattern of the server, one message for a shot of pellets, no shot and no reload while the bolt moves, rounds one by one, the grenade of the launcher. The suites weapons (1427 checks), players, people, menu, net, katana, zombies, fx and squads pass.
+- A real run: the web build with a server on this computer, in a clean test room with 20,000 Ls. All eight guns were bought at the dealer, taken, fired and reloaded, and each killed a walker in the yard of house 16. The РГ-6 killed four with one grenade. The page had no fault.
+- The page of the inventory had two rows with 17 guns. With 25 the names and the prices lay over each other at 1280 px, so the price is now under the name.
 
 ## Limits
 

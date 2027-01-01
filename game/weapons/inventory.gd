@@ -18,7 +18,6 @@ const FOOT := 50.0
 const TAKE := 44.0
 const NEAR := 0.12               ## m: the far end of the gun. The whole gun gets smaller and comes nearer, so the picture is the same and DARK is behind it
 const DAY_EXPOSURE := 1.15       ## of the environment: the brightness of the gun was chosen with it
-const WIDE := 1200.0             ## px: in a page less wide the names on the rack are cut
 const SWAY := 0.3                ## rad: an idle gun turns so far to each side: its modules stay in the view
 const CLOSED := -1
 const EMPTY: Dictionary[int, int] = {2: 0, 3: Arsenal.RPG}      ## the pale gun of a place without one, as on the page Controls
@@ -341,7 +340,7 @@ func _render_left() -> void:
 	_left.add_child(_gear())
 
 
-## All guns in two rows, a wide gap between the classes. A gun of a dealer has a tag with its price, a carried one the number of its key.
+## All guns in two rows, a wide gap between the classes. A gun of a dealer has its price under its name, a carried one the number of its key.
 func _render_rack() -> void:
 	_empty(_rack)
 	var places := Arsenal.places(combat.kit, combat.own)
@@ -369,24 +368,19 @@ func _render_rack() -> void:
 func _on_rack(w: int, place: int) -> Button:
 	var mine := Arsenal.owns(combat.own, w)
 	var cell := VBoxContainer.new()
-	cell.add_theme_constant_override("separation", -2)
-	var picture := _icon(w, 96, 40)
+	cell.add_theme_constant_override("separation", -5)
+	var picture := _icon(w, 84, 35)
 	picture.modulate.a = 1.0 if mine else 0.6
 	cell.add_child(picture)
 	var words := PageLook.label(combat.named(Arsenal.guns[w].name), 15, PageLook.CREAM if mine else PageLook.PALE)
-	var under := _line(6)
-	under.alignment = BoxContainer.ALIGNMENT_CENTER
-	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	under.add_child(words)
-	if size.x < WIDE:
-		words.clip_text = true
-		words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not mine:
-		under.add_child(PageLook.tag(_price(w), 13))
-	cell.add_child(under)
-	var b := PageLook.row(cell, select.bind(w), w == shown, Vector2(2, 1))
+	words.clip_text = true                     # 14 guns stand in a row: each name has the width of its picture
+	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(words)
+	var price := PageLook.label("" if mine else _price(w), 13, PageLook.BRASS)
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(price)
+	var b := PageLook.row(cell, select.bind(w), w == shown, Vector2(2, 0))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if place >= 0:
 		var key := PageLook.label(str(place + 1), 18, PageLook.BRASS, 800)
