@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - The tractors in the fields, the old cars in the yards and the lorries of Selhoztekhnika drive: about 200 places with an MTZ-80, a VAZ-2106, a UAZ-452, a GAZ-53 or an old Moskvich. Some need your hands at the engine or a canister of fuel first. [Details](changelog/2027-01-01-fleet.md)
+- The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
 
