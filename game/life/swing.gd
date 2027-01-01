@@ -63,4 +63,4 @@ func _exit_tree() -> void:
 
 func usable(from: Vector3, to: Vector3) -> Dictionary:
 	var d := aimed(from, to, 0.6, 0.45)
-	return {} if d < 0.0 else {"dist": d, "rank": UseKey.THING, "parts": [{"icon": "fast" if Glyphs.has("fast") else "run"}], "text": I18n.text("life.swing"), "use": func() -> void: life.send({"t": "luse", "i": id})}
+	return {} if d < 0.0 else {"dist": d, "rank": UseKey.THING, "parts": [{"icon": "run"}], "text": I18n.text("life.swing"), "use": func() -> void: life.send({"t": "luse", "i": id})}
