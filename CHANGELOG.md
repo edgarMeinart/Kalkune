@@ -9,6 +9,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 - The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)
 - The dealer sells eight new guns: АКМ, СКС, Mosin rifle with a bolt, the shotguns ТОЗ-34 and Сайга-12, ППШ-41, ДП-27 and the grenade launcher РГ-6. [Details](changelog/2027-01-01-eight-guns.md)
 - The wall that a rocket hits opens first, before the floors behind it, and the light switch in the middle of the view works, not its neighbour. [Details](changelog/2027-01-01-house-faults.md)
+- Blasts, hits on each surface, smoke and the air look real: fire that tears, smoke that the fire lights, pieces that stay, deep bullet holes, splashes of rain, drops from roofs, leaves, breath in the cold. [Details](changelog/2027-01-01-blasts-and-air.md)
 - The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31

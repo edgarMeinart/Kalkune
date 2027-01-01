@@ -9,6 +9,7 @@ const DISC := 31              ## the tile of a soft disc of light in a cloud
 const VEIL := 30              ## the tile of a soft veil of smoke in a cloud
 const HOLD := 32
 const AXIS := 64
+const BREATHES := 128          ## it comes and goes softly
 # the fog of the engine does not know the alpha of a premultiplied colour: it filled the whole square of each cloud with white
 const MODES: Array[String] = ["blend_mix", "blend_premul_alpha, fog_disabled"]
 
@@ -56,20 +57,20 @@ static func pack(c: Color) -> float:
 	return float(roundi(sqrt(minf(1.0, c.r * k)) * 127.0) << 17 | roundi(sqrt(minf(1.0, c.g * k)) * 127.0) << 10 | roundi(sqrt(minf(1.0, c.b * k)) * 127.0) << 3 | power)
 
 
-## One particle. `kind` = tile + flags; `more` = (drag, gravity × 9.81, stretch); `four` = the custom data of the shader.
-func add(p: Vector3, v: Vector3, life: float, s0: float, s1: float, c0: float, c1: float, kind: int, more: Vector3, four: Color) -> void:
-	multimesh.set_instance_transform(_next, Transform3D(v, Vector3(clock, life, c0), Vector3(s0, s1, c1), p))
+## One particle. `kind` = tile + flags; `more` = (drag, gravity × 9.81, stretch); `four` = the custom data of the shader; it is born `later` s from now.
+func add(p: Vector3, v: Vector3, life: float, s0: float, s1: float, c0: float, c1: float, kind: int, more: Vector3, four: Color, later := 0.0) -> void:
+	multimesh.set_instance_transform(_next, Transform3D(v, Vector3(clock + later, life, c0), Vector3(s0, s1, c1), p))
 	multimesh.set_instance_color(_next, Color(kind, more.x, more.y, more.z))
 	multimesh.set_instance_custom_data(_next, four)
 	_next = (_next + 1) % multimesh.instance_count
 	if _used < multimesh.instance_count:
 		_used += 1
 		multimesh.visible_instance_count = _used
-	_until = maxf(_until, clock + life)
+	_until = maxf(_until, clock + later + life)
 	visible = true
 
 
-func step(dt: float, ambient: Color) -> void:
+func step(dt: float, ambient: Color, wind := Vector3.ZERO) -> void:
 	clock += dt
 	if not visible:
 		return
@@ -78,6 +79,7 @@ func step(dt: float, ambient: Color) -> void:
 		return
 	material.set_shader_parameter("now", clock)
 	material.set_shader_parameter("ambient", Vector3(ambient.r, ambient.g, ambient.b))
+	material.set_shader_parameter("wind", wind)
 
 
 func clear() -> void:

@@ -14,6 +14,7 @@ uniform sampler2D atlas : source_color, filter_linear_mipmap;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 uniform float now = 0.0;
 uniform vec3 ambient = vec3(1.0);
+uniform vec3 wind = vec3(0.0);      // m/s: the air takes smoke along, as much as it brakes it
 
 varying flat vec4 color;
 varying flat float book;
@@ -21,6 +22,7 @@ varying flat float softness;
 varying vec2 at;
 varying vec4 frames;
 varying flat float mixed;
+varying flat float eaten;           // what a cloud lost: its thin parts go first, so it ends in rags and not as a pale picture
 varying float depth;
 varying float bank;                // the part of the fog of an ambush before it
 
@@ -50,13 +52,14 @@ void vertex() {
 		POSITION = vec4(0.0, 0.0, -2.0, 1.0);
 	} else {
 		int kind = int(COLOR.x + 0.5), tile = kind & 31;
-		bool hold = (kind & 32) != 0, fixed_axis = (kind & 64) != 0;
+		bool hold = (kind & 32) != 0, fixed_axis = (kind & 64) != 0, soft_life = (kind & 128) != 0;
 		float drag = COLOR.y, fall = COLOR.z * 9.81, stretch = COLOR.w;
 		float moved = cloud ? age : min(age, INSTANCE_CUSTOM.z);       // it lies after that
 		vec3 v = v0;
 		if (!fixed_axis) {
 			if (drag > 0.001) {
 				vec3 end = vec3(0.0, -fall / drag, 0.0);
+				if (look == 3) end += wind * (abs(INSTANCE_CUSTOM.z) - 1.0);
 				float e = exp(-drag * moved);
 				p += (v0 - end) * (1.0 - e) / drag + end * moved;
 				v = (v0 - end) * e + end;
@@ -75,10 +78,10 @@ void vertex() {
 			size = two.x + (two.y - two.x) * (book == 0.0 ? pow(t, 0.6) : sqrt(t));
 			// a flipbook thins out by itself: it fades later than a disc; a puff comes in in 0.15 s, the fireball shows first
 			float from = INSTANCE_CUSTOM.y;
-			alpha = INSTANCE_CUSTOM.w * (book < 0.0 ? 1.0 - t : (1.0 - t * t) * min(1.0, age * (book == 1.0 && from == 0.0 ? 6.5 : 12.0)));
-			c0 = mix(c0, unpack(two.z), t);
+			alpha = INSTANCE_CUSTOM.w * (book < 0.0 ? 1.0 - t : (1.0 - t * t) * min(1.0, age * (book == 1.0 && from == 0.0 ? 6.5 : 20.0)));
+			c0 = mix(c0, unpack(two.z), look == 3 ? 1.0 - pow(1.0 - t, 13.0) : t);      // the light of the fire leaves its smoke soon
 			turn = INSTANCE_CUSTOM.x;
-			q.x = 0.5 + corner.x * INSTANCE_CUSTOM.z;
+			q.x = 0.5 + corner.x * sign(INSTANCE_CUSTOM.z);
 			if (book == VEIL) {
 				// it stands upright, for the flame is below it; only its wisps turn
 				alpha = INSTANCE_CUSTOM.w * smoothstep(0.0, 0.1, t) * pow(1.0 - t, 1.3);
@@ -89,8 +92,13 @@ void vertex() {
 			} else if (book >= 0.0) open_book(book, from + (1.0 - from) * t, q, pair, blend);
 		} else {
 			size = two.x + (two.y - two.x) * sqrt(t);
-			alpha = INSTANCE_CUSTOM.w * (hold ? min(1.0, (1.0 - t) / 0.1) : book >= 0.0 ? 1.0 - t * t : 1.0 - t);
-			turn = INSTANCE_CUSTOM.x + INSTANCE_CUSTOM.y * moved;
+			alpha = INSTANCE_CUSTOM.w * (soft_life ? 4.0 * t * (1.0 - t) : hold ? min(1.0, (1.0 - t) / 0.1) : book >= 0.0 ? 1.0 - t * t : 1.0 - t);
+			turn = tile == 8 ? 0.0 : INSTANCE_CUSTOM.x + INSTANCE_CUSTOM.y * moved;
+			if (tile == 9) {      // a leaf sways and turns over, until it lies
+				float sway = INSTANCE_CUSTOM.x + moved * 2.3;
+				p += vec3(sin(sway), 0.0, cos(sway * 0.8)) * 0.28;
+				corner.y *= moved < age ? 0.4 : 0.25 + 0.75 * abs(cos(moved * 3.1 + INSTANCE_CUSTOM.x));
+			}
 		}
 		bank = env_bank_at(p, CAMERA_POSITION_WORLD);
 		vec3 view = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
@@ -113,6 +121,7 @@ void vertex() {
 		view.xy += off;
 		frames = pair;
 		mixed = blend;
+		eaten = look == 1 || look == 2 || book < 1.0 ? 0.0 : 0.55 * t * t;
 		depth = -view.z;
 		softness = size;
 		color = vec4(c0, alpha);
@@ -128,6 +137,11 @@ void fragment() {
 	vec3 s = vec3(0.0);
 	if (book >= 0.0 && book != VEIL) {
 		s = read_book(frames, mixed);
+		if (eaten > 0.0) {
+			float left = clamp((s.z - eaten) / (1.0 - eaten), 0.0, 1.0);
+			s.y *= left / max(s.z, 0.01);
+			s.z = left;
+		}
 		if (max(s.x, max(s.y, s.z)) * max(1.0, max(color.r, max(color.g, color.b))) * max(1.0, color.a) < LEAST) discard;
 	}
 	float world = texture(depth_texture, SCREEN_UV).r;
