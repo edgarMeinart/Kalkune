@@ -8,12 +8,15 @@ const KINDS: Array[Dictionary] = [
 	{"id": "f1", "r": 0.028, "radius": 14.0, "spin": 9.0, "hard": 0.36},
 	{"id": "rgd5", "r": 0.028, "radius": 9.0, "spin": 10.0, "hard": 0.4},
 	{"id": "rdg2", "r": 0.023, "radius": 0.0, "spin": 6.0, "hard": 0.25},
-	{"id": "flare", "r": 0.016, "radius": 0.0, "spin": 5.0, "hard": 0.25}]
+	{"id": "flare", "r": 0.016, "radius": 0.0, "spin": 5.0, "hard": 0.25},
+	{"id": "bottle", "r": 0.034, "radius": 0.0, "spin": 11.0, "hard": 0.0}]
 const SMOKE := 2
+const BOTTLE := 4              ## it breaks at the first thing that it meets, and the dead hear it: `bottle` and `clink` in place of `gren` and `gblast`
 const FLARE := 3               ## a hand flare: `hflare` in place of `gren`, it burns in the hand and where it lies
 const FLARE_S := 60.0
 const PUFFS := 11.0            ## of the smoke of a flare in a second
 const STEP := 1.0 / 120.0
+const BOTTLE_S := 8.0          ## s: the server said nothing of its end
 const TELL_V := 0.8            ## m/s: slower bounces are not told
 const HOLD_S := 2.5            ## s: a grenade without an answer of the server goes
 const SMOKE_S := 40.0
@@ -32,6 +35,7 @@ class Grenade:
 	var left := 0.0
 	var down: ZombieBurrows.Burrow = null      ## it rolls into this hole of the dead
 	var done := 0.0            ## s since its end, 0 = it flies
+	var broke := false         ## a bottle: in shards, at `p`
 	var laid := false
 	var axis := Vector3.RIGHT
 	var spin := 0.0
@@ -156,6 +160,50 @@ func add(ev: Dictionary, own: bool) -> void:
 	flying[g.id] = g
 	if own and g.down:
 		_tell_down(g)
+	if g.broke:
+		_tell_clink(g)
+
+
+## The event `clink`: a bottle broke there. The own one broke already.
+func clink(ev: Dictionary) -> void:
+	var g: Grenade = flying.get(int(ev.id))
+	if g == null:
+		return
+	if not g.broke:
+		g.p = Combat.vec(ev.p)
+		_shatter(g, Vector3.UP)
+	_remove(g)
+
+
+# s of its flight; the page of the thrower says where it ends
+func _sail(g: Grenade, dt: float) -> void:
+	g.t += dt
+	if g.broke:
+		return
+	g.left += minf(dt, 0.1)
+	while g.left >= STEP:
+		g.left -= STEP
+		var h := Ballistics.step_grenade(g, STEP, combat.trace.reach)
+		if h:
+			_shatter(g, h.normal)
+			return
+	g.node.position = g.p
+	g.node.basis = Basis(g.axis, g.spin * dt) * g.node.basis
+
+
+func _shatter(g: Grenade, normal: Vector3) -> void:
+	g.broke = true
+	g.node.visible = false
+	combat.sound(&"glass", [g.p])
+	combat.sound(&"grenade_bounce", [g.p, true, 0.6])
+	for i in 3:
+		combat.fx_call(&"impact", [g.p + normal * 0.03, (normal + Vector3(randf_range(-0.6, 0.6), 0.2, randf_range(-0.6, 0.6))).normalized(), "glass", 0, -normal, null])
+	_tell_clink(g)
+
+
+func _tell_clink(g: Grenade) -> void:
+	if g.own and g.id:
+		combat.tell({"t": "clink", "id": g.id, "p": Combat.point(g.p)})
 
 
 func move(ev: Dictionary) -> void:
@@ -252,12 +300,20 @@ func step(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	for g in waiting.duplicate():
-		_fly(g, dt)
+		if g.k == BOTTLE:
+			_sail(g, dt)
+		else:
+			_fly(g, dt)
 		if g.t > HOLD_S:
 			_remove(g)
 	for g: Grenade in flying.values():
 		if g.k == FLARE:
 			_burn(g, dt)
+			continue
+		if g.k == BOTTLE:
+			_sail(g, dt)
+			if g.t > BOTTLE_S:
+				_remove(g)
 			continue
 		if g.done > 0.0:
 			g.done += dt

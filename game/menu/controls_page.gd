@@ -10,7 +10,7 @@ const TABS: Array[Array] = [["foot", "stand", "keys.foot"], ["car", "car", "keys
 const FOOT := {
 	"ShiftLeft": ["run", "run"], "Space": ["jump", "jump"], "KeyC": CROUCH, "ControlLeft": CROUCH, "KeyZ": ["prone", "prone"],
 	"KeyE": ["door", "use"], "KeyV": ["bipod", "sill"], "KeyQ": ["peekL", "peekL"], "KeyX": ["peekR", "peekR"], "KeyR": ["reload", "reload"], "KeyB": ["mode", "mode"],
-	"KeyN": ["torch", "torch"], "KeyI": ["bag", "kit"], "KeyG": ["gr0", "nade"], "KeyH": ["gr2", "nadeNext"], "KeyL": ["flare", "flare"], "KeyY": ["wall", "build"], "KeyU": ["people", "squad"], "KeyJ": ["claymore", "mine"], "KeyO": ["eye", "glass", "aimToggle"],
+	"KeyN": ["torch", "torch"], "KeyI": ["bag", "kit"], "KeyG": ["gr0", "nade"], "KeyH": ["gr2", "nadeNext"], "KeyL": ["flare", "flare"], "KeyY": ["wall", "build"], "KeyU": ["people", "squad"], "KeyJ": ["claymore", "mine"], "Tab": ["tag", "tag"], "KeyO": ["eye", "glass", "aimToggle"],
 }
 const GUN_KEYS: Array[String] = ["main1", "main2", "pistol", "rpg", "c4", "blade"]
 const EMPTY: Array[int] = [1, 2, 0, 3, 4]      ## the pale picture of a key without its gun; the key of the blade then has none

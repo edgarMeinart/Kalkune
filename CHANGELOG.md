@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)
+
 ## 2026-12-31
 
 - Eleven new enemies come in the great siege, for all players: from a sprinter and a bog frog to a giant and a swamp witch. [Details](changelog/2026-12-31-specialists-live.md)

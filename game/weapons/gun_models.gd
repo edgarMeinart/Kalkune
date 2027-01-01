@@ -9,7 +9,8 @@ const LAYER_OWN := 2         ## the own arms and gun: no scope and no shadow see
 ## Paints (linear colour): how much they cover. Paint is not a metal; gold is.
 const SKINS := {"black": [Vector4(0.016, 0.016, 0.018, 0.85), false], "sand": [Vector4(0.42, 0.3, 0.17, 0.85), false],
 	"olive": [Vector4(0.085, 0.1, 0.042, 0.85), false], "winter": [Vector4(0.6, 0.64, 0.68, 0.88), false], "gold": [Vector4(0.95, 0.6, 0.18, 0.95), true],
-	"orange": [Vector4(0.62, 0.115, 0.008, 0.90), false], "steel": [Vector4(0.62, 0.65, 0.70, 0.97), true], "gore": [Vector4(0.16, 0.004, 0.003, 1.0), false]}
+	"orange": [Vector4(0.62, 0.115, 0.008, 0.90), false], "steel": [Vector4(0.62, 0.65, 0.70, 0.97), true], "gore": [Vector4(0.16, 0.004, 0.003, 1.0), false],
+	"wood": [Vector4(0.30, 0.165, 0.07, 0.94), false], "bottle": [Vector4(0.035, 0.012, 0.003, 0.97), false], "paper": [Vector4(0.50, 0.42, 0.27, 0.95), false]}
 const WINDOWS: Array[String] = ["kobra", "okp7", "holo", "rmr"]
 var _reds: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 const HELD: Dictionary[String, String] = {"f1": "gr_f1", "rgd5": "gr_rgd5", "rdg2": "gr_rdg2", "flare": "gr_rdg2"}
@@ -20,7 +21,7 @@ var _meshes: Dictionary[String, ArrayMesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
 var _shaders: Dictionary[String, Shader] = {}
 var _lens_front: Dictionary[String, float] = {}
-var _kits: Dictionary = {}                     ## weapons/flamer.json, katana.json, chainsaw.json
+var _kits: Dictionary = {}                     ## weapons/flamer.json, katana.json, chainsaw.json, quiet.json
 
 
 func add_file(title: String, data: PackedByteArray) -> bool:
@@ -51,7 +52,7 @@ static func part(root: Node, role: String) -> Node3D:
 ## A model of weapons/flamer.json (tools/flamer.py): new parts with the texture of the gun `like`.
 func _kit(root: String, own: bool, skin: String) -> Node3D:
 	if _kits.is_empty():
-		for file: String in ["flamer", "katana", "chainsaw"]:
+		for file: String in ["flamer", "katana", "chainsaw", "quiet"]:
 			_kits.merge(JSON.parse_string(FileAccess.get_file_as_string("res://weapons/%s.json" % file)))
 	if not _kits.has(root) or not _roots.has(_kits[root].like):
 		return null
@@ -418,7 +419,7 @@ static func disc(r: float) -> MeshInstance3D:
 
 ## What a hand holds: "charge", "detonator", "f1", "rgd5", "rdg2", "flare" (the tube of the smoke grenade, thinner and red).
 ## field_kit.glb (blender/build_field_kit.py of kalkune-16): "claymore" (origin on the ground, the front to −z), "claymore_far" for more than 8 m,
-## "binoculars" (origin between the barrels, the objectives to −z; the part `eye` is between the eyecups).
+## quiet.json: "bottle" (the fist at its neck) and "mpl50", the sapper shovel. "binoculars" (origin between the barrels, the objectives to −z; the part `eye` is between the eyecups).
 func held(title: String, own := false) -> Node3D:
 	var node := model({"charge": "c4", "detonator": "detonator"}.get(title, HELD.get(title, title)), own)
 	if node and title == "flare":

@@ -1,5 +1,6 @@
 {
  "en": {
+  "name.bottle": "Bottle",
   "name.room": "Room",
   "name.kitchen": "Kitchen",
   "name.hall": "Hallway",
@@ -240,6 +241,7 @@
   "name.selhozYard": "Selhoztekhnika — yard"
  },
  "lv": {
+  "name.bottle": "Pudele",
   "name.room": "Istaba",
   "name.kitchen": "Virtuve",
   "name.hall": "Priekšnams",
@@ -480,6 +482,7 @@
   "name.selhozYard": "Lauktehnika — pagalms"
  },
  "ru": {
+  "name.bottle": "Бутылка",
   "name.room": "Комната",
   "name.kitchen": "Кухня",
   "name.hall": "Прихожая",

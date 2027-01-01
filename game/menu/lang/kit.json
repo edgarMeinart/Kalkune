@@ -95,7 +95,8 @@
   "c4.none": "No C4. Dealers sell it",
   "keys.mine": "Claymore: hold, aim, let go",
   "map.mine": "Your Claymore",
-  "map.strike": "Artillery strike"
+  "map.strike": "Artillery strike",
+  "map.tag": "Mark of the team"
  },
  "lv": {
   "slot.sight": "Tēmeklis",
@@ -193,7 +194,8 @@
   "c4.none": "Nav C4. To pārdod tirgotāji",
   "keys.mine": "Claymore: turi, tēmē, atlaid",
   "map.mine": "Tava Claymore",
-  "map.strike": "Artilērijas trieciens"
+  "map.strike": "Artilērijas trieciens",
+  "map.tag": "Komandas atzīme"
  },
  "ru": {
   "slot.sight": "Прицел",
@@ -291,6 +293,7 @@
   "c4.none": "Нет C4. Её продают торговцы",
   "keys.mine": "Claymore: держать, навести, отпустить",
   "map.mine": "Ваша Claymore",
-  "map.strike": "Артудар"
+  "map.strike": "Артудар",
+  "map.tag": "Метка команды"
  }
 }
