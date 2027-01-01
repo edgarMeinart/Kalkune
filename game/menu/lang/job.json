@@ -85,7 +85,15 @@
   "job.no.again": "He had a bandage a moment ago",
   "job.no.radio": "Too far: 90 m",
   "job.no.ground": "It needs flat ground before you",
-  "job.no.nolamp": "Go to a stair panel or a lamp post"
+  "job.no.nolamp": "Go to a stair panel or a lamp post",
+  "job.belief.few": "The commander believes: few people here. An attack is likely · {t}",
+  "job.belief.many": "The commander believes: many people here. He looks for another sector · {t}",
+  "job.belief.deaf": "Two lies: the commander does not hear detonators here",
+  "job.believes.few": "he heard few people",
+  "job.believes.many": "he heard many people",
+  "job.believes.deaf": "he does not believe it any more",
+  "job.no.told": "The commander has his news already. Wait",
+  "job.no.deaf": "The commander does not believe the detonators here"
  },
  "lv": {
   "keys.tool": "Profesijas rīks",
@@ -173,7 +181,15 @@
   "job.no.again": "Viņam tikko uzlika apsēju",
   "job.no.radio": "Par tālu: 90 m",
   "job.no.ground": "Vajag līdzenu zemi tavā priekšā",
-  "job.no.nolamp": "Ej pie kāpņu sadales vai laternas"
+  "job.no.nolamp": "Ej pie kāpņu sadales vai laternas",
+  "job.belief.few": "Komandieris tic: te ir maz ļaužu. Uzbrukums ir iespējams · {t}",
+  "job.belief.many": "Komandieris tic: te ir daudz ļaužu. Viņš meklē citu sektoru · {t}",
+  "job.belief.deaf": "Divi meli: komandieris petardes te vairs nedzird",
+  "job.believes.few": "viņš dzirdēja maz ļaužu",
+  "job.believes.many": "viņš dzirdēja daudz ļaužu",
+  "job.believes.deaf": "viņš vairs netic",
+  "job.no.told": "Komandieris šo ziņu jau dzirdēja. Pagaidi",
+  "job.no.deaf": "Komandieris petardēm te vairs netic"
  },
  "ru": {
   "keys.tool": "Инструмент профессии",
@@ -261,6 +277,14 @@
   "job.no.again": "Его только что перевязали",
   "job.no.radio": "Слишком далеко: 90 м",
   "job.no.ground": "Нужна ровная земля перед вами",
-  "job.no.nolamp": "Подойдите к щитку или к фонарю"
+  "job.no.nolamp": "Подойдите к щитку или к фонарю",
+  "job.belief.few": "Командир верит: здесь мало людей. Штурм вероятен · {t}",
+  "job.belief.many": "Командир верит: здесь много людей. Он ищет другой сектор · {t}",
+  "job.belief.deaf": "Два обмана: командир не слышит здесь петард",
+  "job.believes.few": "он услышал мало людей",
+  "job.believes.many": "он услышал много людей",
+  "job.believes.deaf": "он больше не верит",
+  "job.no.told": "Командир уже получил весть. Подождите",
+  "job.no.deaf": "Командир больше не верит здешним петардам"
  }
 }

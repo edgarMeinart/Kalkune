@@ -157,6 +157,8 @@ func take(ev: Dictionary) -> void:
 			things.remove(ev)
 		"jobbang":
 			things.bang(ev, rules)
+		"belief":
+			_believes(ev)
 		"zheld":
 			_hold_zombie(int(ev.z), float(ev.s))
 		"ztrack":
@@ -188,6 +190,14 @@ func _duty(ev: Dictionary) -> void:
 		"stamp":
 			_combat.sound(&"play", ["nade_bounce_soft"])
 			_combat.note([&"stamp", "%d / 29" % JobBook.stamps(stamps)], I18n.text("job.stamped"))
+
+
+## The commander of the horde heard the detonators of a signalman, or he forgot them.
+func _believes(ev: Dictionary) -> void:
+	var sectors := _world.module(&"sectors")
+	var s: Sectors.Sector = sectors.row(str(ev.s)) if sectors and ev.v != "none" else null
+	if s:
+		_combat.note([{"icon": "sound", "cls": "ban" if ev.v == "deaf" else ""}, s.name], "%s: %s" % [s.name, I18n.text("job.believes.%s" % ev.v)])
 
 
 func _done(w: Work, id: int) -> void:

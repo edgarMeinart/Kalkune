@@ -59,6 +59,8 @@ static func content(all: Sectors, s: Sectors.Sector, own: Vector2) -> Array[Arra
 		out.append([I18n.text("war.nest"), NOTE, -1.0, 0])
 	if s.sign:
 		out.append([I18n.text("war.sign.%s" % s.sign), NOTE, -1.0, 0])
+	if s.belief:
+		out.append([I18n.text("job.belief.%s" % s.belief, {"t": Sectors.minutes(all.left(s.belief_until))}), NOTE, -1.0, 0, &"sound"])
 	if s.st == "free" and left > 0.0:
 		out.append([I18n.text("war.calm", {"t": Sectors.minutes(left)}), Glyphs.CREAM, -1.0, 0])
 	if all.is_safe(s):

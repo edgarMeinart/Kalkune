@@ -129,3 +129,17 @@ func test_the_book() -> bool:
 	page.queue_free()
 	Prefs.apart = false
 	return true
+
+
+func test_what_the_commander_believes() -> bool:
+	var sectors := Sectors.new()
+	var s := Sectors.Sector.new()
+	s.id = "manor"
+	sectors.rows["manor"] = s
+	sectors.take({"t": "belief", "s": "manor", "v": "many", "left": 120})
+	t.check(s.belief == "many" and absf(sectors.left(s.belief_until) - 120.0) < 1.0 and FrontSigns.marked(s), "two detonators")
+	sectors.take({"t": "belief", "s": "manor", "v": "deaf", "left": 0})
+	t.equal([s.belief, s.belief_until], ["deaf", 0], "two lies")
+	sectors.take({"t": "belief", "s": "manor", "v": "none", "left": 0})
+	t.check(s.belief == "" and not FrontSigns.marked(s), "he forgot it")
+	return true

@@ -18,5 +18,14 @@
   "snare": { "trap": 0.75, "hold": 8.0, "long": 12.0, "attack": 4.0, "free": 20.0, "apart": 3.0 },
   "bag": { "heal": 0.25, "gap": 30.0 },
   "bait": { "range": 20.0, "most": 3, "time": 20.0, "sight": 0.5, "sector": 1 },
-  "track": { "range": 40.0, "time": 8.0 }
+  "track": { "range": 40.0, "time": 8.0 },
+  "rumour": {
+    "second": 10.0, "again": 30.0, "change": 300.0, "holds": 300.0, "lies": 2, "lies_s": 1200.0, "met": 250.0,
+    "deaf": {
+      "dispatcher": { "en": "Twice you rang, and nobody was at the stop. I do not send a bus there for a noise any more.", "lv": "Divreiz jūs zvanījāt, un pieturā neviena nebija. Trokšņa dēļ es turp autobusu vairs nesūtu.", "ru": "Дважды вы звонили, а на остановке никого. Из-за шума я туда автобус больше не пошлю." },
+      "stationmaster": { "en": "I know a signal detonator when I hear one. Two false signals. That track is closed.", "lv": "Signālpetardi es pazīstu pēc skaņas. Divi viltus signāli. Šis ceļš ir slēgts.", "ru": "Сигнальную петарду я узнаю по звуку. Два ложных сигнала. Этот путь закрыт." },
+      "forester": { "en": "The jay cries twice for nothing, and the wood stops listening. So do I.", "lv": "Sīlis divreiz kliedz velti, un mežs vairs neklausās. Es arī.", "ru": "Сойка дважды кричит зря, и лес её больше не слушает. Я тоже." },
+      "foreman": { "en": "Two empty sites. Bang there as long as you like, my people do not go.", "lv": "Divi tukši objekti. Blīkšķiniet tur, cik gribat, mani ļaudis neies.", "ru": "Два пустых объекта. Хлопайте там сколько угодно, мои люди не пойдут." }
+    }
+  }
 }
