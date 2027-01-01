@@ -15,3 +15,14 @@ Date: 2027-01-01.
 - `tracer` in `game/fx/fx.gd` draws them for the guns, the vehicles and the survivors. The three old ways to draw a line are gone.
 - The cone is in the shader of the glow of the lamps (`game/lamps/halo.gdshader`): no new program.
 
+## Pictures
+
+A street lamp in fog: before (left) and now (right).
+
+![A street lamp in fog](img/2027-01-01-night-fire/lamp.webp)
+
+Tracers and flashes at the door of house 16.
+
+![Tracers](img/2027-01-01-night-fire/fire.webp)
+
+The pictures come from a Mac runner that draws slowly. They do not show the smoke of a shot by day and the high embers.
