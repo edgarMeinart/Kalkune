@@ -566,10 +566,11 @@ func _body(z: Zombie) -> ZombieBody:
 	return z.body
 
 
-## The model of the specialist `role` came: who has the body of his family until then gets his own.
-func _change_bodies(role: String) -> void:
-	for z in _specialists.members:
-		if z.specialist == role and z.body and z.body.look.id != role:
+## More models came: who has the body of another kind or of his family until then gets his own.
+func _change_bodies(_rig: String) -> void:
+	for id in all:
+		var z := all[id]
+		if z.body and z.mode != Mode.DEAD and horde.stands_in(z.body, z.k, z.specialist):
 			horde.dispose(z.body)
 			z.body = null
 
@@ -846,7 +847,7 @@ func _animate(z: Zombie, delta: float) -> void:
 			if body.base == null:
 				body.loop("CrawlIdle" if low else "Idle1")
 		Mode.IDLE:
-			body.loop("CrawlIdle" if low else "Weep" if z.k == ZombieKinds.SIREN and not z.rage else "Idle1" if z.look & 1 else "Idle2")
+			body.loop("CrawlIdle" if low else "Weep" if z.k == ZombieKinds.SIREN and not z.rage and body.has("Weep") else "Idle1" if z.look & 1 else "Idle2")
 		_:
 			if low:
 				_go(z, "Crawl", speed)
@@ -1040,7 +1041,7 @@ func _ride(z: Zombie, delta: float, pose: Dictionary) -> void:
 func _climb_on(z: Zombie) -> void:
 	var v := brain.ring.car
 	var slot := riders.slot_of(z.id)
-	for row: Dictionary in CarRing.starts(v.kind.id):
+	for row: Dictionary in CarRing.starts(v.kind.clips):
 		if row.has("from") and slot in row.from and riders.on(v.c, row.slot) == 0:
 			z.asked = brain.clock
 			_say({"t": "mount", "z": z.id, "c": v.c, "s": row.slot, "f": row.f})
@@ -1077,7 +1078,7 @@ func _go(z: Zombie, title: String, speed: float) -> void:
 		z.gait = title
 		z.gait_body = z.body
 		z.gait_low = z.crawls()
-		z.gait_clip = title if z.body.has(title) else "Crawl" if z.gait_low else z.kind.walk[0]
+		z.gait_clip = z.body.rig.gait(title, ["Crawl"] if z.gait_low else z.kind.walk)
 		z.gait_speed = z.body.info(z.gait_clip).get("speed", 0.0)
 	var rate := clampf(speed / z.gait_speed, 0.35, 2.4) if z.gait_speed > 0.0 else 1.0
 	if z.specialist:

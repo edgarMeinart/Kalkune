@@ -56,12 +56,14 @@ const FLASHES := {
 	"arc": {"color": 0xc4d6ff, "power": 8.0, "range": 4.0, "life": 0.07}, "rico": {"color": 0xffd08a, "power": 1.5, "range": 2.5, "life": 0.04},
 	"glance": {"color": 0xffc070, "power": 30.0, "range": 8.0, "life": 0.12}, "headlight": {"color": 0xfff0d0, "power": 30.0, "range": 16.0, "hold": true},
 	"torch": {"color": 0xfff1d6, "power": 26.0, "range": 14.0, "hold": true, "soft": true},
+	"torch_red": {"color": 0xff3a20, "power": 4.5, "range": 6.0, "hold": true, "soft": true},
 	"frag": {"color": 0xffe6b8, "power": 260.0, "range": 20.0, "life": 0.07, "tail": {"color": 0xff8a3a, "power": 30.0, "life": 0.25}},
 	"shoplamp": {"color": 0xffb060, "power": 9.0, "range": 9.0, "flicker": 0.06, "hold": true}, "kpvt": {"color": 0xffc27a, "power": 34.0, "range": 18.0, "life": 0.07},
 	"z_mend": {"color": 0xff753e, "power": 3.8, "range": 4.1, "life": 0.78},
 	"z_summon": {"color": 0x9aca6b, "power": 4.0, "range": 3.8, "life": 0.85},
 	"handflare": {"color": 0xff1a0c, "power": 32.0, "range": 20.0, "flicker": 0.22, "hold": true},
 	"flame": {"color": 0xff7a2a, "power": 26.0, "range": 11.0, "flicker": 0.35, "hold": true},
+	"screen": {"color": 0x8fb4ff, "power": 7.0, "range": 7.0, "hold": true, "soft": true},
 	"carfire": {"color": 0xff7a2a, "power": 60.0, "range": 14.0, "flicker": 0.5, "hold": true},
 }
 
@@ -452,6 +454,17 @@ func dip(at: Vector3, radius: float, level: float, seconds: float) -> void:
 ## The part of its light that a lamp at `at` gives now.
 func dim(at: Vector3) -> float:
 	return _dip.level if _dip and Vector2(at.x - _dip.at.x, at.z - _dip.at.z).length() < _dip.radius else 1.0
+
+
+## Some lamps of the streets are worn: they drop out now and then, the same ones at the same time on each page.
+static func worn(at: Vector3, time: float) -> float:
+	var h := Ambience.habit([roundi(at.x), roundi(at.z)])
+	if h > 0.14:
+		return 1.0
+	var t := time + h * 977.0
+	if fposmod(t, 9.0 + h * 60.0) > 3.2:      # it shines well for some seconds
+		return 1.0
+	return 0.12 if Ambience.habit([roundi(at.x), floori(t * 9.0)]) < 0.42 else 1.0
 
 
 ## The circuit `id` with all lamps within `radius` of `at` goes off, or on, until `uncut` (#311). `storey` = only those of the same floor: the panel of a

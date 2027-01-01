@@ -74,7 +74,8 @@ func take(ev: Dictionary) -> void:
 			_drop()
 		"tag":
 			var at := Vector3(ev.p[0], ev.p[1], ev.p[2])
-			tags[int(ev.id)] = {"at": at, "left": float(ev.left)}
+			if not ev.has("f"):              # the bandage of a feldsher hangs over the person (module `jobs`)
+				tags[int(ev.id)] = {"at": at, "left": float(ev.left)}
 			_sound("ui_click", null, 0.8)
 		"hush":
 			var players := _world.module(&"players")
@@ -170,8 +171,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var from := _world.player.camera.global_position
 	var to := from - _world.player.camera.global_basis.z * TAG_FAR
+	var jobs := _world.module(&"jobs")
+	var hurt: Vector3 = jobs.wounded_at(from, from.direction_to(to)) if jobs else Vector3.INF
 	var hit := _world.ray(from, to)
-	if hit:
+	if hurt.is_finite():
+		mark(hurt)
+	elif hit:
 		mark(hit.position)
 	get_viewport().set_input_as_handled()
 
@@ -183,7 +188,7 @@ func usable(_from: Vector3, _to: Vector3) -> Dictionary:
 	var z := _before()
 	if z == null:
 		return {}
-	return {"rank": UseKey.CHARGE, "dist": 0.0, "parts": [{"icon": "shovel"}, {"icon": "ear"}, WorldMap.metres(rule.kill.heard)], "text": I18n.text("quiet.hush"), "use": _begin.bind(z.id)}
+	return {"rank": UseKey.CHARGE, "dist": 0.0, "parts": [{"icon": "shovel_wrapped" if _heard() == 0.0 else "shovel"}, {"icon": "ear"}, WorldMap.metres(_heard())], "text": I18n.text("quiet.hush"), "use": _begin.bind(z.id)}
 
 
 # ---------------------------------------------------------------- the silent kill
@@ -192,6 +197,16 @@ func _can_hold() -> bool:
 	var weapons := _world.module(&"weapons")
 	var player := _world.player
 	return on and player.crouched and not player.prone and weapons != null and weapons.lent == null and not weapons.throw_view.active and not weapons.page_open and not weapons.wheel.open and not weapons.binoculars.busy
+
+
+## m: so far the kill is heard; the shovel of a poacher is wrapped.
+func _heard() -> float:
+	return 0.0 if _is_job("poacher") else float(rule.kill.heard)
+
+
+func _is_job(id: String) -> bool:
+	var jobs := _world.module(&"jobs")
+	return jobs != null and jobs.has_method("is_job") and jobs.is_job(id)
 
 
 func _before() -> Zombie:
@@ -254,7 +269,8 @@ func _hold(delta: float) -> void:
 		_drop()
 		return
 	_held += delta
-	ring(z.draw, rule.kill.heard)
+	if _heard() > 0.0:
+		ring(z.draw, _heard())
 	var hud := _world.module(&"hud")
 	if hud:
 		hud.hint(&"use", [{"icon": "shovel"}, "%d %%" % int(100.0 * minf(1.0, _held / rule.kill.hold))], I18n.text("quiet.hush"))

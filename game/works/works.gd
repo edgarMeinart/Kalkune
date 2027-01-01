@@ -377,7 +377,7 @@ func _make(p: Piece) -> void:
 	_fill(p)
 	var middle := WorksLayout.ground_at(ground, WorksLayout.half_of(kind), 0.0)
 	p.mark = WorksHeap.instance(home * Transform3D(_lean(p, ground), Vector3(0, middle, 0)), Color(0, 0, 0, 0)) if p.sacks < int(kind.sacks) else PackedFloat32Array()
-	p.far = PackedFloat32Array() if p.sacks < int(kind.sacks) or p.kind == WorksLayout.NEST else WorksHeap.instance(home * Transform3D(_lean(p, ground), Vector3(0, middle, 0)), Color(0, 0.5, 0, 0.2 * p.stage))
+	p.far = PackedFloat32Array() if p.sacks < int(kind.sacks) else WorksHeap.instance(home * Transform3D(_lean(p, ground), Vector3(0, middle, 0)), Color(0, 0.5, 0, 0.2 * p.stage))
 	_solidify(p, kind, ground, home)
 	p.made = true
 	_draw_later(p)

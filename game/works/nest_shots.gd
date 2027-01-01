@@ -43,6 +43,12 @@ func on_shot(ev: Dictionary) -> void:
 	_add(false, int(ev.s), int(ev.id), NSV, VehicleKind.vec(ev.o), VehicleKind.vec(ev.d), -1)
 
 
+## A bullet that only flies.
+func show_one(id: int, muzzle: Vector3, way: Vector3) -> void:
+	_seq += 1
+	_add(false, _seq, id, NSV, muzzle, way, -1)
+
+
 func on_land(ev: Dictionary) -> void:
 	super(ev.merged({"w": FIRST + NSV}, true))
 

@@ -28,6 +28,7 @@ const WALL: Array[float] = [0.45, 700.0]     ## a sound behind a wall: volume, c
 const HIDDEN := 0.6                     ## the volume of a far battle behind a hill or a house
 const INSIDE_RPM := 700.0
 const FIRST := "^(step_(concrete|wood|grass|wet|wade|ladder)|door|wind_(loop|trees)|bird|tree_(crack|fall|snap)|traffic|weapon|dry_fire|shell$)"      ## the sounds of the first picture; all others before he meets somebody
+const STEEL_DOORS: Array[String] = ["entrance", "basement", "garage", "gate", "lift", "hatch"]
 const LATE := "^(z|boss|siege|amb|call|dig)_"      ## the sounds of the siege, the ambushes and the calls: they load when the first one starts
 const PLACE_EVERY := 1.0                ## s: how long the answer of the place to a shot stays the same
 const TAIL_GAP := 0.11                  ## s: the tails of a burst melt into one
@@ -530,6 +531,12 @@ func grenade_bounce(at: Vector3, hard: bool, level := 1.0) -> void:
 	play("nade_bounce_hard" if hard else "nade_bounce_soft", at, clampf(level, 0.08, 1.0), 0.0, null, 1.12 if hard else 1.0)
 
 
+## The tin of nuts of a track walker: some knocks of iron, each one softer.
+func rattle(at: Vector3) -> void:
+	for i in 6:
+		get_tree().create_timer(0.07 * i + randf_range(0.0, 0.03)).timeout.connect(play.bind("nade_bounce_hard", at, 1.0 - 0.12 * i, 0.0, null, randf_range(1.5, 1.9)))
+
+
 ## A smoke grenade burns: it flares up, then it hisses until `stop()`.
 func smoke(at: Vector3) -> Hiss:
 	var h := Hiss.new()
@@ -735,13 +742,10 @@ func _doors() -> void:
 			continue
 		if not world.site.moved[i] and (_angles[i] == 0.0 or d.angle == 0.0):
 			var at := d.closed.origin + Vector3(0, 1, 0)
-			var heavy := 1.0 if d.kind in ["entrance", "basement", "garage", "lift"] else 0.7
-			if d.angle == 0.0:
-				play("door_close", at, heavy)
-			else:
-				play("door_open", at, heavy)
-				if randf() < 0.4:
-					play("door_creak", at, heavy, 0.1)
+			var made := "steel_" if d.steel or d.kind in STEEL_DOORS else "flat_" if d.kind == "apt_door" else ""
+			play("door_%s%s" % [made, "close" if d.angle == 0.0 else "open"], at)
+			if d.angle != 0.0 and randf() < 0.25:
+				play("door_creak", at, 0.8, 0.25)
 		_angles[i] = d.angle
 	world.site.moved.clear()
 

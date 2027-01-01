@@ -143,12 +143,7 @@ static func icon(name: String, side := 48.0, cls := "") -> Pict:
 
 ## Gun `w` (its index in arsenal.json) `height` px high, or its icon.
 static func gun(w: int, height := 48.0, cls := "") -> Pict:
-	return icon(SQUARE[w], height, cls) if SQUARE.has(w) else _pict("gun.%d" % drawn(w), Vector2(height * GUN_ASPECT, height), cls)
-
-
-## The gun whose picture gun `w` has: its own, or that of the gun whose clips it uses.
-static func drawn(w: int) -> int:
-	return w if has("gun.%d" % w) or w < 0 or w >= Arsenal.guns.size() else Arsenal.number(Arsenal.poses(w))
+	return icon(SQUARE[w], height, cls) if SQUARE.has(w) else _pict("gun.%d" % w, Vector2(height * GUN_ASPECT, height), cls)
 
 
 static func _pict(name: String, side: Vector2, cls: String) -> Pict:

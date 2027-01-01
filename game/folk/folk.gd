@@ -264,13 +264,17 @@ func _shot(n: Survivor, id: int, hit: int) -> void:
 	var z: Zombie = zombies.all.get(id) if zombies else null
 	if z == null:
 		return
-	n.fires()
+	var works := _world.module(&"works")
+	var mounted: bool = works != null and works.nests != null and works.nests.has_gun(n.id)
+	n.fires(not mounted)
 	n.aim_to(z, 1.6)
 	var to := z.draw + (Survivor.head(z) if hit == 2 else Survivor.chest(z))
 	if hit == 0:                       # beside him, but no farther than a barrel in the hands goes aside
 		to = z.draw + n.aim_at + Vector3(randf_range(-0.8, 0.8), randf_range(-0.4, 0.7), randf_range(-0.8, 0.8)).limit_length(MISS * n.position.distance_to(z.draw))
 	var from := n.position + Vector3(0, 1.4, 0)
-	if n.actor and n.actor.has_model():
+	if mounted:
+		from = works.nests.muzzle_of(n.id)
+	elif n.actor and n.actor.has_model():
 		n.actor.fire()
 		from = n.actor.muzzle_world()
 	var wall: Dictionary = FolkLines.hit(_world, from, to, squads.watch.own(n))      # what came between him and the zombie since the last report
@@ -279,7 +283,9 @@ func _shot(n: Survivor, id: int, hit: int) -> void:
 		hit = 0
 	var way := from.direction_to(to)
 	var audio := _world.module(&"audio")
-	if audio:
+	if mounted:
+		works.nests.fires(n.id, from, way)
+	elif audio:
 		audio.shot(n.weapon, from)
 	if _away(n) > 220.0:
 		var battles := _world.module(&"battles")
@@ -287,10 +293,10 @@ func _shot(n: Survivor, id: int, hit: int) -> void:
 			battles.far_shot(from, to)
 		return
 	var fx := _world.module(&"fx")
-	if n.actor and fx:
+	if n.actor and fx and not mounted:
 		fx.flash(from + way * 0.25, Guns.id(n.weapon), 1.0, [from])
 		fx.muzzle(from, way, n.weapon)
-	if not FolkWatch.meets(from, to, FolkWatch.standing(_world), CLEAR):      # a miss goes aside: never past the ear of a player
+	if not mounted and not FolkWatch.meets(from, to, FolkWatch.standing(_world), CLEAR):      # a miss goes aside: never past the ear of a player
 		_tracers.append([from, to, TRACER])
 	if hit:
 		_effects.blood(to, way)

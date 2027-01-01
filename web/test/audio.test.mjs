@@ -1,6 +1,8 @@
 // The reverb of the 2 places must be a diffuse tail: the combs of the engine rang like a metal room.
 import { expect, test } from 'bun:test';
+import { join } from 'node:path';
 import { PLACES, createAudio, impulse } from '../src/audio.js';
+import { createTakes, secondsOf } from '../src/takes.js';
 import { bandDecay, lines } from '../../tools/echo.mjs';
 import { stored, text } from '../../tools/sound_ways.mjs';
 
@@ -49,4 +51,34 @@ test('a battle far away: the sound comes after its light, and the 8 loudest stay
 
 test('the numbers of the page that the player of the app is compared with are those of today', async () => {
   expect(await stored()).toBe(await text());      // else: tools/sound_ways.mjs
+});
+
+test('the length of a file of Vorbis is known before it is decoded', async () => {
+  const seconds = async (name) => secondsOf(await Bun.file(join(import.meta.dir, '../../data/sfx', name)).arrayBuffer());
+  expect(await seconds('life_radio_loop.ogg')).toBeCloseTo(21.12, 1);
+  expect(await seconds('ui_hit_1.ogg')).toBeLessThan(0.12);
+  expect(secondsOf(new ArrayBuffer(80))).toBeNaN();
+});
+
+test('only the takes that play are decoded, and the oldest ones go over the limit', async () => {
+  const file = await Bun.file(join(import.meta.dir, '../../data/sfx/ui_hit_1.ogg')).arrayBuffer(), made = [];
+  const ctx = { currentTime: 10, async decodeAudioData() { made.push(1); return { length: 250, numberOfChannels: 1, duration: 0.1 }; } };
+  const takes = createTakes({ ctx, budget: 2000, fault: (text) => { throw new Error(text); } });
+  for (const title of ['a', 'b', 'c']) expect(await takes.add(title, [file])).toBe(1);
+  expect([takes.size().decoded, made.length]).toEqual([0, 0]);
+  const source = () => ({ start(t) { this.at = t; }, stop(t) { this.end = t; } });
+  const first = source(), gone = source(), loop = { ...source(), loop: true };
+  takes.begin(first, takes.choose('a'), 10.2);
+  takes.begin(gone, takes.choose('b'), 10.2);
+  takes.halt(gone, 10.3);      // before its bytes are decoded
+  await Bun.sleep(1);
+  expect([first.at, gone.at, gone.end]).toEqual([10.2, undefined, undefined]);
+  ctx.currentTime = 20;
+  takes.begin(loop, takes.choose('c'));
+  await Bun.sleep(1);
+  expect(takes.size().decoded).toBe(2000);      // `a` is gone, the loop stays
+  takes.begin(source(), takes.choose('b'));
+  takes.begin(source(), takes.choose('a'));
+  await Bun.sleep(1);
+  expect(made.length).toBe(4);      // `b` was still there
 });

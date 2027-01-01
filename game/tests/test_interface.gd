@@ -321,18 +321,18 @@ func test_a_door_sounds_and_a_wall_muffles() -> bool:
 	for d in _world.site.doors:
 		if d.house == 0 and d.kind == "apt_door" and d.closed.origin.distance_to(Vector3(8, 2.8, 4.9)) < 1.5:
 			index = d.index
-	var before := _played("door_open")
+	var before := _played("door_flat_open")
 	_world.site.use(index, _world.player.position)
 	await _run(1.2)
-	t.equal(_played("door_open"), before + 1, "the latch at the start")
+	t.equal(_played("door_flat_open"), before + 1, "the latch at the start")
 	_world.site.use(index, _world.player.position)
-	var closed := _played("door_close")
+	var closed := _played("door_flat_close")
 	await _run(1.2)
-	t.equal(_played("door_close"), closed + 1, "the latch at the end")
-	before = _played("door_open")
+	t.equal(_played("door_flat_close"), closed + 1, "the latch at the end")
+	before = _played("door_flat_open")
 	_world.site.turn(index, 1.5, true)
 	await _run(0.3)
-	t.equal(_played("door_open"), before, "a door of a join makes no sound")
+	t.equal(_played("door_flat_open"), before, "a door of a join makes no sound")
 	_world.site.turn(index, 0.0, true)
 	await _run(0.2)
 	t.check(_audio.inside and _audio.place == "room", "the reverb of a room")
@@ -683,7 +683,7 @@ func test_a_gun_gets_the_pixels_of_the_icons() -> bool:
 	t.equal([image.get_pixel(19, 25), image.get_pixel(18, 25).a], [GunIcons.outline, 0.0], "one px of outline")
 	t.check(image.get_pixel(30, 25) in Glyphs._palette and image.get_pixel(80, 27) in Glyphs._palette, "colours of the palette")
 	for w in Arsenal.guns.size():
-		t.check(Glyphs.SQUARE.has(w) or Glyphs.has("gun.%d" % Glyphs.drawn(w)), "a picture of %s" % Arsenal.guns[w].id)
+		t.check(Glyphs.SQUARE.has(w) or Glyphs.has("gun.%d" % w), "a picture of %s" % Arsenal.guns[w].id)
 	return true
 
 

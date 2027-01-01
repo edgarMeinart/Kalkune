@@ -29,7 +29,7 @@ var gone: Label3D               ## the mark of who left the game (`linger`), nul
 var gone_until := 0             ## ms of the clock of the page: his body goes then
 var gone_s := -1                ## the seconds that the mark shows
 var ride: Ride
-var works := false              ## he kneels at the work of his profession (`jobs`)
+var tooling := false            ## he kneels at the work of his profession (`jobs`)
 var last_hit := {}              ## {part, point, way, w, t}: the push of the ragdoll
 var walker: Object              ## his steps (`audio`)
 
@@ -96,7 +96,7 @@ static func start_ride(vehicles: Node, old: Ride, c: int, s: int, into: bool, fe
 	# from one seat to another of the same car: no way outside
 	if into and old and old.car == c and old.fresh():
 		return null
-	if vehicles.kind(c) != 0 or pose.basis.y.normalized().y < 0.85 or vehicles.flood(c) > 0.3:
+	if vehicles.clips(c) != 0 or pose.basis.y.normalized().y < 0.85 or vehicles.flood(c) > 0.3:
 		return null
 	var door: Vector3 = vehicles.exit_point(c, s)
 	var r := Ride.enter(pose, c, s, door, feet, turn) if into else Ride.leave(pose, c, s, door)
@@ -112,7 +112,7 @@ static func seat_state(vehicles: Node, st: Actor.State, c: int, s: int, leans: b
 	st.position = at.origin
 	st.car = at.basis.get_rotation_quaternion()
 	st.ankles.assign(vehicles.foot_points(c, s))
-	var port: bool = leans and vehicles.kind(c) == 1
+	var port: bool = leans and vehicles.armoured(c)
 	st.rel_yaw = wrapf(turn - vehicles.pose(c).basis.get_euler().y - vehicles.facing(c, s, port), -PI, PI)
 	st.port = vehicles.port_gun(c, s, turn, st.pitch) if port and not dead else {}
 	st.window = -PI / 2.0 * Ride.side_of(s) if leans and not port else 0.0
@@ -153,7 +153,7 @@ func state(world: World, delta: float) -> Actor.State:
 	st.on_floor = not st.ladder.is_empty() or _on_ground(world, delta)
 	_step_thrown(st, delta)
 	st.sill = _sill_height(world)
-	if works and not prone and not swims and velocity.length_squared() < 0.25 and actor:
+	if tooling and not prone and not swims and velocity.length_squared() < 0.25 and actor:
 		if CoverClips.ready(actor.body):
 			st.task = &"LiftKneel"
 		else:

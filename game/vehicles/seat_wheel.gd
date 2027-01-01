@@ -17,6 +17,7 @@ var hover := 0
 var _names: Array[String] = []
 var _who: Array[String] = []
 var _kind := 0
+var _plan: Array[Rect2] = []     ## `VehicleKind.plan`
 var _pointer := Vector2.ZERO
 var _travel := 0.0
 
@@ -27,7 +28,8 @@ func _init() -> void:
 	visible = false
 
 
-func show_for(names: Array[String], who: Array[String], kind: int, first: int) -> void:
+func show_for(names: Array[String], who: Array[String], kind: int, first: int, plan: Array[Rect2] = []) -> void:
+	_plan = plan
 	_names = names
 	_who = who
 	_kind = kind
@@ -97,7 +99,7 @@ func _key(i: int) -> String:
 func _icon(at: Vector2, seat: int, scale_: float, alpha: float) -> void:
 	var k := ICON.y / VehiclePlan.AREA.x * scale_ * 1.08
 	var base := Transform2D(PI / 2.0, Vector2(k, k), 0.0, at) * Transform2D(0.0, -VehiclePlan.AREA / 2.0)
-	VehiclePlan.paint(self, base, _kind == 1, func(i: int) -> bool: return i == seat, seat, 0, 100.0, alpha)
+	VehiclePlan.paint(self, base, _kind == 1, func(i: int) -> bool: return i == seat, seat, 0, 100.0, alpha, _plan)
 	draw_set_transform(Vector2.ZERO)
 
 

@@ -46,7 +46,47 @@ func sack(shape: int, level: int) -> ArrayMesh:
 
 ## A whole piece from far: its origin is the middle of its bottom line, its front is -z.
 func piece(kind: int, stage: int) -> ArrayMesh:
+	if kind == WorksLayout.NEST:
+		var title := StringName("far_nest_%d" % stage)
+		if not _meshes.has(title):
+			_meshes[title] = _bent(stage)
+		return _meshes[title]
 	return _meshes[StringName("far_%s_%d" % [KINDS[kind], stage])]
+
+
+## The half round of a nest: two straight pieces along its arc, as high as its legs.
+func _bent(stage: int) -> ArrayMesh:
+	var kind := WorksLayout.NEST_KIND
+	var quarter := WorksLayout.half_of(kind) / 2.0
+	var part: float = WorksLayout.WALLS.stages[stage][1] if stage < WorksLayout.HEAP else 0.0
+	var straight: float = WorksLayout.WALLS.kinds[WorksLayout.STRAIGHT].height * part
+	var from := piece(WorksLayout.STRAIGHT, stage).surface_get_arrays(0)
+	var count: int = from[Mesh.ARRAY_VERTEX].size()
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	for i in Mesh.ARRAY_MAX:
+		if from[i] != null:
+			out[i] = from[i].duplicate()
+			out[i].append_array(from[i])
+	for side in 2:
+		for i in range(side * count, (side + 1) * count):
+			var at: Vector3 = out[Mesh.ARRAY_VERTEX][i]
+			var s := (at.x + (1.0 if side else -1.0)) * quarter
+			var line := WorksLayout.on_line(kind, s)
+			if part > 0.0:
+				at.y *= minf(WorksLayout.top_of(kind, s), float(kind.height) * part) / straight
+			out[Mesh.ARRAY_VERTEX][i] = line * Vector3(0, at.y, at.z)
+			out[Mesh.ARRAY_NORMAL][i] = line.basis * (out[Mesh.ARRAY_NORMAL][i] as Vector3)
+			var t := line.basis * Vector3(out[Mesh.ARRAY_TANGENT][4 * i], out[Mesh.ARRAY_TANGENT][4 * i + 1], out[Mesh.ARRAY_TANGENT][4 * i + 2])
+			for k in 3:
+				out[Mesh.ARRAY_TANGENT][4 * i + k] = t[k]
+	var corners: int = from[Mesh.ARRAY_INDEX].size()
+	for i in range(corners, 2 * corners):
+		out[Mesh.ARRAY_INDEX][i] += count
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	mesh.surface_set_material(0, far_material)
+	return mesh
 
 
 ## Triangles in the material and the vertex form of the sacks, for all else at a wall: a Mac keeps few render pipelines, and another
