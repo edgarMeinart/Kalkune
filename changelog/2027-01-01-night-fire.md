@@ -17,12 +17,12 @@ Date: 2027-01-01.
 
 ## Pictures
 
-A street lamp in the rain: before (left) and now (right).
+A street lamp in fog: before (left) and now (right).
 
-![A street lamp in the rain](img/2027-01-01-night-fire/lamp.webp)
+![A street lamp in fog](img/2027-01-01-night-fire/lamp.webp)
 
-Tracers and flashes at the door of house 16; burning fuel on the lawn.
+Tracers and flashes at the door of house 16.
 
-![Tracers and fire](img/2027-01-01-night-fire/fire.webp)
+![Tracers](img/2027-01-01-night-fire/fire.webp)
 
-The pictures come from a Mac runner that draws slowly. They do not show the new smoke of a shot by day and the high embers.
+The pictures come from a Mac runner that draws slowly. They do not show the smoke of a shot by day and the high embers.
