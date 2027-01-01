@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE / 'world_sounds'))
 import kit      # noqa: E402
 
 OUT = HERE.parent / 'data/sfx'
-PARTS = ['guns', 'hands', 'blasts', 'steps', 'dead', 'engines', 'place', 'life', 'signs']
+PARTS = ['guns', 'hands', 'blasts', 'steps', 'dead', 'engines', 'place', 'life', 'signs', 'siege', 'bosses', 'flats']
 
 
 def titles():
