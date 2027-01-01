@@ -154,7 +154,7 @@ The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of 
 - `jobs.gd` has the key `tool` (slot `Digit7`): `target()` says what the tool does here, `{k, at, i, on}` or `{no: why}`. The server has the time of the work: the page only sends `tool` and `toolstop`. For the others:
   `is_job(id)`, `has_spec(id)`, `job_of(player)`, `lit_at(p)` (a searchlight shines there), `sight_of(zombie)` (the part of its usual sight).
 - `job_things.gd` shows what stands on the map, with the models of `job_kit.glb` (`blender/build_job_kit.py` of `kalkune-16`) in the materials of the guns: no new program. The roots are in its tables `MODELS` and `HELD`.
-- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.works`, the clip `LiftKneel`).
+- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.tooling`, the clip `LiftKneel`).
 - `job_hud.gd`: the charges over the grenades, the ring of the work, and pictures in the world: the job over friends within 30 m, the wounds of a squad for a feldsher, the lamps of the nearest panel for an electrician.
 - A circuit: `lamps.cut(id, at, radius, on, storey)` and `uncut(id)`. `lamps.cut_at(p)` is −1 in the dark part, 1 in the lit part. `houses.gd` and the road lamps of `territory` ask it too, so `Lamp.lit` and `Room.lit` are true for all
   who look at them. `territory.lamp_post(p, reach)` finds the head of a street lamp.
