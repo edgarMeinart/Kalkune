@@ -1,4 +1,4 @@
-// The flipbooks of fx/volumes.png: 0 = a fireball (8 x 4 frames, the top half), 1 = a puff of smoke (4 x 4, bottom left),
+// The flipbooks of fx/blasts.webp and, with its own books, fx/flames.webp (tools/flames.py): 0 = a fireball (8 x 4 frames, the top half), 1 = a puff of smoke (4 x 4, bottom left),
 // 2 = a burst of dust (4 x 4, bottom right). A texel has sqrt(heat, light x opacity, opacity).
 uniform sampler2D volumes : filter_linear_mipmap, repeat_disable;
 

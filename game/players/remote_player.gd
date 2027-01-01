@@ -145,6 +145,9 @@ func state(world: World, delta: float) -> Actor.State:
 		seat_state(vehicles, st, seat.c, seat.s, lean, yaw, not alive)
 		position = st.position
 		return st
+	var works := world.module(&"works")
+	if works and works.get("nests") != null:
+		st.grips = works.nests.grips_of(id)
 	if not swims:
 		st.ladder = ladder_at(world.player, position)
 	st.on_floor = not st.ladder.is_empty() or _on_ground(world, delta)

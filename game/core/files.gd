@@ -18,11 +18,11 @@ static var started := false     ## the game runs: a file that does not come stop
 
 ## What the first picture does not need, one after the other in this order (`turn`). The page joins the server when it has all of JOIN: nobody is
 ## invisible, no gun is missing, no fight is silent, and what stops the picture for a moment is over. REST comes while he plays, and rests while he fights.
-const JOIN: Array[StringName] = [&"sounds", &"zombies", &"bodies", &"guns", &"smoke", &"trees", &"btr", &"gear", &"city"]
+const JOIN: Array[StringName] = [&"sounds", &"zombies", &"bodies", &"guns", &"trees", &"btr", &"gear", &"city"]
 ## The files of JOIN, as in `prepare`: they come while the ones before them are built. Without the sounds: their packs come from the page.
 const JOIN_FILES: Dictionary[StringName, Array] = {
 	&"zombies": ["flat models/zombies_gore.glb", "rig models/zombies_thin.glb"], &"bodies": ["body models/chars_f.glb"],
-	&"guns": ["flat models/weapons_more.glb", "flat models/arsenal.glb"], &"smoke": ["raw models/fx/volumes.png"], &"trees": ["sharp models/trees.glb"], &"btr": ["flat models/btr.glb"],
+	&"guns": ["flat models/weapons_more.glb", "flat models/arsenal.glb"], &"trees": ["sharp models/trees.glb"], &"btr": ["flat models/btr.glb"],
 	&"gear": ["flat models/gear.glb", "flat models/field_kit.glb", "flat models/job_kit.glb"], &"city": ["tile city"]}
 const HORDE: Array[StringName] = [&"voices", &"rigs"]      ## also in a fight
 const REST: Array[StringName] = [&"soil"]
