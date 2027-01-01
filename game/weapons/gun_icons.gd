@@ -7,6 +7,7 @@ extends Node
 const REAL := Vector2i(150, 62)       ## px of a picture
 const FINE := 4                       ## px of the viewport for one of them
 const SIZE := REAL * FINE
+const SMALL := REAL / 2               ## px of a picture of a module
 ## The light of the icons: a low warm sun from the right, a cold sky from the left. Black steel gets lighter: it must read on a dark field.
 const CODE := "shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, depth_draw_always;
@@ -67,10 +68,39 @@ func of(w: int, mods: Array) -> Texture2D:
 	elif not _ready_made.has(key):
 		var blank := Image.create_empty(REAL.x * Glyphs.SCALE, REAL.y * Glyphs.SCALE, true, Image.FORMAT_RGBA8)
 		_ready_made[key] = ImageTexture.create_from_image(blank)
-		_waiting.append({"w": w, "mods": mods.duplicate(), "to": _ready_made[key]})
-		if not _busy:
-			_work.call_deferred()
+		_wait_for(func() -> Node3D: return _models.fitted(w, mods).node, _ready_made[key], REAL)
 	return _ready_made[key]
+
+
+## The picture of value `v` of slot `s` of gun `w`: the module alone. Null = there is nothing to see.
+func module(w: int, s: int, v: int) -> Texture2D:
+	var root := "mag" if s == Arsenal.MAG else _models.module_root(w, s, v)
+	if root == "":
+		return null
+	var key := "%s|%d|%d" % [root, w, v] if s == Arsenal.MAG else root
+	if not _ready_made.has(key):
+		_ready_made[key] = ImageTexture.create_from_image(Image.create_empty(SMALL.x * Glyphs.SCALE, SMALL.y * Glyphs.SCALE, true, Image.FORMAT_RGBA8))
+		_wait_for(_magazine.bind(w, v) if s == Arsenal.MAG else _models.model.bind(root), _ready_made[key], SMALL)
+	return _ready_made[key]
+
+
+func _magazine(w: int, v: int) -> Node3D:
+	var mods := Arsenal.default_mods(w)
+	mods[Arsenal.MAG] = v
+	var gun: Node3D = _models.fitted(w, mods).node
+	var out := GunModels.part(gun, "mag")
+	if out:
+		out.get_parent().remove_child(out)
+		out.owner = null
+	gun.free()
+	return out
+
+
+## `make` gives the model; its picture goes to `to`, `real` px large.
+func _wait_for(make: Callable, to: ImageTexture, real: Vector2i) -> void:
+	_waiting.append({"make": make, "to": to, "real": real})
+	if not _busy:
+		_work.call_deferred()
 
 
 ## For tools/guns.mjs: the modules of a new gun, and its picture as a PNG in base64, "" until it is drawn.
@@ -91,7 +121,9 @@ func _work() -> void:
 	_busy = true
 	while _waiting:
 		var job: Dictionary = _waiting.pop_front()
-		var node: Node3D = _models.fitted(job.w, job.mods).node
+		var node: Node3D = job.make.call()
+		if node == null:
+			continue
 		_stage.add_child(node)
 		_frame(node)
 		await get_tree().process_frame              # the camera is at its new place in the next frame
@@ -104,7 +136,7 @@ func _work() -> void:
 		await Shaders.quiet(get_tree())
 		var image := _stage.get_texture().get_image()
 		if image and not image.is_empty():
-			job.to.update(_large(pixels(image)))
+			job.to.update(_large(pixels(image, job.real)))
 		node.queue_free()
 		await get_tree().process_frame
 	_busy = false
@@ -143,19 +175,19 @@ func _paint(from: ShaderMaterial) -> ShaderMaterial:
 
 
 static func _large(image: Image) -> Image:
-	image.resize(REAL.x * Glyphs.SCALE, REAL.y * Glyphs.SCALE, Image.INTERPOLATE_NEAREST)
+	image.resize(image.get_width() * Glyphs.SCALE, image.get_height() * Glyphs.SCALE, Image.INTERPOLATE_NEAREST)
 	image.generate_mipmaps()
 	return image
 
 
 ## The picture of the viewport in real px: whole ones only, in the palette of the icons, with a dark outline.
-static func pixels(image: Image) -> Image:
+static func pixels(image: Image, real := REAL) -> Image:
 	image.convert(Image.FORMAT_RGBA8)
-	image.resize(REAL.x, REAL.y, Image.INTERPOLATE_TRILINEAR)
+	image.resize(real.x, real.y, Image.INTERPOLATE_TRILINEAR)
 	var from := image.get_data()
 	var to := PackedByteArray()
 	to.resize(from.size())
-	var wide := REAL.x * 4
+	var wide := real.x * 4
 	for i in range(0, from.size(), 4):
 		if from[i + 3] >= 110:
 			var c := Glyphs.nearest(Color8(from[i], from[i + 1], from[i + 2]))
@@ -170,4 +202,4 @@ static func pixels(image: Image) -> Image:
 				to[i + 1] = outline.g8
 				to[i + 2] = outline.b8
 				to[i + 3] = 255
-	return Image.create_from_data(REAL.x, REAL.y, false, Image.FORMAT_RGBA8, to)
+	return Image.create_from_data(real.x, real.y, false, Image.FORMAT_RGBA8, to)

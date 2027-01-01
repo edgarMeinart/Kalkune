@@ -279,12 +279,7 @@ func fitted(w: int, mods: Array, own := false) -> Dictionary:
 				s.eye = base.z + window.position.z + 0.17
 
 	if muzzle_mod != "none":
-		var kind := "comp"
-		if muzzle_mod == "wide":
-			kind = "wide"
-		elif muzzle_mod == "supp":
-			kind = "supp_pistol" if g.cls == "pistol" or id == "mp5" else "supp_heavy" if g.cls == "heavy" else "supp_rifle"
-		var m := _put("a_" + kind, part(gun, "mount_muzzle").position, gun, own, skin)
+		var m := _put(module_root(w, Arsenal.MUZZLE, mods[Arsenal.MUZZLE]), part(gun, "mount_muzzle").position, gun, own, skin)
 		s.muzzle.position = m.position + part(m, "tip").position
 
 	var legs := part(gun, "bipod")
@@ -304,6 +299,17 @@ func fitted(w: int, mods: Array, own := false) -> Dictionary:
 			m.rotation.z = PI / 2.0       # under the frame, not at the left side
 		s.beam = part(m, "beam")
 	return {"node": gun, "S": s}
+
+
+## The model of value `v` of slot `s` on gun `w`; "" = it has none of its own.
+func module_root(w: int, s: int, v: int) -> String:
+	var id: String = Arsenal.mods[Arsenal.slots[s]][v].id
+	if id == "none" or s not in [Arsenal.SIGHT, Arsenal.MUZZLE, Arsenal.UNDER, Arsenal.SIDE]:
+		return ""
+	if s == Arsenal.MUZZLE and id == "supp":
+		var g: Dictionary = Arsenal.guns[w]
+		id = "supp_pistol" if g.cls == "pistol" or g.id == "mp5" else "supp_heavy" if g.cls == "heavy" else "supp_rifle"
+	return "a_" + id
 
 
 ## The legs of a bipod: 0 = folded along the barrel, 1 = open.
