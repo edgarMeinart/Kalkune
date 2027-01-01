@@ -35,6 +35,9 @@ uniform int pane_kind = 0;
 #ifdef LAYER_SHRUB
 #include "res://plants/veil.gdshaderinc"
 #endif
+#if defined(LAYER_SOLID) && !defined(GROUND) && defined(WEATHER_INC)
+#include "res://territory/age.gdshaderinc"
+#endif
 
 const int KEEP = 524288;
 const int ROOM_PAIRS = 256;          // rooms in a row of `rooms`, two texels for each
@@ -76,7 +79,7 @@ uniform float emissive = 0.0;
 #ifdef LAYER_PANE
 uniform sampler2D panes : filter_nearest, repeat_disable;
 #endif
-#ifdef CUT
+#if defined(CUT) || defined(LAYER_DECAL)      // a streak under a window goes with its wall
 uniform vec4 cut_holes[32];
 uniform int cut_count = 0;
 #endif
@@ -119,7 +122,7 @@ ivec2 room_texel(float number) {
 
 void vertex() {
 #ifdef USES_MAPS
-	int m = int(CUSTOM0.x + 0.5);
+	int m = int(CUSTOM0.x + 0.5) & 255;      // an outside wall has the heights of its house above it (age.gdshaderinc)
 	base = texelFetch(table, ivec2(m, 0), 0);
 	more = texelFetch(table, ivec2(m, 1), 0);
 	maps = texelFetch(table, ivec2(m, 2), 0);
@@ -220,11 +223,24 @@ void fragment() {
 #else
 	texel.rgb = env_linear(texel.rgb) * base.rgb;
 #endif
+#ifdef LAYER_DECAL
+	// A streak under a window (web/src/territory/age.js): no picture, its `uv` is the place in it + 10 down, `part` a number of its own.
+	bool stain = UV.y > 9.0;
+	if (stain) {
+		for (int i = 0; i < cut_count; i++) if (distance(game_at, cut_holes[i].xyz) < cut_holes[i].w) discard;
+		vec2 q = vec2(UV.x, clamp(UV.y - 10.0, 0.0, 1.0));
+		float across = mod(dot(game_at.xz, vec2(-game_normal.z, game_normal.x)), 89.0), side = min(q.x, 1.0 - q.x);
+		float run = mix(smoothstep(0.35, 0.8, env_value(vec2(across * 15.0 + part, game_at.y * 0.6))), 0.4, smoothstep(20.0, 60.0, -VERTEX.z));
+		alpha = (0.55 * run + 0.5 * exp(-side * side * 130.0)) * pow(1.0 - q.y, 1.4) * smoothstep(0.0, 0.05, side) * (0.45 + 0.55 * fract(part * 0.618));
+		texel.rgb = fract(part * 0.381) > 0.8 ? vec3(0.130, 0.062, 0.030) : vec3(0.050, 0.046, 0.038);
+		rough = 0.95;
+	}
+#endif
 	vec3 c = texel.rgb, glow = vec3(0.0), bump = vec3(0.0), smooth_normal = NORMAL;
 	float sky = 1.0, broken = 10.0;
 #ifdef LAYER_DECAL
 	float cover = 0.0;
-	if (dug(game_at, 0.45, cover)) discard;
+	if (!stain && dug(game_at, 0.45, cover)) discard;
 #endif
 #ifdef GROUND
 	float cover = 0.0;
@@ -296,8 +312,16 @@ void fragment() {
 	}
 #endif
 	vec3 out_up = normalize(game_normal);
+	vec4 paint = COLOR;
+#if defined(LAYER_SOLID) && !defined(GROUND) && defined(WEATHER_INC)
+	if (solid == 2 && more.w <= -10.0) {
+		c *= COLOR.rgb;      // the paint first: what fell off has no paint
+		town_age(game_at, out_up, base_house, int(0.5 - more.w), -VERTEX.z, c, rough, metal);
+		paint = vec4(1.0);
+	}
+#endif
 #ifdef WEATHER_INC
-	float puddle = env_surface(game_at, out_up, COLOR, (flags & 4) == 4, c, rough, metal, bump);
+	float puddle = env_surface(game_at, out_up, paint, (flags & 4) == 4, c, rough, metal, bump);
 	if (puddle > 0.0) NORMAL = normalize(mix(NORMAL, smooth_normal, puddle));
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bump, 0.0)).xyz);
 #else
