@@ -91,7 +91,7 @@ func send(ev: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_look_in -= delta
-	if _look_in > 0.0 or not models.ready or not Pace.turn():
+	if _look_in > 0.0 or not models.ready or not Pace.turn() and _look_in > -1.0:      # with few frames in a second the others take each turn
 		return
 	_look_in = LOOK_S
 	var eye := _world.player.camera.global_position
