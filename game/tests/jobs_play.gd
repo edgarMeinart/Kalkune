@@ -1,6 +1,6 @@
 extends SceneTree
-## The professions with real keys on a server of this computer (tools/jobs_play.mjs starts it): `-- join=Anna act=1` takes each profession and uses its tool, `-- join=Boris`
-## stands beside her and looks. Both write what they see as lines `play: {…}` and take pictures into `out=<directory>`.
+## The professions with real keys on a server of this computer (tools/jobs_play.mjs starts it): `-- join=Anna` looks how a friend works, then takes each profession and uses its tool. It
+## writes what it sees as lines `play: {…}` and its pictures into `out=<directory>`.
 
 var _opt := {}
 var _net: Node
@@ -40,10 +40,12 @@ func _frame() -> void:
 	_busy = true
 	_jobs = _world.module(&"jobs")
 	_say({"welcome": _net.my_id, "jobs": not _jobs.rules.is_empty()})
-	if _opt.has("act"):
-		_act()
-	else:
-		_watch()
+	_say({"join": {"v": _net.PROTO, "n": _net.part_counts(_world.meta, _world.kv).map(func(n: Variant) -> int: return int(n))}})
+	_act()
+
+
+func _list(v: Vector3) -> Array:
+	return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
 
 
 func _wait(s: float) -> void:
@@ -60,6 +62,10 @@ func _key(action: StringName, down: bool) -> void:
 	var event := InputMap.action_get_events(action)[0].duplicate() as InputEventKey
 	event.pressed = down
 	Input.parse_input_event(event)
+
+
+func _press(action: StringName) -> void:
+	await _hold(action, 0.08)
 
 
 func _hold(action: StringName, s: float) -> void:
@@ -94,7 +100,7 @@ func _go(x: float, z: float) -> Vector3:
 
 
 func _take(job: String, spec: String) -> void:
-	var shop: Node = _world.module(&"people").shops.list[0]
+	var shop: Object = _world.module(&"people").shops.list[0]
 	var at := await _go(shop.at.origin.x + 3.0, shop.at.origin.z + 3.0)
 	_stand(at + Vector3.UP * 0.1, shop.at.origin)
 	await _wait(0.6)
@@ -113,11 +119,46 @@ func _take(job: String, spec: String) -> void:
 
 
 func _act() -> void:
-	_net.send({"t": "env", "hour": 13.0, "weather": "cloudy"})
+	_net.send({"t": "env", "hour": 13.0, "weather": 0})
 	await _wait(3.0)
+	var shop: Object = _world.module(&"people").shops.list[0]
+	_say({"shop": _list(shop.at.origin + Vector3(2, 0, 2))})
+	# a friend works before her
+	var at := await _go(20.0, -30.0)
+	var spot := _ground(at.x, at.z - 3.0)
+	_stand(at, spot + Vector3.UP * 0.7)
+	_say({"stage": {"at": _list(spot), "yaw": 2.6, "thing": _list(spot + Vector3(0.5, 0, 0.9))}})
+	for job: String in ["feldsher", "poacher", "electrician", "walker"]:
+		while _last.get("job", {}).get("job", [""])[0] != job:
+			await _wait(0.1)
+		await _wait(3.5)
+		await _shot("wears-" + job)
+		_say({"wears-" + job: true})
+	while not _heard.has("toolwork"):
+		await _wait(0.05)
+	await _wait(0.6)
+	await _shot("sees-work")
+	while not _heard.has("jobput"):
+		await _wait(0.05)
+	await _wait(0.6)
+	await _shot("sees-put")
+	_say({"sawPut": _jobs.things.all.size(), "job": _jobs.job_of(_last.toolwork.id)})
+	while not _heard.has("jobbang"):
+		await _wait(0.01)
+	await _wait(0.1)
+	await _shot("sees-bang")
+	await _wait(1.0)
+	_say({"sawBang": _heard.jobbang})
+	await _press(&"map")
+	await _wait(2.0)
+	await _shot("map")
+	_say({"belief": _heard.get("belief", 0)})
+	await _press(&"map")
+	await _wait(1.0)
+	_heard.clear()
 	# the track walker on the road
 	await _take("walker", "signalman")
-	var at := await _go(20.0, -30.0)
+	at = await _go(20.0, -30.0)
 	_stand(at, at + Vector3(0, 0, -1.6))
 	await _wait(1.0)
 	_key(&"tool", true)
@@ -136,9 +177,20 @@ func _act() -> void:
 	_key(&"detonate", false)
 	await _wait(0.6)
 	_say({"bangs": _heard.get("jobbang", 0), "left": _jobs.things.all.size()})
+	# his bottle is a tin
+	_world.module(&"weapons")._nade = _world.module(&"weapons").grenades.BOTTLE
+	_key(&"grenade", true)
+	await _wait(1.2)
+	await _shot("walker-tin")
+	_key(&"grenade", false)
+	for i in 120:
+		if _heard.has("rattle"):
+			break
+		await _wait(0.1)
+	_say({"rattles": _heard.get("rattle", 0)})
 	# the electrician in the stair hall at night
 	await _take("electrician", "line")
-	_net.send({"t": "env", "hour": 21.5, "weather": "cloudy"})
+	_net.send({"t": "env", "hour": 21.5, "weather": 0})
 	var lamps: Node = _world.module(&"lamps")
 	var panel: Object = lamps.panels[0]
 	for p: Object in lamps.panels:
@@ -154,9 +206,12 @@ func _act() -> void:
 	await _wait(0.5)
 	await _shot("electrician-after")
 	_say({"electrician": [lit, lamps.circuit_lit(panel.pos, 12.0, true)], "charges": _jobs.charges, "why": _last.get("notool", {}).get("why", "")})
-	_net.send({"t": "env", "hour": 13.0, "weather": "cloudy"})
+	await _press(&"device")
+	await _wait(0.8)
+	await _shot("electrician-red")
+	await _press(&"device")
+	_net.send({"t": "env", "hour": 13.0, "weather": 0})
 	# a supply point gives the charges back after 90 s
-	var shop: Node = _world.module(&"people").shops.list[0]
 	_stand(await _go(shop.at.origin.x + 3.0, shop.at.origin.z + 3.0), shop.at.origin)
 	await _wait(75.0)
 	_say({"charges": _jobs.charges, "back": _jobs.back.size()})
@@ -214,32 +269,3 @@ func _held_land() -> Vector3:
 				if absf(feet.y - z.draw.y) < 1.5:
 					return feet
 	return _world.player.global_position
-
-
-func _watch() -> void:
-	var n := 0
-	var was := ""
-	while true:
-		await _wait(0.1)
-		var anna: Object = null
-		for p: Object in _world.module(&"players").list.values():
-			if p.name == "Anna":
-				anna = p
-		if anna == null:
-			if n > 20:
-				_say({"saw": _heard, "done": true})
-				quit()
-			continue
-		n += 1
-		var back := Basis(Vector3.UP, anna.yaw + 0.9) * Vector3(0, 0, -3.4)
-		if _world.player.global_position.distance_to(anna.position + back) > 1.5:
-			_stand(anna.position + back + Vector3.UP * 0.15, anna.position + Vector3.UP)
-		var now := ""
-		for k: String in ["toolwork", "jobput", "jobbang", "zheld"]:
-			now += "%s%d " % [k, _heard.get(k, 0)]
-		if now != was:
-			was = now
-			_stand(anna.position + back + Vector3.UP * 0.15, anna.position + Vector3.UP)
-			await _wait(0.45)
-			await _shot("sees-%02d" % n if n < 100 else "sees-%d" % n)
-			_say({"n": n, "events": now, "job": _jobs.job_of(anna.id), "things": _jobs.things.all.size()})

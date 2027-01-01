@@ -160,6 +160,24 @@ mode"), and all numbers come from `welcome.quiet`. Without them (an old server) 
 - The picture: `environment.set_quiet(k)` takes the colour out of the rim. The sound: `ZombieVoices.calm` makes the breath and the steps of the dead louder and the music lower.
 - The icons come from the branch `issue-assets/professions` (`tools/icons.py` takes its directory `icons/` as the second argument).
 
+## The quiet mode
+
+The module `quiet` (`game/quiet/`) is part A of #311: who crouches or lies and is not hunted sees the senses of the dead. The server has the rules (README of `kalkune-16-server`, "The quiet
+mode"), and all numbers come from `welcome.quiet`. Without them (an old server) the eye and the heads are there, but no shovel, no bottle and no tag.
+
+- `sight.gd` (`Sight`) has the pure rules: `reach(stance, night, light)` = how far a resident sees, `full_in(d, far)` = s until it is sure, `step(...)` = the sense from 0 to 1, `behind(...)`. `ZombieBrain.watch`
+  fills `Zombie.noticed` with them and sends `zwake` at 1. The night is that of the server (`is_dark`, 16:40 to 7:20), not the light of the picture.
+- `quiet.gd`, for the others: `on` (the mode), `level` (0..1, how much of it shows), `eye` and `eye_of` (the resident that is nearest to seeing him), `light_at(feet) -> Sight.Light` (`DARK` a hall without a lamp,
+  `AS_HOUR`, `LAMP`), `ring(at, radius)` in each frame while a ring shall show, `reveal(zid, seconds)` = the state and the look of one resident, `mark(at)` = the tag of the own player, the signal `hushed(id)`.
+- `light_at` reads the rooms of the houses (`Room.lit`, `Room.stair`), the lamps of the site (`lamps.lamp_at`, `Lamp.lit`), the lamps of the roads (`territory.street_lamp_near`) and `jobs.lit_at`. It
+  makes no light.
+- `heads.gd` shows no head through a wall: 3 rays in a frame, and a clear sight is good for 0.35 s. An ear beside a head = this one hears the sound of the ring (without the houses between, which only the server knows).
+- `noise_ring.gd` lies on the ground of the page. It has the paint of `WorksOutline`, so it needs no program of its own.
+- `shovel_view.gd` moves the own hands over `ThrowView`, and `weapons.lend` gives them away. `tools/quiet_kit.py` makes `weapons/quiet.json`: `mpl50` and `bottle`, with the texture of the PKP and paints of `GunModels.SKINS`.
+- The bottle is `Grenades.BOTTLE` = 5 in the cycle of the grenades. `weapons.bottles` is its number (-1 = the server has none), `weapons.bottle_end()` the place where the one in the hand would break.
+- The picture: `environment.set_quiet(k)` takes the colour out of the rim. The sound: `ZombieVoices.calm` makes the breath and the steps of the dead louder and the music lower.
+- The icons come from the branch `issue-assets/professions` (`tools/icons.py` takes its directory `icons/` as the second argument).
+
 ## The professions
 
 The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of `kalkune-16-server`, "The professions"): `welcome.jobs`, `job`, `duty`, `toolwork`, `jobput` and more. Without `welcome.jobs` it is off.
@@ -173,6 +191,10 @@ The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of 
 - `job_hud.gd`: the charges over the grenades, the ring of the work, and pictures in the world: the job over friends within 30 m, the wounds of a squad for a feldsher, the lamps of the nearest panel for an electrician.
 - A circuit: `lamps.cut(id, at, radius, on, storey)` and `uncut(id)`. `lamps.cut_at(p)` is −1 in the dark part, 1 in the lit part. `houses.gd` and the road lamps of `territory` ask it too, so `Lamp.lit` and `Room.lit` are true for all
   who look at them. `territory.lamp_post(p, reach)` finds the head of a street lamp.
+- `job_outfits.gd` dresses the others: one skinned mesh for each body and profession (`job_outfits.glb`, `blender/build_job_outfits.py`) on the bones of the actor, `Actor.wear`, in the shader of the clothes: no new program.
+- What everybody can do, he does in another way (`twist` of `professions.json`): the bottle of a track walker is `job_tin` and rattles again (`rattle`), the torch of an electrician is the light `torch_red`, the ring of the shovel of
+  a poacher is 0 m, and the tag of a feldsher on a wounded person is a bandage that all see through the walls (`tag.f`).
+- `belief` of the server goes to `sectors` (`Sector.belief`): the map shows below the sign of a sector what a detonator made the commander believe.
 - A zombie in a snare has `Zombie.snared` (ms): `zombies.gd` leaves `brain.think` out until then.
 
 ## The squads of the strongpoints

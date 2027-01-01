@@ -241,6 +241,7 @@ var _lay := -1                          ## the last `prone`; −1 = not known
 var _peek := 0.0
 var _low := 0.0                         ## 0 = upright .. 1 = crouches
 var _wet := 0.0                         ## 0 = upright .. 1 = swims along
+var _worn: MeshInstance3D               ## of `wear`
 var _tilt := 0.0
 var _swing := 0.0
 var _seated := false
@@ -292,6 +293,23 @@ func set_armor(on: bool) -> void:
 	for title in meshes:
 		if title.begins_with("vest"):
 			meshes[title].visible = on
+
+
+## A garment over his clothes, null = none (module `jobs`).
+func wear(mesh: Mesh, over: Skin, far: float) -> void:
+	if mesh == null:
+		if _worn:
+			_worn.queue_free()
+			_worn = null
+		return
+	if _worn == null:
+		_worn = MeshInstance3D.new()
+		_worn.visibility_range_end = far
+		_worn.cast_shadow = _cast
+		skeleton.add_child(_worn)
+		_worn.skeleton = NodePath("..")
+	_worn.mesh = mesh
+	_worn.skin = over
 
 
 ## `w` = the number of a gun that the arms hold, or anything else for empty hands.

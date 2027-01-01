@@ -25,6 +25,8 @@ var stamps := 0
 var jobs: Dictionary[int, Array] = {}        ## player -> [profession, specialization]
 var works: Dictionary[int, Work] = {}        ## who works now, the own player too
 var things: JobThings
+var outfits := JobOutfits.new()
+var raised: Dictionary[int, int] = {}        ## person of a squad -> ms: a feldsher shows him to all until then
 var hands: JobHands
 
 var _world: World
@@ -60,6 +62,9 @@ func _load() -> void:
 	if _combat and data:
 		_combat.models.add_file("job_kit", data)
 		things.dress()
+	var players := _world.module(&"players")
+	if players:
+		await outfits.load_all(get_tree(), players.bodies)
 	Files.over(&"gear")
 
 
@@ -67,6 +72,7 @@ func clear() -> void:
 	rules = {}
 	jobs.clear()
 	works.clear()
+	raised.clear()
 	things.clear()
 	_holds = false
 	_asked = {}
@@ -90,6 +96,21 @@ func lit_at(p: Vector3) -> bool:
 ## The part of its usual sight that zombie `zid` has now.
 func sight_of(zid: int) -> float:
 	return things.sight_of(zid)
+
+
+## The wounded one of a squad whom a feldsher looks at, INF = nobody: his tag raises a bandage.
+func wounded_at(eye: Vector3, way: Vector3) -> Vector3:
+	var folk := _world.module(&"folk")
+	var best := Vector3.INF
+	var least := 0.995
+	for id: int in folk.all if folk and is_job("feldsher") else {}:
+		var n: Survivor = folk.all[id]
+		var at := n.position + Vector3.UP * (0.3 if n.state == "down" else 1.1)
+		var k := eye.direction_to(at).dot(way)
+		if n.hp < n.most and n.state not in ["dead", "ride"] and k > least and _world.ray(eye, at).is_empty():
+			least = k
+			best = at
+	return best
 
 
 ## The profession of player `id`, "" = none.
@@ -132,7 +153,8 @@ func take(ev: Dictionary) -> void:
 		"notool":
 			_asked = {}
 			_stop_hands()
-			_combat.note([{"icon": JobBook.icon(job) if job else "warning", "cls": "ban"}, I18n.text("job.no.%s" % ev.why)], I18n.text("job.no.%s" % ev.why))
+			if I18n.has("job.no.%s" % ev.why):      # a newer server can have another reason
+				_combat.note([{"icon": JobBook.icon(job) if job else "warning", "cls": "ban"}, I18n.text("job.no.%s" % ev.why)], I18n.text("job.no.%s" % ev.why))
 		"toolwork":
 			var w := Work.new()
 			w.k = ev.k
@@ -157,6 +179,11 @@ func take(ev: Dictionary) -> void:
 			things.remove(ev)
 		"jobbang":
 			things.bang(ev, rules)
+		"belief":
+			_believes(ev)
+		"tag":
+			if ev.has("f"):
+				raised[int(ev.f)] = Time.get_ticks_msec() + int(float(ev.left) * 1000.0)
 		"zheld":
 			_hold_zombie(int(ev.z), float(ev.s))
 		"ztrack":
@@ -188,6 +215,14 @@ func _duty(ev: Dictionary) -> void:
 		"stamp":
 			_combat.sound(&"play", ["nade_bounce_soft"])
 			_combat.note([&"stamp", "%d / 29" % JobBook.stamps(stamps)], I18n.text("job.stamped"))
+
+
+## The commander of the horde heard the detonators of a signalman, or he forgot them.
+func _believes(ev: Dictionary) -> void:
+	var sectors := _world.module(&"sectors")
+	var s: Sectors.Sector = sectors.row(str(ev.s)) if sectors and ev.v != "none" else null
+	if s:
+		_combat.note([{"icon": "sound", "cls": "ban" if ev.v == "deaf" else ""}, s.name], "%s: %s" % [s.name, I18n.text("job.believes.%s" % ev.v)])
 
 
 func _done(w: Work, id: int) -> void:
@@ -347,6 +382,15 @@ func _person() -> Dictionary:
 
 # ---------------------------------------------------------------- the frame
 
+## The others wear their profession.
+func _dress() -> void:
+	var players := _world.module(&"players")
+	for id: int in players.list if players else {}:
+		var actor: Actor = players.list[id].actor
+		if actor and actor.get_meta(&"job", "") != job_of(id) and outfits.dress(actor, job_of(id)):
+			actor.set_meta(&"job", job_of(id))
+
+
 func _process(delta: float) -> void:
 	if rules.is_empty() or _combat == null or _combat.trace == null:
 		_hud.rest()
@@ -360,6 +404,7 @@ func _process(delta: float) -> void:
 	if _aim_in <= 0.0:
 		_aim_in = 0.2
 		_aim = target() if _may() and not _holds else {}
+		_dress()
 	_track(delta)
 	_hud.step(_aim)
 
