@@ -1,12 +1,10 @@
 class_name VehicleModels
 extends RefCounted
-## The models of the vehicles: car.glb and btr.glb as meshes with levels of detail, and their materials. A part of the car has
-## its vertices in the frame of the car, because its dents are there; its node turns about the hinge.
+## The models of the vehicles: the cars (`CarModel`, one for each kind) and btr.glb as meshes with levels of detail, and their materials.
 
 const DOORS: Array[String] = ["door_FL", "door_FR", "door_RL", "door_RR"]
 ## The hull and the shut doors as one mesh: 5 draws less for a car, 18 for a BTR, in each pass of the shadows too.
 const BTR_WHOLE := "btr_whole"
-const BENT: Array[String] = ["body", "lamp_front", "lamp_rear", "dash_face", "steering"]
 const WHEELS: Array[String] = ["FL", "FR", "RL", "RR"]
 const YARD_CARS := 5                  ## the cars from this number on live in the garages: they have the paint of their owner
 const PAINTS: Array[String] = ["c9c2ae", "2f5d8a", "5d6f4a", "b9851f", "d8d6cd", "6f1d1b", "7f96a3", "3a4a3c"]
@@ -21,71 +19,39 @@ class Part:
 	var axis := Vector3.UP
 	var basis := Basis.IDENTITY
 
-var car: VehicleKind
+var cars: Dictionary[int, CarModel] = {}     ## by kind, all but the BTR
 var btr: VehicleKind
-var car_parts: Dictionary[String, Part] = {}
 var btr_parts: Dictionary[String, Part] = {}
 var btr_children: Dictionary[String, String] = {}
-var shell: PackedVector3Array              ## the car as the bullets see it: triangles, closed, the windows open
-var shell_points: PackedVector3Array       ## the same without doubles, and the number of each corner
-var shell_index: PackedInt32Array
-var panes: Array[TriangleMesh] = []        ## 0 windshield, 1 rear window, 2..5 the doors
-var pane_middle: Array[Vector3] = []
-var door_boxes: Array[AABB] = []
-var dash_extras: Dictionary
 var btr_shell: TriangleMesh
 var btr_skins: Dictionary[String, TriangleMesh] = {}      ## the plates and what is on them: each part in its own frame
 var load_ms := 0
 
-var _car: Glb
 var _btr: Glb
 var _shaders: Dictionary[String, Shader] = {}
 var _shared: Dictionary[String, ShaderMaterial] = {}
 static var _code := FileAccess.get_file_as_string("res://vehicles/vehicle.gdshaderinc")
 
 
-## From the bytes of car.glb. False after a fault.
-func open_car(data: PackedByteArray) -> bool:
+## From the bytes of the model of kind `id` (`CarModel.FILES`). False after a fault.
+func open_car(data: PackedByteArray, id := 0) -> bool:
 	var began := Time.get_ticks_msec()
-	_car = Glb.open(data)
-	if _car == null:
+	var model := CarModel.open(self, data, id)
+	if model == null:
 		return false
-	var places: Dictionary[String, Vector3] = {}
-	var by_name: Dictionary[String, Dictionary] = {}
-	for n: Dictionary in _car.nodes:
-		by_name[n.name] = n
-		if n.has("translation") and not n.has("mesh"):
-			places[n.name] = VehicleKind.vec(n.translation)
-	var corners := _car.positions(_primitives(_car, by_name.ray_shell)[0])
-	for i in _car.indices(_primitives(_car, by_name.ray_shell)[0]):
-		shell.append(corners[i])
-	_index_shell()
-	car = VehicleKind.car(places, shell)
-	for title: String in BENT + DOORS:
-		var p := _part([[_car, by_name[title], VehicleKind.vec(by_name[title].get("translation", [0, 0, 0]))]])
-		p.hinge = VehicleKind.vec(by_name[title].get("translation", [0, 0, 0]))
-		if by_name[title].has("extras"):
-			p.axis = VehicleKind.vec(by_name[title].extras.get("axis", [0, 1, 0])).normalized()
-		car_parts[title] = p
-	for title in DOORS:
-		door_boxes.append(car_parts[title].mesh.get_aabb())
-	car_parts.whole = _part((["body"] + DOORS).map(func(t: String) -> Array: return [_car, by_name[t], VehicleKind.vec(by_name[t].get("translation", [0, 0, 0]))]))
-	for title: String in ["dash_live", "needle_speed", "needle_tach"]:
-		car_parts[title] = _part([[_car, by_name[title], Vector3.ZERO]])
-		car_parts[title].hinge = VehicleKind.vec(by_name[title].get("translation", [0, 0, 0]))
-		if by_name[title].has("extras"):
-			car_parts[title].axis = VehicleKind.vec(by_name[title].extras.axis).normalized()
-	dash_extras = by_name.dash_face.extras
-	# the tyre and the rim of a wheel are one mesh; a burnt wheel is its rim alone
-	for w in WHEELS:
-		var hub := VehicleKind.vec(by_name["wheel_" + w].translation)
-		for list: Array in [["wheel_", "rim_", "tyre_"], ["bare_", "rim_"]]:
-			var from: Array = list.slice(1).map(func(t: String) -> Array: return [_car, by_name[t + w], VehicleKind.vec(by_name[t + w].get("translation", [0, 0, 0]))])
-			car_parts[list[0] + w] = _part(from)
-			car_parts[list[0] + w].hinge = hub
-	_build_glass(by_name)
+	cars[id] = model
 	load_ms += Time.get_ticks_msec() - began
 	return true
+
+
+## Its file is not there: kind `id` looks and drives as the Moskvich, with its own number.
+func stand_in(id: int) -> void:
+	cars[id] = cars[0]
+
+
+## The numbers of kind `id`, or null while its model is not loaded.
+func kind(id: int) -> VehicleKind:
+	return btr if id == VehicleKind.BTR else cars[id].kind if cars.has(id) else null
 
 
 ## btr.glb came later than the vehicles; until then a BTR has no picture.
@@ -174,77 +140,6 @@ static func _join(to: Array, more: Array) -> void:
 	to[Mesh.ARRAY_INDEX].append_array(index)
 
 
-# all panes are one mesh: one draw call
-func _build_glass(by_name: Dictionary[String, Dictionary]) -> void:
-	var all := []
-	for i in 6:
-		var p: Dictionary = _primitives(_car, by_name["glass_%d" % i])[0]
-		var arrays := _car.arrays(p)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var faces := PackedVector3Array()
-		for k: int in arrays[Mesh.ARRAY_INDEX]:
-			faces.append(points[k])
-		var tri := TriangleMesh.new()
-		tri.create_from_faces(faces)
-		panes.append(tri)
-		var box := AABB(points[0], Vector3.ZERO)
-		for q in points:
-			box = box.expand(q)
-		pane_middle.append(box.get_center())
-		var number := PackedVector2Array()
-		number.resize(points.size())
-		number.fill(Vector2(i, 0))
-		arrays[Mesh.ARRAY_TEX_UV2] = number
-		if all.is_empty():
-			all = arrays
-		else:
-			var had: PackedVector2Array = all[Mesh.ARRAY_TEX_UV2]
-			had.append_array(number)
-			_join(all, arrays)
-			all[Mesh.ARRAY_TEX_UV2] = had
-	var part := Part.new()
-	part.mesh = ArrayMesh.new()
-	Lit.whiten(all)
-	part.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)
-	part.mesh.custom_aabb = part.mesh.get_aabb().grow(1.2)      # an open door
-	part.materials = [2]
-	car_parts.glass = part
-
-
-func _index_shell() -> void:
-	var seen: Dictionary[Vector3i, int] = {}
-	for p in shell:
-		var key := Vector3i((p * 5000.0).round())
-		if not seen.has(key):
-			seen[key] = shell_points.size()
-			shell_points.append(p)
-		shell_index.append(seen[key])
-
-
-## The shell for the bullets with these dents, without the doors of the bits `lost`.
-func shell_of(dents: Array[Dent], lost: int) -> TriangleMesh:
-	var points := Dent.bend_all(dents, shell_points)
-	var faces := PackedVector3Array()
-	var gone: Array[AABB] = []
-	for i in 4:
-		if (lost >> i) & 1:
-			gone.append(door_boxes[i].grow(0.03))
-	for t in range(0, shell_index.size(), 3):
-		var a := shell_index[t]
-		var b := shell_index[t + 1]
-		var c := shell_index[t + 2]
-		if gone:
-			var middle := (shell_points[a] + shell_points[b] + shell_points[c]) / 3.0
-			if absf(middle.x) > 0.5 and gone.any(func(box: AABB) -> bool: return box.has_point(middle)):
-				continue
-		faces.append(points[a])
-		faces.append(points[b])
-		faces.append(points[c])
-	var out := TriangleMesh.new()
-	out.create_from_faces(faces)
-	return out
-
-
 ## The hulls of the armour as triangles.
 static func shell_of_hulls(hulls: Array[PackedVector3Array]) -> TriangleMesh:
 	var faces := PackedVector3Array()
@@ -326,26 +221,6 @@ func _material(glb: Glb, index: int, flags: Array[String]) -> ShaderMaterial:
 		m.set_shader_parameter("normal_map", from.normal_texture)
 		m.set_shader_parameter("has_normal", true)
 	return m
-
-
-## The materials of car `number`: its dents, lamps and panes are its own. body, wheel (without dents), glass, lamp_front, lamp_rear.
-func car_materials(number: int) -> Dictionary[String, ShaderMaterial]:
-	var out: Dictionary[String, ShaderMaterial] = {}
-	out.body = _material(_car, 0, [])
-	if number >= YARD_CARS:
-		var c := Color(PAINTS[(number - YARD_CARS) % PAINTS.size()]).srgb_to_linear()
-		out.body.set_shader_parameter("painted", true)
-		out.body.set_shader_parameter("coat", Vector3(c.r, c.g, c.b))
-	out.wheel = _material(_car, 0, [])
-	out.glass = _material(_car, 2, ["GLASS"])
-	out.glass.set_shader_parameter("alpha", 0.35)
-	var hinges := PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
-	for title in DOORS:
-		hinges.append(car_parts[title].hinge)
-	out.glass.set_shader_parameter("hinges", hinges)
-	out.lamp_front = _material(_car, 3, [])
-	out.lamp_rear = _material(_car, 4, [])
-	return out
 
 
 ## The boxes on the roof of a convoy: painted wood, with the shader of the things of the weapons.
