@@ -245,7 +245,7 @@ func _pose(id: int, on: bool) -> void:
 	var players := _world.module(&"players")
 	var p: RemotePlayer = players.get_player(id) if players else null
 	if p:
-		p.works = on
+		p.tooling = on
 
 
 # ---------------------------------------------------------------- the key
