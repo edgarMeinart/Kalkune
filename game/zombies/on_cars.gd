@@ -80,7 +80,7 @@ func take(ev: Dictionary) -> void:
 		r.shown = true
 	var v := _vehicle(r.c)
 	if v:
-		r.climb = climb_of(v.kind.id, r.slot, int(ev.get("f", 0)))
+		r.climb = climb_of(v.kind.clips, r.slot, int(ev.get("f", 0)))
 	if ev.get("p") is Array:
 		r.land = _ground(VehicleKind.vec(ev.p))
 	list[id] = r
@@ -136,7 +136,7 @@ static func _upright(yaw: float, slope := 0.0) -> Basis:
 
 ## A place against the vehicle; that on the turret goes round with it.
 static func place(v: Vehicle, slot: int) -> Transform3D:
-	var s: Dictionary = data().slots[v.kind.id][slot]
+	var s: Dictionary = data().slots[v.kind.clips][slot]
 	var turned := _upright(s.yaw, s.up)
 	if s.has("turret"):
 		var gun := Transform3D(Basis(Vector3.UP, v.turret_yaw), v.kind.turret_at)
@@ -166,11 +166,11 @@ func _climbing(r: Rider, v: Vehicle, t: float) -> Transform3D:
 		start = Transform3D(_upright(climb.start[2]), Vector3(climb.start[0], 0, climb.start[1]))
 	else:
 		var low := int(climb.start)
-		if data().slots[v.kind.id][r.slot].has("turret"):        # up from the side where it is
+		if data().slots[v.kind.clips][r.slot].has("turret"):        # up from the side where it is
 			other = r.from.origin.x > 0.0
 			low += 1 if other else 0
 		start = place(v, low)
-		start.basis = _upright(data().slots[v.kind.id][low].yaw)
+		start.basis = _upright(data().slots[v.kind.clips][low].yaw)
 	var own := start * way(climb, t, other)
 	# the turret has turned: the end of the way goes with it
 	var back := end * way(climb, climb.s, other).affine_inverse() * way(climb, t, other)
@@ -181,7 +181,7 @@ func _climbing(r: Rider, v: Vehicle, t: float) -> Transform3D:
 
 ## The edge of the plate in the way of a fall: [to there in the space of the vehicle, m].
 func _edge(r: Rider, v: Vehicle) -> Array:
-	var side: Dictionary = data().slots[v.kind.id][r.slot]
+	var side: Dictionary = data().slots[v.kind.clips][r.slot]
 	var to := Vector3.ZERO
 	if r.how < How.THROWN:
 		to = EDGES.values()[r.how]
@@ -242,7 +242,7 @@ func pose(z: Zombie) -> Dictionary:
 func _up(r: Rider, v: Vehicle, t: float) -> Dictionary:
 	var tops: Dictionary = data().tops
 	var to := place(v, r.slot)
-	if data().slots[v.kind.id][r.slot].has("turret"):
+	if data().slots[v.kind.clips][r.slot].has("turret"):
 		return {"to": to, "clip": "TopSight", "t": fposmod(t, tops.TopSight.s)}
 	if v.velocity.length() > HOLDS:
 		return {"to": to, "clip": "TopHold", "t": fposmod(t, tops.TopHold.s)}

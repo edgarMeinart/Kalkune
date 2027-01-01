@@ -21,7 +21,7 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `glass` | `glass.js`, `windows.js` | See "Holes, craters, glass" below. |
 | `players` | `actors.js`, `ride.js`, `deathView.js` | The other players and the bodies. `list: Dictionary[int, RemotePlayer]`, `get_player(id)`, `name_of(id)`, `online()`, `crowd()`, `plan_dots()`, `living() -> Array[Dictionary]`, `hit(from, to, skip_vehicle) -> Dictionary` ({id, part, position, dist}), `struck(id, part, at, way, w)`, `fired(id, w)`, `muzzle(id)`, `blasted(at)`, `planted(id)`, `act(name)` (Actor.ACTS), `mods(id, w)`, `body(look) -> Node3D`, `first_person(look) -> Arms` (`pose(gun, idle_t, still, clip, clip_t, w)`), `vest_item()`, `throw_data()`, `set_shadows(on)`. Signals `killed(by, id, w)`, `died(by, w, seconds)`, `revived`, `hurt(by, damage, way)`, `grade(gray, flash)`. It asks `weapons` for `fitted(w, mods)` and `held_model(name)`; `vehicles` for `pose(c)`, `kind(c)`, `flood(c)`, `seat_pose(c, s, lean)`, `foot_points(c, s)`, `exit_point(c, s)`, `facing(c, s)`, `hold_door(c, s, seconds)`, `pull_pose(id)` and `pulls` (`CarPulls`: a zombie pulls a player out of a car, both bodies by the clock of the server; `players/pulls.json` from `blender/build_pulls.py` of kalkune-16), `lower_window(c, s, down)`, `throw_point(c, s, way, v)`. The event `linger {id, s}` = player `id` left the game and his body stands for `s` seconds more: `RemotePlayer.gone` is the mark above his name (`hud.gone`, the seconds by the clock of the page), null for all others. `left` or his death take it away. The body is a player as each other for `hit`. |
 | `weapons` | `game.js`, `arsenal.*`, `ballistics.js`, `scope.js`, `attachments.js`, `devices.js`, `inventory.js`, `wheel.js`, `grenades.js`, `throwView.js` | The guns of the own player, bullets, rockets, C4, grenades, armor. State: `alive`, `hp`, `armor`, `money`, `kit`, `current` (255 = none), `aimed`, `state_flags()`. Life: `revive()`, `die()`. For the player: `sensitivity`, `move_factor`, `aiming`, `view_offset`, `wheel_open`, `page_open`, `sill_gun()`. For the other players: `fitted(w, mods) -> {node, S}`, `held_model(name)`. For the HUD: `shots.streak(a, b, bright, seconds)` (the line of a round of another module), `gun_state()`, `nades_state()`, `breath_state()`, `slots_state()`, `usable(from, to)`. Input: `trigger(down)`, `hold_aim(down)`, `select(w)`, `grip(down)`, `detonate()`, `light_torch()`. Files `weapons/first_person.gdshaderinc` (own hands over the world), `weapons/arsenal.gd`, `weapons/ballistics.gd`. |
-| `vehicles` | `vehicles.js`, `drive.js`, `dent.js`, `dash.js`, `btr.js`, `btrGuns.js`, `tracks.js` | Moskvich (vehicles 0 to 12) and BTR-80. `list: Array[Vehicle]`, `pose(c)`, `kind(c)`, `flood(c)`, `velocity` of a `Vehicle`; `near(at, reach)`, `aimed(from, way, reach)`; `seat_state() -> {c, s, view, lean, btr}` ({} = on foot; `view` is board, fp, sight, tp or drone), `eye_of(seat)`, `seat_pose(c, s, lean)`, `foot_points(c, s)`, `exit_point(c, s)`, `facing(c, s)`, `hold_door(c, s, seconds)`, `throw_point(c, s, way, v)`; `ray(from, way, length, skip) -> Array` of {dist, car, kind (pane, body, wheel), pane, part, position, normal, armour, burning, node}, the last one stops the bullet; `skip` −1 = also the own car, as for the shot of a passenger; `break_pane(c, pane, at, way)`, `body_of(c) -> Node3D` (what is stuck to it goes with it), `blast(at, radius, own)`, `map_marks()`, `seated()`. Signals `seat_changed(c, s)`, `exploded(c, at)`. It has the guns of the BTR with their own flight of the bullets. `probe({"put": [c, x, y, z, yaw, m/s, roll]})` for the checks in a browser. It asks `plants`, `territory` (`water_depth`, `ready_at`, `ground`), `lamps` (`flash`), `fx`, `audio`, `hud`. |
+| `vehicles` | `vehicles.js`, `drive.js`, `dent.js`, `dash.js`, `btr.js`, `btrGuns.js`, `tracks.js` | Moskvich (vehicles 0 to 12), BTR-80, and the tractors, cars and lorries of the land ("Kinds of vehicles" below). `list: Array[Vehicle]`, `pose(c)`, `kind(c)`, `flood(c)`, `velocity` of a `Vehicle`; `near(at, reach)`, `aimed(from, way, reach)`; `seat_state() -> {c, s, view, lean, btr}` ({} = on foot; `view` is board, fp, sight, tp or drone), `eye_of(seat)`, `seat_pose(c, s, lean)`, `foot_points(c, s)`, `exit_point(c, s)`, `facing(c, s)`, `hold_door(c, s, seconds)`, `throw_point(c, s, way, v)`; `ray(from, way, length, skip) -> Array` of {dist, car, kind (pane, body, wheel), pane, part, position, normal, armour, burning, node}, the last one stops the bullet; `skip` −1 = also the own car, as for the shot of a passenger; `break_pane(c, pane, at, way)`, `body_of(c) -> Node3D` (what is stuck to it goes with it), `blast(at, radius, own)`, `map_marks()`, `seated()`. Signals `seat_changed(c, s)`, `exploded(c, at)`. It has the guns of the BTR with their own flight of the bullets. `probe({"put": [c, x, y, z, yaw, m/s, roll]})` for the checks in a browser. It asks `plants`, `territory` (`water_depth`, `ready_at`, `ground`), `lamps` (`flash`), `fx`, `audio`, `hud`. |
 | `garages` | `garages.js` | The 117 boxes: `boxes`, `box_at(p)`, `inside(p)`, `openness(box)`, `hides(at, eye)` (a car in a shut box is not drawn). The leaves of a gate turn together: `Site.gates`. It gives `lamps.set_sky(lamp, part)` the day in a box and hears `hole_made` and `restored` of `destruction`. |
 | `works` | new | The sandbag walls of the players and squads; see "The sandbag walls" below. |
 | `turrets` | new | The turrets of the players: models, motion, fire, the menu, the plan; see "The turrets" below. |
@@ -34,6 +34,7 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `ambush` | `ambush.js` | The ambushes on the road; see "Ambushes and survivors". |
 | `sectors` | new | The war for the sectors as the server tells it; see "The front" below. Without data of the server it is empty, and nothing of the front shows. |
 | `battles` | new | The battles far away in light, sound, figures and smoke; see "Battles far away" below. `far_shot(from, to)` for a shot that is too far for the flame of a gun. |
+| `life` | new | The small life of the map: crows, animals, radios, bottles of gas, wells, swings, laundry, notes, smoke, televisions, leaves; see "The life of the map" below. |
 | `hud` | `hud.js`, `glyphs.js`, `siegeHud.js` | `note(parts)`, `feed(parts)`, `hint(action, parts, text)`; more below. |
 | `map` | `worldMap.js`, `mapWorker.js`, `signs.js`, HUD places of `main.js` | `place_of(at) -> String`, `address_of(house, seen) -> String`, `indoors(at) -> bool`, `show_map(on)`, `open`, `world_shown`. |
 | `menu` | `menu.js`, `start.js`, `binds.js`, `i18n.js`, `lang/` | Entry, options, keys, languages. `text(key, params) -> String`; more below. |
@@ -79,10 +80,11 @@ The module `works` (`game/works/`) shows the walls of the server: `welcome.works
 - `sacks.gd` loads `sacks.glb` when the first piece comes; the file is not in `EARLY`. `sack(shape, level)` is one of `SHAPES`, `piece(kind, stage)` a whole piece for more than
   40 m (`stage` 0 whole, 1 torn, 2 half, 3 stump, 4 heap). In a MultiMesh `INSTANCE_CUSTOM` of `sack.gdshader` is tone (−1..1), dirt, sag and wear (0..1).
 - **The nest** is the kind 4, a half circle of sacks (`WorksLayout.is_round`: `s` runs along the arc, `top_of` = the height there). Its row comes from `welcome.prices.nests`; an older server has none.
-  It has no far mesh and no joints. `nest.gd` (`works.nests`) has the guns: `posts` by the number of the piece, `own` = the piece whose gun the own player has, `grips_of(id)` = the places for the hands of
+  It has no joints, and `Sacks` bends two straight pieces along the arc for its far mesh. `nest.gd` (`works.nests`) has the guns: `posts` by the number of the piece, `own` = the piece whose gun the own player has, `grips_of(id)` = the places for the hands of
   another player. While the own player has a gun, `player.seat` is this module: it sets his feet, his look and the camera. The use key sends `bman`, and only `bgun` of the server gives him the gun.
   `nest_gun.gd` draws and turns the gun (`nest.glb`, 3 levels, the materials of the guns), `nest_shots.gd` are its bullets on the way of `VehicleGuns` with the weapon number 103, and `nest_view.gd` holds
-  the own hands at the grips. The others get the turn of the gun from the look of its gunner: no message goes out for it. `tools/nest_play.mjs` plays all of it on a private server.
+  the own hands at the grips. The others get the turn of the gun from the look of its gunner: no message goes out for it. The gunner can be a
+  person of a squad (`bgun.by` from 60000, `Survivor.Pose.MANS`): `folk.gd` gives his `fshot` to `nests.fires`, and the use key takes the gun from him. `tools/nest_play.mjs` plays all of it on a private server.
 - `blender/build_sacks.py` of `kalkune-16` makes the models. `tools/sacks.mjs` takes pictures of the models, `tools/works.mjs` pictures of walls, and with `--frames` the time of a frame.
 
 ## The turrets
@@ -127,6 +129,38 @@ from `welcome.field`, the counts from `purse.bag` (`weapons.bag`). Without `welc
 - The journey itself is in `players`: `travel` and `arrive` use the camera of a death (`_start_flight`), without the body and the words of a death.
 - `blender/build_field_kit.py` of `kalkune-16` makes the models of `field_kit.glb`: `claymore`, `claymore_far` (from 8 m) and `binoculars`.
 
+## The life of the map
+
+The module `life` (`game/life/`) shows what moves and lies around the houses. `places.json` has a row for each thing: its number `i`, its kind `k`, its place `p`. `tools/life_places.mjs` finds the places with rays
+in the loaded world (`game/tests/life_survey.gd`); after it copy the file to `data/life.json` of the server.
+
+- The server owns crows, cats, dogs, radios, bottles of gas, wells and swings (README of `kalkune-16-server`, "The life of the map"): `welcome.life`, `lset`, `lused`, `luse`. Without `welcome.life` these do not show.
+- Each thing is a `LifeThing` in reach of the eye: `make()`, `change(state, from, by)`, `used(by)`, `usable(from, to)`. A new kind is one file and one row of `KINDS` in `life.gd`.
+- `life_models.gd` reads `life_props.glb` and `life_animals.glb` (`blender/build_life_props.py`, `build_life_animals.py` of `kalkune-16`) in the turn `life` of `Files.REST`. An animal has no skeleton: each pose
+  is a mesh, and `flock.gd` and `runner.gd` show the next one. All have the shader of `Lit`, so they need no new program.
+- `laundry.gd`: a net of 4 x 5 points for each cloth; the points are the bones of its mesh.
+- `life_screens.gd` lights a television where `Ambience` plays one; `windows.gdshaderinc` does it for the far houses. `Lamps.worn` lets some street lamps drop out, the same ones on each page.
+- Notes: `NOTES` of the tool says which text of `menu/lang/life.json` lies where; what a player found is in `Prefs` (`kalkune.notes`).
+- `tools/life.mjs --binary <k16-server>` plays all of it in a window and takes pictures.
+
+## The quiet mode
+
+The module `quiet` (`game/quiet/`) is part A of #311: who crouches or lies and is not hunted sees the senses of the dead. The server has the rules (README of `kalkune-16-server`, "The quiet
+mode"), and all numbers come from `welcome.quiet`. Without them (an old server) the eye and the heads are there, but no shovel, no bottle and no tag.
+
+- `sight.gd` (`Sight`) has the pure rules: `reach(stance, night, light)` = how far a resident sees, `full_in(d, far)` = s until it is sure, `step(...)` = the sense from 0 to 1, `behind(...)`. `ZombieBrain.watch`
+  fills `Zombie.noticed` with them and sends `zwake` at 1. The night is that of the server (`is_dark`, 16:40 to 7:20), not the light of the picture.
+- `quiet.gd`, for the others: `on` (the mode), `level` (0..1, how much of it shows), `eye` and `eye_of` (the resident that is nearest to seeing him), `light_at(feet) -> Sight.Light` (`DARK` a hall without a lamp,
+  `AS_HOUR`, `LAMP`), `ring(at, radius)` in each frame while a ring shall show, `reveal(zid, seconds)` = the state and the look of one resident, `mark(at)` = the tag of the own player, the signal `hushed(id)`.
+- `light_at` reads the rooms of the houses (`Room.lit`, `Room.stair`), the lamps of the site (`lamps.lamp_at`, `Lamp.lit`), the lamps of the roads (`territory.street_lamp_near`) and `jobs.lit_at`. It
+  makes no light.
+- `heads.gd` shows no head through a wall: 3 rays in a frame, and a clear sight is good for 0.35 s. An ear beside a head = this one hears the sound of the ring (without the houses between, which only the server knows).
+- `noise_ring.gd` lies on the ground of the page. It has the paint of `WorksOutline`, so it needs no program of its own.
+- `shovel_view.gd` moves the own hands over `ThrowView`, and `weapons.lend` gives them away. `tools/quiet_kit.py` makes `weapons/quiet.json`: `mpl50` and `bottle`, with the texture of the PKP and paints of `GunModels.SKINS`.
+- The bottle is `Grenades.BOTTLE` = 5 in the cycle of the grenades. `weapons.bottles` is its number (-1 = the server has none), `weapons.bottle_end()` the place where the one in the hand would break.
+- The picture: `environment.set_quiet(k)` takes the colour out of the rim. The sound: `ZombieVoices.calm` makes the breath and the steps of the dead louder and the music lower.
+- The icons come from the branch `issue-assets/professions` (`tools/icons.py` takes its directory `icons/` as the second argument).
+
 ## The quiet mode
 
 The module `quiet` (`game/quiet/`) is part A of #311: who crouches or lies and is not hunted sees the senses of the dead. The server has the rules (README of `kalkune-16-server`, "The quiet
@@ -154,10 +188,14 @@ The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of 
 - `jobs.gd` has the key `tool` (slot `Digit7`): `target()` says what the tool does here, `{k, at, i, on}` or `{no: why}`. The server has the time of the work: the page only sends `tool` and `toolstop`. For the others:
   `is_job(id)`, `has_spec(id)`, `job_of(player)`, `lit_at(p)` (a searchlight shines there), `sight_of(zombie)` (the part of its usual sight).
 - `job_things.gd` shows what stands on the map, with the models of `job_kit.glb` (`blender/build_job_kit.py` of `kalkune-16`) in the materials of the guns: no new program. The roots are in its tables `MODELS` and `HELD`.
-- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.works`, the clip `LiftKneel`).
+- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.tooling`, the clip `LiftKneel`).
 - `job_hud.gd`: the charges over the grenades, the ring of the work, and pictures in the world: the job over friends within 30 m, the wounds of a squad for a feldsher, the lamps of the nearest panel for an electrician.
 - A circuit: `lamps.cut(id, at, radius, on, storey)` and `uncut(id)`. `lamps.cut_at(p)` is −1 in the dark part, 1 in the lit part. `houses.gd` and the road lamps of `territory` ask it too, so `Lamp.lit` and `Room.lit` are true for all
   who look at them. `territory.lamp_post(p, reach)` finds the head of a street lamp.
+- `job_outfits.gd` dresses the others: one skinned mesh for each body and profession (`job_outfits.glb`, `blender/build_job_outfits.py`) on the bones of the actor, `Actor.wear`, in the shader of the clothes: no new program.
+- What everybody can do, he does in another way (`twist` of `professions.json`): the bottle of a track walker is `job_tin` and rattles again (`rattle`), the torch of an electrician is the light `torch_red`, the ring of the shovel of
+  a poacher is 0 m, and the tag of a feldsher on a wounded person is a bandage that all see through the walls (`tag.f`).
+- `belief` of the server goes to `sectors` (`Sector.belief`): the map shows over the sign of a sector what a detonator made the commander believe.
 - A zombie in a snare has `Zombie.snared` (ms): `zombies.gd` leaves `brain.think` out until then.
 
 ## The squads of the strongpoints
@@ -313,6 +351,12 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
   `plants/veil.gdshaderinc`. A new shader of leaves calls `veil(place in the view)` in the pictures and never in a shadow map.
 - A near tree and its picture change places by one rule, `tree_far` in `plants/leaf.gdshaderinc`, also down a magnifying sight.
   `_place` of `plants/trees.gd` has the same rule with a margin: a tree that the shader draws near must be in the near list.
+- **Kinds of vehicles.** A kind is a row: `VehicleKind.ROWS` (what differs from the Moskvich: mass, wheels with `radii`, `drives`, `engine`, `grip`, seats, doors, sounds, `trees`), its file in `CarModel.FILES`, and the
+  row with the same number in `KINDS` of cars.rs of the server. No other code compares kinds: `armour`, `crushes`, `smoky` and `clips` say what is special. `clips` = whose clips of the dead fit it (0 Moskvich, 1 BTR, −1 none:
+  the dead stand round it and do not climb on it, no Brute lifts it, nobody is pulled out). `CarModel` reads doors, panes, seats (`seat_N`, `eye_N`, `lean_N`, `exit_N`) and needles by the names of the nodes of car.glb: what a kind
+  does not have is not in its file. The file comes with the first vehicle of the kind; what the server says of the vehicle until then waits in `_late`. Without the file the Moskvich stands for it.
+- **Parked vehicles.** The server makes a tractor of a field or an old car of a yard a vehicle when a player comes near (`cpark`, `cparkoff`, `cplace`, `welcome.parked`, `welcome.places`). `TownThings.hide_at(place, hidden)` finds
+  the thing of the tile at this place, so a tile knows nothing of vehicles. The machines of Selhoztekhnika are faces of kvartal.glb: `web/src/parkedCars.js` takes them out of the site. `tools/fleet_views.mjs` plays two players at them.
 - The camera behind a vehicle goes along `CameraBoom` (`game/vehicles/boom.gd`): walls, doors, panes, the ground and vehicles stop it;
   posts, wires, rails, trunks and the things of the streets do not.
 
@@ -467,6 +511,8 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
 - **New sounds** come from `tools/world_sounds.py` (recipes in `tools/world_sounds/`, files in `data/sfx`, licences in `data/sfx/LICENSE_world.txt`). A file there takes the place of the file with
   the same name in the model archive. Give a title its loudness in the recipe (`Sound(loud, takes)`), so all its takes are equally loud, and its volume in `mix.json`: LUFS + 20 log10(volume) is what the
   player hears. Guide: a pistol -18, a rifle -14 to -16, a heavy gun -12, a blast -11, the hands at a gun -26, a step -32, the tone of a room -38.
+- **Memory**: the page keeps the files as they are (Vorbis) and decodes a take when it plays (`web/src/takes.js`), at most 64 MB (`BUDGET` in `web/src/audio.js`); over that the takes that
+  were not heard for the longest time go. So a new title costs only its file. A take that is not ready begins some ms late, one that is more than 0.6 s late does not come.
 - **What is heard**: in the web build the page plays all sounds (`web/src/audio.js`), not the engine: add no `AudioStreamPlayer` to code that the web build
   runs. The app has no page: `GodotSound` (`game/audio/godot_sound.gd`) has the same functions (`open`, `load`, `play`, `far`, `voice`, `loop`, `mix`, `move`, `rate`, `wall`, `stop`,
   `ears`, `indoors`, `rain`, `hearing`, `under`, `ring`, `volume`, `state`) in the mixer of the engine, and `audio.gd` holds one of the two in `_page`. A number of the sound graph

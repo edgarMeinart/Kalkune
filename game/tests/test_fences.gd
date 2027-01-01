@@ -90,6 +90,6 @@ func test_a_hull_that_leans_reaches_further() -> bool:
 	for lean: float in [0.0, -8.0, 8.0]:
 		await land.lay(_fences(["wire"] as Array[String]))
 		var at := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(lean)), Vector3(0.6, 0.0, -20.0 + 4.05))
-		land.things.drive(at, Vector3(0, 0, -0.05), kind, _v.THINGS[kind.id], TICK, true)
+		land.things.drive(at, Vector3(0, 0, -0.05), kind, kind.things, TICK, true)
 		t.equal(land.things.fell.is_empty(), lean == 0.0, "%.0f°: a fence at 4.05 m" % lean)
 	return true

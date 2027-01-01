@@ -456,10 +456,13 @@ func gun(g: Dictionary) -> void:
 	_gun.add_child(box)
 
 
+var bottle_icon := "bottle"        ## `tin` for a track walker (module `jobs`)
+
+
 ## The grenades: `counts` of the 3 kinds, `kind` = the one that the key throws; [] = none in the hand. `flares` = the hand flares,
 ## -1 = the server has none; `lit` = one burns in the hand. `mines` = the Claymores, as `flares`, `bottles` the same.
 func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1, bottles := -1) -> void:
-	if not _fresh(&"nades", [counts, kind, flares, lit, mines, bottles, Binds.action_label(&"claymore"), Binds.action_label(&"grenade"), Binds.action_label(&"flare")]):
+	if not _fresh(&"nades", [counts, kind, flares, lit, mines, bottles, bottle_icon, Binds.action_label(&"claymore"), Binds.action_label(&"grenade"), Binds.action_label(&"flare")]):
 		return
 	_nades.visible = not counts.is_empty()
 	var row: Array = [Glyphs.keycap(Binds.action_label(&"grenade"), 20, Glyphs.CREAM, true)]
@@ -469,9 +472,9 @@ func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1, bo
 		elif counts[i]:
 			row.append(Glyphs.icon("gr%d" % i, 34, "dim"))
 	if kind == Grenades.BOTTLE:
-		row.append_array([Glyphs.icon("bottle", 50, "" if bottles > 0 else "dim"), str(maxi(0, bottles))])
+		row.append_array([Glyphs.icon(bottle_icon, 50, "" if bottles > 0 else "dim"), str(maxi(0, bottles))])
 	elif bottles > 0:
-		row.append(Glyphs.icon("bottle", 34, "dim"))
+		row.append(Glyphs.icon(bottle_icon, 34, "dim"))
 	if flares >= 0:
 		row.append_array([Glyphs.keycap(Binds.action_label(&"flare"), 20, Glyphs.CREAM, true), Glyphs.icon("flare", 40, "bad" if lit else "" if flares else "dim"), str(flares)])
 	if mines >= 0:
@@ -695,6 +698,7 @@ func car(h: Dictionary, seat := 0, ids: Array = [], lights := false, id := 0, lo
 	_car_plan.flat = int(h.flat)
 	_car_plan.engine = h.engine
 	_car_plan.taken = ids
+	_car_plan.places.assign(h.get("plan", []))
 	_car_plan.queue_redraw()
 	_show_boom(boom, [{"key": &"use"}, {"icon": "closed", "cls": "bad ban"} if locked else {"icon": "exit"}])
 
@@ -990,6 +994,8 @@ static func cause(w: int) -> Dictionary:
 		return {"icon": "gr%d" % (w - 210)}
 	if w in [213, 214]:
 		return {"icon": "claymore" if w == 213 else "strike"}
+	if w == 216:      # a bottle of gas
+		return {"icon": "fire2"}
 	if w < Arsenal.guns.size():
 		return {"gun": w}
 	return {"icon": {100: "kpvt", 101: "pkt", 103: "kpvt", DROWNED: "water", 200: "boom"}.get(w, "car")}

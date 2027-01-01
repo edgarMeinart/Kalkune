@@ -2,16 +2,20 @@
  "release": "models",
  "files": {
   "anims_f.glb": {
-   "sha256": "e75f1004b32c9da222fe17542cf1a10cd4af6f9b73eaba00eeb96befe499b118",
-   "size": 871884
+   "sha256": "9fa0a8871c1c73c6a52d08f95dfbd13d5661ac0ca7f9c99f2e7047cc76ccf62a",
+   "size": 1552624
   },
   "anims_m.glb": {
-   "sha256": "5820418707980a9ddd3aeac821efa3d989a9568621b16abdf7e6ef4f125b5370",
-   "size": 864424
+   "sha256": "7a09f2abfd753b58c6b390d634d52805afa3b4bc92d6c9efd3198a78d0e9ad47",
+   "size": 1542724
   },
   "arsenal.glb": {
    "sha256": "8d31c7316cfa6c220ba471f4c2a853b0982ee9f8ab6f1e18cadd85b6b74f639c",
    "size": 33996468
+  },
+  "arsenal2.glb": {
+   "sha256": "453e632d7f11e002c5d4c592cccea6518751197a9e73d294135a19254d60b7f9",
+   "size": 38029328
   },
   "attachments.glb": {
    "sha256": "1ad1bdf692daed6dd79375a6f137907b21a15b3d27ad6ee357190dc4c6242d3c",
@@ -70,8 +74,8 @@
    "size": 234411
   },
   "data.tar.gz": {
-   "sha256": "7c2e8109d38f8b1077e0eed4302cfd0f753bf55fd44b236e0bfa69e8e4e79b08",
-   "size": 35070047
+   "sha256": "e92f0ab0644a6d6c085e3c585943ec2d8fe5713d8293246dda53a1d9272e94db",
+   "size": 35105918
   },
   "detail_parts.glb": {
    "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
@@ -93,6 +97,10 @@
    "sha256": "f52b8efa0fe51fcf106488f7db06a4a4fe3b091288b8813fa044000aa46d136e",
    "size": 4065764
   },
+  "job_outfits.glb": {
+   "sha256": "79ce548a261caa4eb91bc9e57ad03cdf4621e8f7c04359c9083b216e5bb008e8",
+   "size": 3225956
+  },
   "k16.glb": {
    "sha256": "4170635964ed6a4ac851bc606b22d079c7475a063f9d3d1ef8738aa7205498c9",
    "size": 73158656
@@ -100,6 +108,14 @@
   "kvartal.glb": {
    "sha256": "375c44bc93a5dc84f06fba830ebdd1f9fbeb7a4bd6002fc9e7fcfaeaddde4b40",
    "size": 8069048
+  },
+  "life_animals.glb": {
+   "sha256": "606777d1ede01b43a2a4a22bbf75184e6d2e26070d4d59e77dcdc7d945593ae0",
+   "size": 3426260
+  },
+  "life_props.glb": {
+   "sha256": "857d12f7acf11cc43b114be749f089b995ea42dca495f0d26838900f9d061b6b",
+   "size": 8389936
   },
   "lights.glb": {
    "sha256": "ca01c67bd0b4f64a415c1f844756e5cfb35f0b6c86f3d213de8c07a954e9ff31",
@@ -132,6 +148,22 @@
   "turrets.glb": {
    "sha256": "3a21c261c866a3fb3df9d2c983e0cbb3479566b2b376077d8e3fce7fbaf12ee2",
    "size": 1436836
+  },
+  "veh_gaz53.glb": {
+   "sha256": "39da190f63af12b1c55687f13e1efb364ee5e7f84682435e50e6eddac10cd05d",
+   "size": 2958184
+  },
+  "veh_mtz80.glb": {
+   "sha256": "bdbd215ffb2fc1cefb8a8ff84eb59928e0e62914589cdbe4865399a6efe64539",
+   "size": 2614548
+  },
+  "veh_uaz452.glb": {
+   "sha256": "71156572b3ca4fda89f921836a90a354f8e9a7dd14dd37e1cda67fb9f83c72e4",
+   "size": 2744480
+  },
+  "veh_vaz2106.glb": {
+   "sha256": "60d070aa2907e090031455fa3dfd0cd3de26fd14e94c0c69b923e4de3637993b",
+   "size": 2451996
   },
   "weapons.glb": {
    "sha256": "06d2c49b586db88fb1a3cb2d1b868ff3cccfe015523f0cace62f6e9e31e83ed8",

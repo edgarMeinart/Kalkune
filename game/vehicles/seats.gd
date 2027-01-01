@@ -10,7 +10,6 @@ extends Node
 
 const JOLT_S := 0.16
 const VIEWS: Array[String] = ["fp", "tp", "drone"]
-const LEAN_SIDE: Dictionary[int, float] = {1: -PI / 2.0, 2: PI / 2.0, 4: -PI / 2.0}
 const TO_PORT := 0.30                      ## s: the eye between the seat and the port
 const REACH := 2.6                         ## m on the view
 const BESIDE := 2.2                        ## m from the feet
@@ -26,7 +25,6 @@ const SIGHT_ZOOM: Array[float] = [1.3, 4.0]     ## the 1PZ-2: wide and near
 const CHASE := 10.5                        ## m: the camera behind the hull of a BTR
 const CHASE_UP := 3.3
 const OVER_ROOF := Vector2(3.0, 1.2)       ## m: a camera nearer than this to the middle of a car would be in it: it goes up to so much
-const SEAT_NAMES: Array[Array] = [["seat.0", "seat.1", "seat.2", "seat.3", "seat.4"], ["seat.0", "btr.commander", "btr.gunner", "btr.troop1", "btr.troop2", "btr.troop3", "btr.troop4", "btr.troop5"]]
 
 var _jolt := Vector3.ZERO                ## the side, the power, s that are left
 var vehicles: Node
@@ -273,8 +271,8 @@ func open_wheel(c: int) -> void:
 		wheel_of = c
 		var names: Array[String] = []
 		for i in to.seats.size():
-			names.append(I18n.text(SEAT_NAMES[to.kind.id][i]))
-		wheel.show_for(names, _sitters(to), to.kind.id, maxi(0, to.seats.find(0)))
+			names.append(I18n.text(to.kind.seat_names[i]))
+		wheel.show_for(names, _sitters(to), to.kind.id, maxi(0, to.seats.find(0)), to.kind.plan)
 		vehicles.sound("ui_click")
 
 
@@ -374,12 +372,17 @@ func toggle_lean() -> void:
 		vehicles.sound("bipod" if lean else "light_click", null)
 		_tell_net()
 		return
-	if not LEAN_SIDE.has(s):
+	if not v.kind.leans.has(s):
 		return
 	lean = not lean
 	vehicles.lower_window(v.c, s, lean)
 	if lean:
-		_yaw = clampf(_yaw, LEAN_SIDE[s] - 1.75, LEAN_SIDE[s] + 1.75)
+		_yaw = clampf(_yaw, _lean_side() - 1.75, _lean_side() + 1.75)
+
+
+## The way out of the window of the own seat (rad, + = left).
+func _lean_side() -> float:
+	return -PI / 2.0 if v.kind.leans[s].x > 0.0 else PI / 2.0
 
 
 ## The mouse (and the recoil of a gun) turns the view; `Player.look` calls it.
@@ -408,7 +411,7 @@ func look(d_yaw: float, d_pitch: float) -> void:
 		elif view == "tp":
 			_pitch = clampf(_pitch + d_pitch, -0.3, 0.9)
 		elif lean:
-			_yaw = clampf(_yaw, LEAN_SIDE[s] - 1.75, LEAN_SIDE[s] + 1.75)
+			_yaw = clampf(_yaw, _lean_side() - 1.75, _lean_side() + 1.75)
 			_pitch = clampf(_pitch + d_pitch, -1.0, 1.2)
 		else:
 			_yaw = wrapf(_yaw, -PI, PI)

@@ -122,7 +122,7 @@ class Load:
 		all = whole - jump
 
 	var whole := 0.0
-	const AFTER := 0.25
+	const AFTER := 0.16      ## the hand is empty, and the next round is not in it yet
 
 
 static func load_of(w: int, m: Array, missing: int) -> Load:

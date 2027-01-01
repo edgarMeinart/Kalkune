@@ -17,8 +17,8 @@ func _initialize() -> void:
 	world = await load("res://tests/app.gd").open(self)
 	world.module(&"hud")._layer.visible = false
 	world.module(&"map")._hud.visible = false
-	if world.module(&"fx") == null or world.module(&"fx").marks == null:
-		push_error("fx_look: the module fx did not start")
+	if world.module(&"fx") == null or world.module(&"fx").marks == null or root.get_node("Files").sign:
+		push_error("fx_look: the game did not start: a fault in fx, or a file that is missing (tools/models.mjs pull and native)")
 		quit(1)
 		return
 	await _wait(12.0)
@@ -50,6 +50,7 @@ func _show(one: Dictionary) -> void:
 	var way := -player.camera.global_basis.z
 	var hit := world.ray(eye, eye + way * 60.0)
 	print("look: %s: eye %s, sees %s at %s" % [one.name, eye, hit.get("surface", "nothing"), hit.get("position", Vector3.ZERO)])
+	print("look: in the air: %s" % fx.air.told())
 	var clock := 0.0
 	for code: String in one.get("run", []):
 		var e := Expression.new()

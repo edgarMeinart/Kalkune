@@ -59,7 +59,7 @@ func update(dt: float, far: float) -> void:
 	if v.smokes():
 		_burning(dt)
 	_marks(dt, far)
-	if v.kind.armour and far < 160.0 and v.st != 2:
+	if v.kind.smoky and far < 160.0 and v.st != 2:
 		_diesel(dt)
 		_dust(dt)
 
@@ -120,6 +120,10 @@ func _sounds(dt: float, far: float) -> void:
 			slip += 0.15 * v.velocity.length()
 	var skid := clampf((slip - 2.0) / 4.0, 0.0, 1.0)
 	_loop("skid", k.sounds.skid, skid > 0.02 and far < 150.0, v.position, skid)
+	var goes := v.velocity.length()
+	var earth := wheels[0].earth > 0.3
+	_loop("gravel", "gravel_roll_loop", goes > 1.5 and earth and far < 70.0, v.position, clampf(goes / 12.0, 0.1, 1.0), 0.85 + goes / 60.0)
+	_loop("rattle", "truck_rattle_loop", k.rattles and goes > 1.0 and far < 90.0, v.position, clampf(goes / 12.0, 0.1, 1.0) * (1.0 if earth else 0.45), 0.85 + goes / 50.0)
 	_loop("horn", k.sounds.horn, v.horn and v.st == 0 and far < 400.0, v.position)
 	_loop("fire", "car_fire_loop", v.st == 1, v.position)
 	if k.armour:
@@ -242,7 +246,7 @@ func _marks(dt: float, far: float) -> void:
 	# the clutch bites at a start with the full pedal: the driven wheels spin
 	var spins := not k.armour and v.st == 0 and v.pedal > 0.85 and v.rpm > 2200.0 and v.gear <= 1 and absf(vf) < 3.5 and absf(vf) > 0.2
 	for i in wheels.size():
-		var arm := v.basis * Vector3(k.wheels[i].x, k.connect_y - v.susp[i], k.wheels[i].y)
+		var arm := v.basis * Vector3(k.wheels[i].x, k.connect_of(i) - v.susp[i], k.wheels[i].y)
 		# the velocity of the wheel: that of the car and its turn about the vertical axis
 		var way := Vector3(v.velocity.x + turn * arm.z, 0, v.velocity.z - turn * arm.x)
 		var speed := way.length()
@@ -250,7 +254,7 @@ func _marks(dt: float, far: float) -> void:
 		var side := way.x * cos(h) - way.z * sin(h)
 		way = way / speed if speed > 0.05 else Vector3(ahead.x, 0, ahead.z).normalized()
 		var is_flat := (v.flat >> i) & 1 == 1
-		tracks.roll(wheels[i], v.position + arm, way, speed, side, _slow, k.hand[i] and v.handbrake, i > 1 and spins, is_flat, v.vehicles.wet(), k.flat_radius if is_flat else k.radius, 0.95 * k.wheel_w)
+		tracks.roll(wheels[i], v.position + arm, way, speed, side, _slow, k.hand[i] and v.handbrake, i > 1 and spins, is_flat, v.vehicles.wet(), k.wheel_radius(i, is_flat), 0.95 * k.wheel_w)
 
 
 func _end_marks() -> void:
@@ -280,7 +284,7 @@ func _dust(dt: float) -> void:
 	if _dust_t > 0.0:
 		return
 	_dust_t = 1.6
-	var i := randi_range(4, 7)
+	var i := randi_range(wheels.size() / 2, wheels.size() - 1)
 	var soft := wheels[i].earth > 0.5
 	var at := v.transform * Vector3(v.kind.wheels[i].x, 0.15, v.kind.wheels[i].y + 0.5)
 	var wet: float = v.vehicles.wet()
