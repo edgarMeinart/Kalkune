@@ -277,9 +277,13 @@ func planted(id: int) -> void:
 func act(title: String) -> void:
 	if _net == null or _net.mode != "play" or not _net.alive:
 		return
+	var a := Actor.ACTS.find(title)
+	if a < 0:                        # the server ends the link of a page that sends a number that is none
+		push_error("players: no action %s" % title)
+		return
 	if _shadow:
 		_shadow.do_act(title)
-	_net.send({"t": "act", "a": Actor.ACTS.find(title)})
+	_net.send({"t": "act", "a": a})
 
 
 # ---------------------------------------------------------------- the server
