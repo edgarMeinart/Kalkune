@@ -1,6 +1,6 @@
 class_name WorksWheel
 extends SeatWheel
-## The wheel of the walls: the four pieces with their price, the turrets of the stock, the money of the player in the middle.
+## The wheel of the walls: the pieces with their price, the turrets of the stock, the money of the player in the middle.
 
 var money := 0
 var _ls: Array[int] = []
@@ -51,5 +51,10 @@ func _icon(at: Vector2, i: int, _scale: float, alpha: float) -> void:
 	if i >= _ls.size():
 		var k := i - _ls.size()
 		Glyphs.stamp(self, ["tur_sg", "tur_mg", "tur_mk"][k], at, 62.0, 0.0, Color(1, 1, 1, alpha * (1.0 if _stock[k] else 0.35)))
+		return
+	if i == WorksLayout.NEST:
+		var shade := Color(1, 1, 1, alpha * (1.0 if money >= _ls[i] else 0.4))
+		Glyphs.stamp(self, "kpvt", at + Vector2(0, -14), 66.0, 0.0, shade)
+		Glyphs.stamp(self, "wall.low", at + Vector2(0, 12), 84.0, 0.0, shade)
 		return
 	Glyphs.stamp(self, "wall." + Sacks.KINDS[i], at, 84.0, 0.0, Color(1, 1, 1, alpha * (1.0 if money >= _ls[i] else 0.4)))

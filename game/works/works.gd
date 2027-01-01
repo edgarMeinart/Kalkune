@@ -56,6 +56,7 @@ var cells: Dictionary[Vector2i, WorksHeap] = {}
 var _of_cell: Dictionary[Vector2i, Array] = {}
 var collapse: WorksCollapse        ## the sacks that fall
 var builder: WorksBuilder         ## the wheel, the outline and the hands of the own player
+var nests: WorksNests              ## the machine guns in the round walls
 var _world: World
 var _sacks: Sacks
 var _loading := false
@@ -79,6 +80,8 @@ func setup(world: World) -> void:
 		territory.tile_loaded.connect(_on_tile)
 	builder = WorksBuilder.new(world, self)
 	add_child(builder)
+	nests = WorksNests.new(world, self)
+	add_child(nests)
 	collapse = WorksCollapse.new()
 	collapse.setup(world)
 	collapse.done = _lies
@@ -99,7 +102,9 @@ func take(ev: Dictionary) -> void:
 		"welcome":
 			clear()
 			on = ev.get("prices") is Dictionary and ev.prices.get("walls") is Dictionary
-			walls = ev.prices.walls if on else WorksLayout.WALLS
+			walls = ev.prices.walls.duplicate() if on else WorksLayout.WALLS
+			if on:                       # an older server has no nests, an older page does not know them
+				walls.kinds = walls.kinds + ev.prices.get("nests", [])
 			for row: Array in ev.get("works", []) if on else []:
 				_put(row)
 		"bnew":
@@ -115,6 +120,7 @@ func take(ev: Dictionary) -> void:
 				_remove(int(row[0]), int(row[1]) if row.size() > 1 else 0)
 	if builder:
 		builder.take(ev)
+		nests.take(ev)
 
 
 ## The part of its price that a wall costs at this place: less with a supply route to the brick works.
@@ -125,7 +131,7 @@ func part_at(at: Vector3) -> float:
 
 ## Ls for a whole piece, as the server counts.
 func price_of(kind: Dictionary, part: float) -> int:
-	return int(int(kind.sacks) * int(walls.sack.price) * part + 1e-6)
+	return int(int(kind.sacks) * int(kind.get("price", walls.sack.price)) * part + 1e-6)
 
 
 ## A round of the own player meets the piece `id` at `at`; `sand` = cm that it still goes into sand, `list` = the pieces that it met (of `land`).
@@ -312,10 +318,12 @@ func end_of(p: Piece, i: int) -> Transform3D:
 
 
 func _join(p: Piece) -> void:
-	var others := _beside(p)
+	var others := _beside(p).filter(func(other: Piece) -> bool: return other.kind != WorksLayout.NEST)      # a round wall stands alone
 	for i in 2:
 		var end := WorksLayout.End.new()
 		p.ends[i] = end
+		if p.kind == WorksLayout.NEST:
+			continue
 		var here := end_of(p, i)
 		for other in others:
 			if other.rows == 0:
@@ -369,7 +377,7 @@ func _make(p: Piece) -> void:
 	_fill(p)
 	var middle := WorksLayout.ground_at(ground, WorksLayout.half_of(kind), 0.0)
 	p.mark = WorksHeap.instance(home * Transform3D(_lean(p, ground), Vector3(0, middle, 0)), Color(0, 0, 0, 0)) if p.sacks < int(kind.sacks) else PackedFloat32Array()
-	p.far = PackedFloat32Array() if p.sacks < int(kind.sacks) else WorksHeap.instance(home * Transform3D(_lean(p, ground), Vector3(0, middle, 0)), Color(0, 0.5, 0, 0.2 * p.stage))
+	p.far = PackedFloat32Array() if p.sacks < int(kind.sacks) or p.kind == WorksLayout.NEST else WorksHeap.instance(home * Transform3D(_lean(p, ground), Vector3(0, middle, 0)), Color(0, 0.5, 0, 0.2 * p.stage))
 	_solidify(p, kind, ground, home)
 	p.made = true
 	_draw_later(p)
@@ -579,7 +587,10 @@ func _sound(title: String, at: Vector3) -> void:
 
 ## What the use key does at the thing on the view (main.gd).
 func usable(from: Vector3, to: Vector3) -> Dictionary:
-	return builder.usable(from, to) if on else {}
+	if not on:
+		return {}
+	var gun := nests.usable(from, to)
+	return gun if gun else builder.usable(from, to)
 
 
 ## The model of a sack for the hands, null while it loads.

@@ -829,6 +829,10 @@ func _own(delta: float) -> Actor.State:
 	st.sill = player.sill
 	st.peek = player.peek
 	st.swims = player.swims
+	var works := _world.module(&"works")
+	st.grips.clear()
+	if works and _net and works.get("nests") != null:
+		st.grips = works.nests.grips_of(_net.my_id)
 	st.ladder = RemotePlayer.ladder_at(player, st.position) if player.on_ladder else {}
 	st.seat = ""
 	st.ride = {}

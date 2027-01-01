@@ -11,6 +11,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 - The wall that a rocket hits opens first, before the floors behind it, and the light switch in the middle of the view works, not its neighbour. [Details](changelog/2027-01-01-house-faults.md)
 - Blasts, hits on each surface, smoke and the air look real: fire that tears, smoke that the fire lights, pieces that stay, deep bullet holes, splashes of rain, drops from roofs, leaves, breath in the cold. [Details](changelog/2027-01-01-blasts-and-air.md)
 - A player has a profession: track walker, electrician, poacher or feldsher. Each one has a tool with charges, two specializations and a page in the record book of the menu. [Details](changelog/2027-01-01-professions.md)
+- A new wall in the wheel (Y): the machine gun nest, a half round of sandbags with a 12.7 mm machine gun behind a steel shield. Build it, press the use key and fire; a friend can take the gun after you. [Details](changelog/2027-01-01-nest.md)
 - The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
