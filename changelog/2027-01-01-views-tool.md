@@ -1,6 +1,6 @@
 # Pictures of the game from given points
 
-Date: 2027-01-01. Pull request: PRLINK.
+Date: 2027-01-01. Pull request: [#327](https://github.com/edgarMeinart/Kalkune/pull/327).
 
 `tools/views.mjs` takes pictures for the changelog and for the comparison with photos.
 
