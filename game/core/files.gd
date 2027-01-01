@@ -23,7 +23,7 @@ const JOIN: Array[StringName] = [&"sounds", &"zombies", &"bodies", &"guns", &"tr
 const JOIN_FILES: Dictionary[StringName, Array] = {
 	&"zombies": ["flat models/zombies_gore.glb", "rig models/zombies_thin.glb"], &"bodies": ["body models/chars_f.glb"],
 	&"guns": ["flat models/weapons_more.glb", "flat models/arsenal.glb"], &"trees": ["sharp models/trees.glb"], &"btr": ["flat models/btr.glb"],
-	&"gear": ["flat models/gear.glb", "flat models/field_kit.glb"], &"city": ["tile city"]}
+	&"gear": ["flat models/gear.glb", "flat models/field_kit.glb", "flat models/job_kit.glb"], &"city": ["tile city"]}
 const HORDE: Array[StringName] = [&"voices", &"rigs"]      ## also in a fight
 const REST: Array[StringName] = [&"soil"]
 const LOOK_AGAIN := 0.5         ## s

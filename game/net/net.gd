@@ -447,6 +447,9 @@ static func is_local(url: String) -> bool:
 
 func _join() -> void:
 	var ev := {"t": "join", "name": player_name, "spec": mode == "spec", "look": look, "lang": language, "v": PROTO, "n": part_counts(_world.meta, _world.kv)}
+	var job := JobBook.chosen()
+	if job and mode == "play":
+		ev.job = job
 	if kit.has("k"):
 		ev.k = kit.k
 		ev.m = kit.m

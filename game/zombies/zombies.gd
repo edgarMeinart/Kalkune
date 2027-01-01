@@ -1912,6 +1912,15 @@ func _show_role(eye: Vector3) -> void:
 	_role_label.show()
 
 
+## In the snare of a poacher (#311): it stays, turns its body to and fro and hits nobody.
+func _pulls_at_wire(z: Zombie, step: float) -> void:
+	z.velocity = Vector3.ZERO
+	z.attack = {}
+	if z.mode != Mode.IDLE:
+		brain.set_mode(z, Mode.IDLE)
+	z.yaw += 1.1 * step * sin(Time.get_ticks_msec() / 1000.0 * 3.1 + z.id)
+
+
 func _simulate(z: Zombie, delta: float, eye: Vector3) -> void:
 	# near ones think 30 times in a second, those from 25 m 7 to 15 times, from 40 m 5 to 7 times, from 70 m 4 to 5 times. The sight of a gun counts.
 	var far := z.position.distance_squared_to(eye) / (horde.zoom * horde.zoom)
@@ -1930,6 +1939,9 @@ func _simulate(z: Zombie, delta: float, eye: Vector3) -> void:
 	z.wait = minf(z.wait + delta, maxf(step, 3.0 * STEP))
 	while z.wait >= step - 1e-6:
 		z.wait -= step
-		brain.think(z, step)
+		if z.snared > Time.get_ticks_msec():
+			_pulls_at_wire(z, step)
+		else:
+			brain.think(z, step)
 		z.thought = true
 	z.draw = z.draw.lerp(z.position, minf(delta / maxf(step - z.wait, delta), 1.0) if slow or ring else 1.0 - exp(-20.0 * delta))

@@ -29,6 +29,7 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `zombies` | `zombies.js`, `zombieNav.js`, `zombieActors.js`, `zombieKinds.js` | The siege; see "The siege and the people" below. |
 | `quiet` | new | The quiet mode: the eye, the heads, the ring of a sound, the silent kill, the tag; see "The quiet mode" below. |
 | `folk` | `folk.js` | The survivors, their shots, the signal rockets; see "Ambushes and survivors". |
+| `jobs` | new | The four professions: the record book, the tools, their charges; see "The professions" below. |
 | `people` | `quests.js`, `shops.js`, `shopView.js` | Missions, their cards and marks, crates, dealers, the war report, the lines for a new player; see below. |
 | `ambush` | `ambush.js` | The ambushes on the road; see "Ambushes and survivors". |
 | `sectors` | new | The war for the sectors as the server tells it; see "The front" below. Without data of the server it is empty, and nothing of the front shows. |
@@ -135,9 +136,24 @@ mode"), and all numbers come from `welcome.quiet`. Without them (an old server) 
 - `heads.gd` shows no head through a wall: 3 rays in a frame, and a clear sight is good for 0.35 s. An ear beside a head = this one hears the sound of the ring (without the houses between, which only the server knows).
 - `noise_ring.gd` lies on the ground of the page. It has the paint of `WorksOutline`, so it needs no program of its own.
 - `shovel_view.gd` moves the own hands over `ThrowView`, and `weapons.lend` gives them away. `tools/quiet_kit.py` makes `weapons/quiet.json`: `mpl50` and `bottle`, with the texture of the PKP and paints of `GunModels.SKINS`.
-- The bottle is `Grenades.BOTTLE` = 4 in the cycle of the grenades. `weapons.bottles` is its number (-1 = the server has none), `weapons.bottle_end()` the place where the one in the hand would break.
+- The bottle is `Grenades.BOTTLE` = 5 in the cycle of the grenades. `weapons.bottles` is its number (-1 = the server has none), `weapons.bottle_end()` the place where the one in the hand would break.
 - The picture: `environment.set_quiet(k)` takes the colour out of the rim. The sound: `ZombieVoices.calm` makes the breath and the steps of the dead louder and the music lower.
 - The icons come from the branch `issue-assets/professions` (`tools/icons.py` takes its directory `icons/` as the second argument).
+
+## The professions
+
+The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of `kalkune-16-server`, "The professions"): `welcome.jobs`, `job`, `duty`, `toolwork`, `jobput` and more. Without `welcome.jobs` it is off.
+
+- `job_book.gd` (`JobBook`) has the rows of `professions.json`, a copy of `data/professions.json` of the server, and the choice of the player on this device (`k16.job`, sent as `join.job`). `job_page.gd` is the
+  page `book` of the menu, `start_page.gd` has the line that opens it. The pictures in `art/` are the cards of the branch `issue-assets/professions`.
+- `jobs.gd` has the key `tool` (slot `Digit7`): `target()` says what the tool does here, `{k, at, i, on}` or `{no: why}`. The server has the time of the work: the page only sends `tool` and `toolstop`. For the others:
+  `is_job(id)`, `has_spec(id)`, `job_of(player)`, `lit_at(p)` (a searchlight shines there), `sight_of(zombie)` (the part of its usual sight).
+- `job_things.gd` shows what stands on the map, with the models of `job_kit.glb` (`blender/build_job_kit.py` of `kalkune-16`) in the materials of the guns: no new program. The roots are in its tables `MODELS` and `HELD`.
+- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.works`, the clip `LiftKneel`).
+- `job_hud.gd`: the charges over the grenades, the ring of the work, and pictures in the world: the job over friends within 30 m, the wounds of a squad for a feldsher, the lamps of the nearest panel for an electrician.
+- A circuit: `lamps.cut(id, at, radius, on, storey)` and `uncut(id)`. `lamps.cut_at(p)` is −1 in the dark part, 1 in the lit part. `houses.gd` and the road lamps of `territory` ask it too, so `Lamp.lit` and `Room.lit` are true for all
+  who look at them. `territory.lamp_post(p, reach)` finds the head of a street lamp.
+- A zombie in a snare has `Zombie.snared` (ms): `zombies.gd` leaves `brain.think` out until then.
 
 ## The squads of the strongpoints
 

@@ -155,6 +155,7 @@ var broken_doors: Dictionary[int, bool] = {}       ## the dead broke them: the f
 var switch_state: Dictionary[int, Array] = {}      ## key -> [on, game hour]
 var broken_panes: Dictionary[int, bool] = {}
 var broken_lamps: Dictionary[int, bool] = {}
+var circuits: Object                ## the module `lamps`: it knows what an electrician switched
 
 var _world: World
 var _files: TownFiles
@@ -462,6 +463,15 @@ static func _night(r: Room, d: int, out: PackedFloat64Array) -> void:
 		out.append_array([noon + 18.0 + 0.5 * _hash(r.key, d, 6), noon + 19.3 + 0.7 * _hash(r.key, d, 7)])
 
 
+## An electrician switched the circuit round `at`: its rooms look at once.
+func relight_near(at: Vector3, radius: float) -> void:
+	for house: House in houses.values():
+		if _far(house.box, at) <= radius:
+			for r in house.rooms:
+				if r.at.distance_squared_to(at) <= radius * radius:
+					_relight(r, hour())
+
+
 func _relight(r: Room, now: float) -> void:
 	var d := floori((now - 12.0) / 24.0)
 	var hours := PackedFloat64Array()
@@ -485,6 +495,9 @@ func _relight(r: Room, now: float) -> void:
 	var own: Array = switch_state.get(r.key, [])
 	r.on = own[0] if own and own[1] >= edge else on
 	var lit := r.on and not broken_lamps.has(r.key) and not (holes and sdf(r.at) < 0.0)
+	var cut: int = circuits.cut_at(r.at) if circuits else 0
+	if cut:
+		lit = cut > 0 and not broken_lamps.has(r.key)
 	if lit != r.lit:
 		r.lit = lit
 		_write(r)

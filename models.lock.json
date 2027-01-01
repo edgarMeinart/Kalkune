@@ -89,6 +89,10 @@
    "sha256": "a821fa0c9492250bab44568b6f5e0a4c2c30283c2e56ba4a79da8919d3a99422",
    "size": 2926436
   },
+  "job_kit.glb": {
+   "sha256": "f52b8efa0fe51fcf106488f7db06a4a4fe3b091288b8813fa044000aa46d136e",
+   "size": 4065764
+  },
   "k16.glb": {
    "sha256": "4170635964ed6a4ac851bc606b22d079c7475a063f9d3d1ef8738aa7205498c9",
    "size": 73158656
