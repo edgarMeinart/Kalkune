@@ -534,7 +534,10 @@ func _follow_camera() -> void:
 			_rays.visible = true
 			var m: ShaderMaterial = _rays.material_override
 			m.set_shader_parameter("sun", camera.unproject_position(camera.global_position + _sun_mirror * 400.0) / Vector2(get_tree().root.size))
-			m.set_shader_parameter("strength", 0.6 * facing)
+			# more in wet air; the low sun makes them red
+			var low := 1.0 - smoothstep(0.05, 0.3, _sun_mirror.y)
+			m.set_shader_parameter("strength", facing * (0.55 + clampf(fog * 30.0, 0.0, 0.5)))
+			m.set_shader_parameter("tint", Vector3(0.8, 0.704, 0.56).lerp(Vector3(0.95, 0.55, 0.28), low))
 
 
 ## 0..1: the quiet mode (module `quiet`): the rim of the picture loses its colour.

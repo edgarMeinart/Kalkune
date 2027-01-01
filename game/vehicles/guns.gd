@@ -450,8 +450,6 @@ func _move(dt: float) -> void:
 				b.p = wall.position
 			b.flown += length
 		_line(b)
-		if b.s % TRACER == 0:
-			_glow(b)
 
 
 ## One step of an own bullet; true = it ends here.
@@ -673,7 +671,7 @@ func _line(b: Bullet, seconds := 0.0) -> void:
 	var weapons: Node = vehicles.world.module(&"weapons")
 	if weapons and weapons.get("shots"):
 		var bright := b.s % TRACER == 0
-		weapons.shots.streak(b.p - b.v.normalized() * minf(LINE[int(bright)], b.flown - b.leg), b.p, bright, seconds)
+		weapons.shots.streak(b.p - b.v.normalized() * minf(LINE[int(bright)], b.flown - b.leg), b.p, bright, seconds, 2.0 if b.gun == 0 else 1.0)
 
 
 func _glass(at: Vector3) -> void:
@@ -689,18 +687,6 @@ func _splash(from: Vector3, at: Vector3, way: Vector3) -> float:
 		var place := at - way * minf(from.distance_to(at), deep / maxf(0.05, -way.y))
 		_audio(&"play", ["bullet_water", Vector3(place.x, at.y + deep, place.z)])
 	return deep
-
-
-## The light of a tracer in this frame: it does not get thinner than a pixel far away.
-func _glow(b: Bullet) -> void:
-	var big := b.gun == 0
-	var size := maxf(0.1 if big else 0.05, 0.0028 * b.p.distance_to(get_viewport().get_camera_3d().global_position))
-	var length := minf(9.0 if big else 6.0, b.flown - b.leg)
-	if length < 0.5:
-		return
-	var way := b.v.normalized()
-	_particles({"n": 1, "p": b.p - way * length / 2.0, "tile": SPARK, "color": 0xff5a30 if big else 0xff8a40, "alpha": 2.4, "size": size, "axis": way, "axis_len": maxf(1.01, length / size), "life": 0.02,
-		"additive": true, "hold": true, "size_jitter": 0.0})
 
 
 func _spark(at: Vector3, n: Vector3, surface: String, out: Vector3) -> void:

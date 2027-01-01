@@ -475,7 +475,18 @@ func flash_at(at: Vector3, way: Vector3, look: MuzzleFlash.Shot) -> void:
 
 ## What a shot blows out beside its flash: thin gas that stays in the air, and in some shots grains of powder that still burn.
 func gas(at: Vector3, way: Vector3, look: MuzzleFlash.Shot) -> void:
-	particles({"p": at + way * 0.05, "dir": way, "cone": 0.35, "speed": [1.5, 4.5], "tile": SMOKE_BOOK, "color": 0xc4c4c2, "alpha": randf_range(0.08, 0.2), "size": [0.05, randf_range(0.3, 0.55)], "life": [0.6, 1.3], "drag": 4.0, "gravity": -0.02, "spin": 0.8})
+	# the flame lights its own gas from inside: for a moment it is a cloud of light, then grey and nearly nothing
+	var light := look.light() if look.length > 0.0 else 0.0
+	var grey := Soil.linear(0xb4b4b0)
+	_open = 1.0
+	for i in 1 if light < 0.9 else 2:
+		_cloud(_smoke, at + way * (0.06 + 0.16 * i), (way + _any() * 0.3) * randf_range(1.5, 5.0), randf_range(0.5, 1.2), 0.05, randf_range(0.22, 0.42) * (1.0 + 0.5 * look.length), _lit(grey, 0.35 * light), grey, randf_range(0.1, 0.22), 4.5, 0.15, 1, 0.05)
+	if look.length > 0.5:      # a strong muzzle low over the ground blows its dust away
+		var ground := world.ray(at, at - SKY * 0.9, Site.LAYER_WORLD)
+		if ground and ground.surface in ["grass", "asphalt", "soft"]:
+			for i in 5:
+				var side := (way + _any() * 0.8).slide(SKY).normalized()
+				_cloud(_smoke, ground.position + way * 0.5 + SKY * 0.05, side * randf_range(1.5, 4.5), randf_range(0.7, 1.6), 0.12, randf_range(0.5, 0.9), Soil.linear(DUSTS[ground.surface]), Soil.linear(DUSTS[ground.surface], 1.3), 0.28, 3.0, 0.05, 2)
 	var grains := randi_range(0, 3) + (randi_range(3, 9) if look.second > 0.0 else 0) + (4 if look.form == MuzzleFlash.Form.CONE else 0)
 	if look.length > 0.0 and grains:
 		particles({"n": grains, "p": at + way * 0.04, "dir": way, "cone": 0.42, "speed": [9.0, 38.0], "tile": SPARK, "color": 0xff9a30, "alpha": 1.6, "size": 0.008, "size_jitter": 0.5, "life": [0.03, 0.11], "gravity": 1.0, "drag": 9.0, "stretch": 0.5, "additive": true})
@@ -508,6 +519,18 @@ func flare_sparks(at: Vector3, way: Vector3, count: int) -> void:
 ## Smoke out of a hot barrel; `heat` 0..1.
 func wisp(at: Vector3, heat: float) -> void:
 	particles({"p": at, "v": Vector3(0, 0.25, 0), "spread": 0.06, "tile": SMOKE_BOOK, "color": 0xc8c8c6, "alpha": 0.14 + 0.2 * heat, "size": [0.03, 0.26], "life": [0.9, 1.5], "drag": 0.8, "gravity": -0.02, "spin": 0.8})
+
+
+## The light of a tracer on its way from `a` to `b` in this frame: a hot core in a red glow, never thinner than a pixel. `heavy` 2 = of a large gun.
+func tracer(a: Vector3, b: Vector3, color := 0xff6a30, heavy := 1.0) -> void:
+	var length := a.distance_to(b)
+	if marks == null or length < 0.3:
+		return
+	var middle := (a + b) / 2.0
+	var wide := maxf(0.03 * heavy, 0.0021 * middle.distance_to(get_viewport().get_camera_3d().global_position))
+	for row: Array in [[4.5, color, 0.5], [1.0, 0xffc890, 3.0]]:
+		var size: float = wide * row[0]
+		particles({"p": middle, "tile": SPARK, "color": row[1], "alpha": row[2], "size": size, "axis": (b - a) / length, "axis_len": maxf(1.01, length / size), "life": 0.02, "additive": true, "hold": true, "size_jitter": 0.0})
 
 
 ## The way of a rocket in one frame. `stage` 0: no flame, no smoke; 1: the motor burns; 2: only the tracer glows. At 294 m/s
@@ -582,6 +605,8 @@ func pilot(at: Vector3) -> void:
 ## Drops of burning fuel and sparks over a fire.
 func embers(at: Vector3, count: int) -> void:
 	particles({"n": count, "p": at, "v": Vector3(0, 1.6, 0), "spread": 1.4, "tile": SPARK, "color": 0xff8a30, "alpha": 2.0, "size": 0.014, "size_jitter": 0.5, "life": [0.5, 1.2], "gravity": 0.12, "drag": 0.9, "stretch": 0.03, "additive": true})
+	# some of them the hot air takes up high, with the wind
+	particles({"n": ceili(count * 0.5), "p": at, "v": wind() * 0.8 + Vector3(0, 0.6, 0), "spread": 0.7, "tile": SPARK, "color": 0xff7a24, "alpha": 1.8, "size": 0.011, "size_jitter": 0.5, "life": [1.4, 3.6], "gravity": -0.16, "drag": 0.9, "stretch": 0.05, "additive": true})
 
 
 ## The motor of a rocket starts, 11 m from the tube.

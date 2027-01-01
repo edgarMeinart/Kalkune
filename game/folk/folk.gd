@@ -8,6 +8,7 @@ const REACH := 2.0                 ## m to a wounded one
 const SPEAK := 2.6
 const MISS := 0.04                 ## m for each m of the way, at most
 const TRACER := 0.09               ## s
+const STREAK := 9.0                ## m
 const CLEAR := 0.55                ## m between a streak and a player
 const FALLEN := 25.0               ## s that a dead one lies
 const FLARE_UP := 2.7              ## s
@@ -34,9 +35,7 @@ var _effects: ZombieEffects
 var _view := Actor.View.new()
 var _flares: Array[Flare] = []
 var _tracers: Array[Array] = []    ## [from, to, s left]
-var _lines := ImmediateMesh.new()
 var _light := ShaderMaterial.new()      ## of a signal rocket
-var _trace := _shine()             ## of a bullet on its way
 
 
 func setup(world: World) -> void:
@@ -48,15 +47,6 @@ func setup(world: World) -> void:
 	warnings = FolkWarnings.new(self, world)
 	squads.setup(world, self)
 	lines = FolkLines.new(world, self, squads.say)
-	var node := MeshInstance3D.new()
-	node.mesh = _lines
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	node.custom_aabb = AABB(Vector3.ONE * -16384.0, Vector3.ONE * 32768.0)
-	_trace.vertex_color_use_as_albedo = true
-	_trace.vertex_color_is_srgb = true
-	node.material_override = _trace
-	add_child(node)
 	_light.shader = load("res://folk/flare.gdshader")
 	_light.set_shader_parameter("spot", _spot())
 	if _net:
@@ -65,17 +55,7 @@ func setup(world: World) -> void:
 
 
 func warm_up() -> void:
-	await Shaders.grains(self, _world.player.camera, [_trace, _light], [])
-
-
-static func _shine() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	m.disable_fog = true
-	return m
+	await Shaders.grains(self, _world.player.camera, [_light], [])
 
 
 ## The light of a signal rocket: white, then red.
@@ -228,7 +208,6 @@ func clear() -> void:
 		f.node.queue_free()
 	_flares.clear()
 	_tracers.clear()
-	_lines.clear_surfaces()
 	squads.clear()
 	if warnings:
 		warnings.clear()
@@ -366,19 +345,16 @@ func _burn(delta: float) -> void:
 func _draw_tracers(delta: float) -> void:
 	if _tracers.is_empty():
 		return
-	_lines.clear_surfaces()
+	var fx := _world.module(&"fx")
 	for i in range(_tracers.size() - 1, -1, -1):
-		_tracers[i][2] -= delta
-		if _tracers[i][2] <= 0.0:
+		var row := _tracers[i]
+		if fx:      # a piece of light that flies, and no line over the whole way
+			var far: float = row[0].distance_to(row[1])
+			var head: float = far * (1.0 - row[2] / TRACER)
+			fx.tracer(row[0].move_toward(row[1], maxf(0.0, head - STREAK)), row[0].move_toward(row[1], minf(far, head + 0.5)), 0xffa040)
+		row[2] -= delta
+		if row[2] <= 0.0:
 			_tracers.remove_at(i)
-	if _tracers.is_empty():
-		return
-	_lines.surface_begin(Mesh.PRIMITIVE_LINES)
-	for row in _tracers:
-		_lines.surface_set_color(Color(1.0, 0.776, 0.416, 0.6 * row[2] / TRACER))
-		_lines.surface_add_vertex(row[0])
-		_lines.surface_add_vertex(row[1])
-	_lines.surface_end()
 
 
 # ---------------------------------------------------------------- the frame
