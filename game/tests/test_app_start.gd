@@ -49,8 +49,7 @@ func test_the_loading_bar_rises_from_zero_in_steps() -> bool:
 		if line.begins_with("bar: ") and line != "bar: end":
 			parts.append(float(line.get_slice(" ", 1)))
 			keys.append(line.get_slice(" ", 3))
-	# up to the end of the start: what the engine still holds when it closes does not count here
-	t.check("bar: end" in got[1] and not "ERROR:" in (got[1] as String).get_slice("bar: end", 0), "the start ends without a fault: %s" % (got[1] as String).right(600))
+	t.check("bar: end" in got[1] and not "ERROR:" in got[1], "the start ends without a fault: %s" % (got[1] as String).right(600))
 	if parts.size() < 2:
 		t.check(false, "no values of the bar")
 		return true
