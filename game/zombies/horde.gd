@@ -42,7 +42,7 @@ class Crowd:
 	var level := 0.0             ## how few bones move a vertex (body.gdshader)
 	var torn := false            ## torn parts
 
-signal came(look: String)               ## the model of a look is there
+signal came(rig: String)                ## the models of a rig are there
 var ready_to_draw := false
 var bodies: Array[ZombieBody] = []
 var corpses: Array[ZombieBody] = []
@@ -119,6 +119,7 @@ func load_models() -> void:
 			came.emit(title)
 		Files.over(turn)
 	_dress(meta.looks)
+	came.emit(names[-1])
 	for kind: String in ZombieKinds.KINDS.map(func(k: Dictionary) -> String: return k.id) + ZombieSpecialists.ROLES.keys():
 		if not _by_kind.has(kind):
 			push_error("zombies: no look for %s" % kind)
@@ -202,6 +203,13 @@ func create(kind: int, v: int, specialist := "") -> ZombieBody:
 	var body := ZombieBody.new(kind, l, _rigs[l.rig])
 	_place(body)
 	return body
+
+
+## `body` has the look of another kind, and its own look is there now.
+func stands_in(body: ZombieBody, kind: int, specialist := "") -> bool:
+	var own: String = specialist if _by_kind.has(specialist) else ZombieKinds.KINDS[kind].id
+	var has_own := func(l: Dictionary) -> bool: return own in l.kinds
+	return not has_own.call(body.look) and _by_kind.get(own, []).any(has_own)
 
 
 func dispose(body: ZombieBody) -> void:

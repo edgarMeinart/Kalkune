@@ -157,6 +157,12 @@ func test_kinds() -> bool:
 		for clip: String in kind.attacks + kind.walk:
 			t.check(body.has(clip), "%s has the clip %s" % [kind.id, clip])
 		_zombies.horde.dispose(body)
+	for role: String in ZombieSpecialists.ROLES:
+		var family: int = ZombieSpecialists.ROLES[role].family
+		var body: ZombieBody = _zombies.horde.create(family, 0, role)
+		for clip: String in ZombieSpecialists.ROLES[role].get("walk", ZombieKinds.KINDS[family].walk):
+			t.check(body.look.id == role and body.has(clip), "%s has the clip %s" % [role, clip])
+		_zombies.horde.dispose(body)
 	t.equal([ZombieKinds.wire("head"), ZombieKinds.wire("upperarm_l"), ZombieKinds.wire("lowerarm_r"), ZombieKinds.wire("thigh_l"), ZombieKinds.wire("calf_r"), ZombieKinds.wire("chest")], [1, 2, 3, 4, 5, 0], "the parts on the wire")
 	t.equal([ZombieKinds.killer(237), ZombieKinds.killer(240), ZombieKinds.killer(5)], ["z.brute", "z.acid", ""], "what killed a player")
 	return true
