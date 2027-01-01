@@ -46,7 +46,9 @@ There is no loot of guns in the game: the dealer is the only source.
 
 - New tests in `test_weapons.gd`: the pattern of the server, one message for a shot of pellets, no shot and no reload while the bolt moves, rounds one by one, the grenade of the launcher. The suites weapons (1427 checks), players, people, menu, net, katana, zombies, fx and squads pass.
 - A real run: the web build with a server on this computer, in a clean test room with 20,000 Ls. All eight guns were bought at the dealer, taken, fired and reloaded, and each killed a walker in the yard of house 16. The РГ-6 killed four with one grenade. The page had no fault.
-- The page of the inventory had two rows with 17 guns. With 25 the names and the prices lay over each other at 1280 px, so the price is now under the name.
+- The page of the inventory had two rows with 17 guns. With 25 the names and the prices lay over each other at 1280 px, so the price is now under the name:
+
+![The rack of the inventory with 25 guns](img/2027-01-01-eight-guns/rack.webp)
 
 ## Limits
 
