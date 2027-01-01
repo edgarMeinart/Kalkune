@@ -95,9 +95,11 @@ try {
   await boris.ready;
   // before her: a signalman works, then his detonator goes off; a feldsher of the morgue lays bait
   const stage = await said('stage'), shop = await said('shop');
-  await boris.take('walker', 'signalman', shop);
-  Object.assign(boris, { at: stage.at, yaw: stage.yaw });
-  await Bun.sleep(1500);
+  for (const [j, s] of [['feldsher', 'morgue'], ['poacher', 'hide'], ['electrician', 'line'], ['walker', 'signalman']]) {
+    await boris.take(j, s, shop);
+    Object.assign(boris, { at: stage.at, yaw: stage.yaw });
+    await said(`wears-${j}`);
+  }
   await boris.use('detonator', stage.thing, 1);
   await said('sawPut');
   boris.send({ t: 'toolfire' });
@@ -105,6 +107,8 @@ try {
   const check = (ok, what) => { console.log(ok ? 'ok   ' : 'WRONG', what); bad += ok ? 0 : 1; };
   const a = (key) => anna.lines.find((l) => key in l), ofAnna = (t) => (boris.heard[t] ?? []).length;
   check(a('bangs')?.bangs === 1, 'the detonator of the signalman goes off by the key');
+  check(a('rattles')?.rattles === 1, 'the tin of nuts rattles once more');
+  check(a('belief')?.belief >= 1, 'the commander believes the detonator');
   check(a('electrician')?.electrician[0] && !a('electrician')?.electrician[1], 'the stair hall gets dark');
   check(a('held')?.held >= 1, 'a resident hangs in the snare');
   check(a('guests')?.guests >= 1, 'residents come to the bait');

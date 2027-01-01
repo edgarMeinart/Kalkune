@@ -93,7 +93,12 @@
   "job.believes.many": "he heard many people",
   "job.believes.deaf": "he does not believe it any more",
   "job.no.told": "The commander has his news already. Wait",
-  "job.no.deaf": "The commander does not believe the detonators here"
+  "job.no.deaf": "The commander does not believe the detonators here",
+  "job.twist": "Like all, but in his way",
+  "job.twist.walker": "The bottle is a tin of nuts: it rattles again after 4 s.",
+  "job.twist.electrician": "The torch is red: they see it from half as far.",
+  "job.twist.poacher": "The shovel is wrapped: nobody hears his silent kill.",
+  "job.twist.feldsher": "His tag on a wounded fighter is a bandage: all see him for 20 s."
  },
  "lv": {
   "keys.tool": "Profesijas rīks",
@@ -189,7 +194,12 @@
   "job.believes.many": "viņš dzirdēja daudz ļaužu",
   "job.believes.deaf": "viņš vairs netic",
   "job.no.told": "Komandieris šo ziņu jau dzirdēja. Pagaidi",
-  "job.no.deaf": "Komandieris petardēm te vairs netic"
+  "job.no.deaf": "Komandieris petardēm te vairs netic",
+  "job.twist": "Kā visi, bet savādāk",
+  "job.twist.walker": "Pudeles vietā bundža ar uzgriežņiem: pēc 4 s tā grab vēlreiz.",
+  "job.twist.electrician": "Lukturis ir sarkans: to redz no divreiz mazāka attāluma.",
+  "job.twist.poacher": "Lāpstiņa ir aptīta: klusu nāvi neviens nedzird.",
+  "job.twist.feldsher": "Viņa atzīme uz ievainotā ir apsējs: visi viņu redz 20 s."
  },
  "ru": {
   "keys.tool": "Инструмент профессии",
@@ -285,6 +295,11 @@
   "job.believes.many": "он услышал много людей",
   "job.believes.deaf": "он больше не верит",
   "job.no.told": "Командир уже получил весть. Подождите",
-  "job.no.deaf": "Командир больше не верит здешним петардам"
+  "job.no.deaf": "Командир больше не верит здешним петардам",
+  "job.twist": "Как все, но иначе",
+  "job.twist.walker": "Вместо бутылки банка с гайками: через 4 с гремит ещё раз.",
+  "job.twist.electrician": "Фонарь красный: его видят вдвое ближе.",
+  "job.twist.poacher": "Лопатка обмотана: тихое убийство не слышит никто.",
+  "job.twist.feldsher": "Его метка на раненом бойце это бинт: 20 с его видят все."
  }
 }

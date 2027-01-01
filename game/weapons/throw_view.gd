@@ -115,6 +115,9 @@ var _took_at := Transform3D.IDENTITY
 var _loose: Array[Dictionary] = []
 
 
+var bottle := Callable()          ## makes the bottle of the own player: a profession has another one
+
+
 func _init(hands: FirstPerson, data: Dictionary) -> void:
 	_hands = hands
 	_data = data
@@ -124,7 +127,7 @@ func _init(hands: FirstPerson, data: Dictionary) -> void:
 func start(kind: int) -> bool:
 	if active:
 		return false
-	_nade = _hands.models.held(NAMES[kind], true)
+	_nade = bottle.call() if kind == Grenades.BOTTLE and bottle.is_valid() else _hands.models.held(NAMES[kind], true)
 	if _nade == null:
 		return false
 	_want = -1

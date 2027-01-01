@@ -26,6 +26,7 @@ var jobs: Dictionary[int, Array] = {}        ## player -> [profession, specializ
 var works: Dictionary[int, Work] = {}        ## who works now, the own player too
 var things: JobThings
 var outfits := JobOutfits.new()
+var raised: Dictionary[int, int] = {}        ## person of a squad -> ms: a feldsher shows him to all until then
 var hands: JobHands
 
 var _world: World
@@ -71,6 +72,7 @@ func clear() -> void:
 	rules = {}
 	jobs.clear()
 	works.clear()
+	raised.clear()
 	things.clear()
 	_holds = false
 	_asked = {}
@@ -94,6 +96,21 @@ func lit_at(p: Vector3) -> bool:
 ## The part of its usual sight that zombie `zid` has now.
 func sight_of(zid: int) -> float:
 	return things.sight_of(zid)
+
+
+## The wounded one of a squad whom a feldsher looks at, INF = nobody: his tag raises a bandage.
+func wounded_at(eye: Vector3, way: Vector3) -> Vector3:
+	var folk := _world.module(&"folk")
+	var best := Vector3.INF
+	var least := 0.995
+	for id: int in folk.all if folk and is_job("feldsher") else {}:
+		var n: Survivor = folk.all[id]
+		var at := n.position + Vector3.UP * (0.3 if n.state == "down" else 1.1)
+		var k := eye.direction_to(at).dot(way)
+		if n.hp < n.most and n.state not in ["dead", "ride"] and k > least and _world.ray(eye, at).is_empty():
+			least = k
+			best = at
+	return best
 
 
 ## The profession of player `id`, "" = none.
@@ -164,6 +181,9 @@ func take(ev: Dictionary) -> void:
 			things.bang(ev, rules)
 		"belief":
 			_believes(ev)
+		"tag":
+			if ev.has("f"):
+				raised[int(ev.f)] = Time.get_ticks_msec() + int(float(ev.left) * 1000.0)
 		"zheld":
 			_hold_zombie(int(ev.z), float(ev.s))
 		"ztrack":

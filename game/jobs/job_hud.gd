@@ -42,6 +42,7 @@ func step(aim: Dictionary) -> void:
 	if _hud == null:
 		return
 	var on: bool = _jobs.job != "" and _world.module(&"weapons").alive and _world.module(&"weapons").seat().is_empty()
+	_hud.bottle_icon = "tin" if _jobs.is_job("walker") else "bottle"
 	_show_row(on)
 	_show_work()
 	if on and aim.get("k", "") in ["bag", "lift", "fuse"] and not _ring:
@@ -59,6 +60,7 @@ func step(aim: Dictionary) -> void:
 		_friends(view)
 	if view:
 		_things(view)
+		_raised(view)
 	_marks.queue_redraw()
 
 
@@ -144,6 +146,17 @@ func _friends(camera: Camera3D) -> void:
 		_put(camera, JobBook.icon(_jobs.jobs[id][0]), head, SIDE)
 		if w:
 			_put(camera, JobBook.tool_icon(w.k), head + Vector3(0, 0.3, 0), SIDE * 1.3, (Time.get_ticks_msec() - w.from) / (w.seconds * 1000.0))
+
+
+## The bandages that the feldshers raised: all see them, also through the walls.
+func _raised(camera: Camera3D) -> void:
+	var folk := _world.module(&"folk")
+	for id: int in _jobs.raised.keys():
+		var n: Survivor = folk.all.get(id) if folk else null
+		if n == null or n.hp >= n.most or n.state == "dead" or Time.get_ticks_msec() > _jobs.raised[id]:
+			_jobs.raised.erase(id)
+		else:
+			_put(camera, "dressing", n.position + Vector3(0, 0.9 if n.state == "down" else 2.1, 0), SIDE * 1.5, clampf(n.hp / n.most, 0.0, 1.0))
 
 
 func _things(camera: Camera3D) -> void:

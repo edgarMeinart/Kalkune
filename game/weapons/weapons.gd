@@ -166,6 +166,7 @@ func setup(game: World) -> void:
 	world.player.camera.add_child(hands)
 	hands.clip_event.connect(_on_clip)
 	throw_view = ThrowView.new(hands, _throw_data)
+	throw_view.bottle = func() -> Node3D: return bottle_model(my_id(), true)
 	throw_view.released.connect(_launch)
 	throw_view.happened.connect(_on_throw_event)
 	shots = Shots.new(self)
@@ -1723,6 +1724,23 @@ static func nade_icon(k: int) -> String:
 	return "bottle" if k == Grenades.BOTTLE else "gr%d" % k
 
 
+## The profession of player `by`, "" = none (module `jobs`).
+func job_of(by: int) -> String:
+	var jobs := world.module(&"jobs")
+	return jobs.job_of(by) if jobs else ""
+
+
+## The bottle of player `by`; that of a track walker is a tin of nuts, with its middle in the fist.
+func bottle_model(by: int, own := false) -> Node3D:
+	if job_of(by) != "walker" or not models.has("job_tin"):
+		return models.held("bottle", own)
+	var out := Node3D.new()
+	var tin := models.held("job_tin", own)
+	out.add_child(tin)
+	tin.position.y = -0.055
+	return out
+
+
 ## Where the bottle in the waiting hand would break, INF = there is none.
 func bottle_end() -> Vector3:
 	return _arc_end if _arc.visible and _nade == Grenades.BOTTLE and _flare_at == INF else Vector3.INF
@@ -2138,6 +2156,8 @@ func _on_event(ev: Dictionary) -> void:
 			grenades.add(ev.merged({"k": Grenades.BOTTLE, "fuse": INF}), int(ev.by) == my_id())
 		"clink":
 			grenades.clink(ev)
+		"rattle":
+			sound(&"rattle", [vec(ev.p)])
 		"gblast":
 			_on_grenade_end(ev)
 

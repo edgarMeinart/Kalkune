@@ -19,6 +19,7 @@
   "bag": { "heal": 0.25, "gap": 30.0 },
   "bait": { "range": 20.0, "most": 3, "time": 20.0, "sight": 0.5, "sector": 1 },
   "track": { "range": 40.0, "time": 8.0 },
+  "twist": { "tin": 4.0, "torch": 0.5, "lit": 6.0, "shovel": 0.0, "bandage": 20.0 },
   "rumour": {
     "second": 10.0, "again": 30.0, "change": 300.0, "holds": 300.0, "lies": 2, "lies_s": 1200.0, "met": 250.0,
     "deaf": {

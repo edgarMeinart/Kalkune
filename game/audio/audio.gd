@@ -530,6 +530,12 @@ func grenade_bounce(at: Vector3, hard: bool, level := 1.0) -> void:
 	play("nade_bounce_hard" if hard else "nade_bounce_soft", at, clampf(level, 0.08, 1.0), 0.0, null, 1.12 if hard else 1.0)
 
 
+## The tin of nuts of a track walker: some knocks of iron, each one softer.
+func rattle(at: Vector3) -> void:
+	for i in 6:
+		get_tree().create_timer(0.07 * i + randf_range(0.0, 0.03)).timeout.connect(play.bind("nade_bounce_hard", at, 1.0 - 0.12 * i, 0.0, null, randf_range(1.5, 1.9)))
+
+
 ## A smoke grenade burns: it flares up, then it hisses until `stop()`.
 func smoke(at: Vector3) -> Hiss:
 	var h := Hiss.new()

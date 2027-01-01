@@ -64,6 +64,10 @@ func _key(action: StringName, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
+func _press(action: StringName) -> void:
+	await _hold(action, 0.08)
+
+
 func _hold(action: StringName, s: float) -> void:
 	_key(action, true)
 	await _wait(s)
@@ -124,6 +128,12 @@ func _act() -> void:
 	var spot := _ground(at.x, at.z - 3.0)
 	_stand(at, spot + Vector3.UP * 0.7)
 	_say({"stage": {"at": _list(spot), "yaw": 2.6, "thing": _list(spot + Vector3(0.5, 0, 0.9))}})
+	for job: String in ["feldsher", "poacher", "electrician", "walker"]:
+		while _last.get("job", {}).get("job", [""])[0] != job:
+			await _wait(0.1)
+		await _wait(3.5)
+		await _shot("wears-" + job)
+		_say({"wears-" + job: true})
 	while not _heard.has("toolwork"):
 		await _wait(0.05)
 	await _wait(0.6)
@@ -139,6 +149,12 @@ func _act() -> void:
 	await _shot("sees-bang")
 	await _wait(1.0)
 	_say({"sawBang": _heard.jobbang})
+	await _press(&"map")
+	await _wait(2.0)
+	await _shot("map")
+	_say({"belief": _heard.get("belief", 0)})
+	await _press(&"map")
+	await _wait(1.0)
 	_heard.clear()
 	# the track walker on the road
 	await _take("walker", "signalman")
@@ -161,6 +177,17 @@ func _act() -> void:
 	_key(&"detonate", false)
 	await _wait(0.6)
 	_say({"bangs": _heard.get("jobbang", 0), "left": _jobs.things.all.size()})
+	# his bottle is a tin
+	_world.module(&"weapons")._nade = Grenades.BOTTLE
+	_key(&"grenade", true)
+	await _wait(1.2)
+	await _shot("walker-tin")
+	_key(&"grenade", false)
+	for i in 120:
+		if _heard.has("rattle"):
+			break
+		await _wait(0.1)
+	_say({"rattles": _heard.get("rattle", 0)})
 	# the electrician in the stair hall at night
 	await _take("electrician", "line")
 	_net.send({"t": "env", "hour": 21.5, "weather": 0})
@@ -179,6 +206,10 @@ func _act() -> void:
 	await _wait(0.5)
 	await _shot("electrician-after")
 	_say({"electrician": [lit, lamps.circuit_lit(panel.pos, 12.0, true)], "charges": _jobs.charges, "why": _last.get("notool", {}).get("why", "")})
+	await _press(&"device")
+	await _wait(0.8)
+	await _shot("electrician-red")
+	await _press(&"device")
 	_net.send({"t": "env", "hour": 13.0, "weather": 0})
 	# a supply point gives the charges back after 90 s
 	_stand(await _go(shop.at.origin.x + 3.0, shop.at.origin.z + 3.0), shop.at.origin)

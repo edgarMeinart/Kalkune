@@ -130,6 +130,10 @@ func _icon(title: String, side: float, x: float, y: float) -> void:
 	Stage.put(_sheet, Glyphs.icon(title, side), x, y, side, side)
 
 
+## What everybody can do, and he does in another way.
+const TWISTS: Dictionary[String, String] = {"walker": "tin", "electrician": "torch_red", "poacher": "shovel_wrapped", "feldsher": "dressing"}
+
+
 func _left() -> void:
 	var photo := Control.new()
 	photo.mouse_filter = MOUSE_FILTER_IGNORE
@@ -156,6 +160,9 @@ func _left() -> void:
 	owns.size.x = 240
 	_head("job.knack", 288, 524)
 	_lines(I18n.text("job.knack.%s" % job), 30, 288, 560, 620)
+	_head("job.twist", 288, 638)
+	_icon(TWISTS[job], 72, 288, 676)
+	_lines(I18n.text("job.twist.%s" % job), 27, 376, 678, 530)
 	_head("job.stamps", 288, 776, 24, RUST, {"n": JobBook.stamps(stamps)})
 	for i in SECTORS:
 		var at := Vector2(312 + (i % 15) * 42, 838 + (i / 15) * 44)
