@@ -365,6 +365,9 @@ func _show_bottle() -> void:
 	var end: Vector3 = weapons.bottle_end()
 	if end.is_finite():
 		ring(end, rule.bottle.heard)
+		var hud := _world.module(&"hud")
+		if hud:
+			hud.hint(&"grenade", [{"icon": "bottle"}, {"icon": "ear"}, WorldMap.metres(rule.bottle.heard)], "")
 
 
 func _sound(title: String, at: Variant = null, level_ := 1.0, rate := 1.0) -> void:
