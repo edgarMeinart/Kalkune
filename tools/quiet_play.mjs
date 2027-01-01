@@ -3,7 +3,7 @@
 // bottle, the resident goes there, and he kills it in silence. LOOK at the pictures.
 //   quiet_play.mjs --server <dir of kalkune-16-server> [--binary <k16-server>] --profile <dir> [--tiles <dir of the streamed files>] [--root build/web] [--out build/quiet]
 // The tool puts the player at his places and turns his view; the keys are real.
-import { spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, openSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -23,7 +23,9 @@ const check = (ok, what) => { say(ok ? 'ok   ' : 'WRONG', what); if (!ok) bad++;
 const srv = spawn(resolve(o.binary ?? join(o.server, 'target/release/k16-server')), [], { env: { PATH: process.env.PATH, HOME: process.env.HOME, K16_ADDR: `127.0.0.1:${GAME}`, K16_ORIGINS: `http://127.0.0.1:${PORT}`, K16_AI_DIRECTOR_MODEL: 'off', K16_COMMANDER_MODEL: 'off', K16_DATA_DIR: data }, stdio: ['ignore', log, log] });
 await Bun.sleep(700);
 const web = serve(o.root, { port: PORT, tiles: o.tiles });
-const page = await open(`http://127.0.0.1:${PORT}/?debug&server=ws://127.0.0.1:${GAME}/ws${o.tiles ? `&tiles=http://127.0.0.1:${PORT}/town` : ''}`, { profile: o.profile, size: [1600, 900] });
+const page = await open(`http://127.0.0.1:${PORT}/?debug&server=ws://127.0.0.1:${GAME}/ws${o.tiles ? `&tiles=http://127.0.0.1:${PORT}/town` : ''}`, { profile: o.profile, size: [1600, 900], network: true });
+const sent = [];
+page.onSend = (text) => { sent.push(text); if (sent.length > 12) sent.shift(); };      // the last words before a fault
 const ask = (code) => page.eval(`k16(${JSON.stringify(code)})`);
 const state = async () => JSON.parse(await page.eval(`(kalkune.debug('{}'), kalkune.answer)`));
 const quiet = async () => (await state()).stats.quiet;
@@ -156,6 +158,7 @@ try {
   await snap('tag');
 } catch (e) { bad++; console.error(e); await snap('fault').catch(() => {}); } finally {
   for (const [i, [, t]] of page.log.entries()) if (/^(SCRIPT )?ERROR/.test(t)) { console.log(page.log.slice(i, i + 4).map((l) => l[1]).join('\n')); break; }
+  if (bad) console.log('the last words of the page:\n' + sent.join('\n') + '\n' + execSync(`grep -rhE 'LEAVE|LEFT|BAD|CLOSE|ENTER' ${data}/logs 2>/dev/null | tail -5; true`));
   page.close(); web.stop(true); srv.kill(); rmSync(data, { recursive: true, force: true });
 }
 say(bad ? `${bad} WRONG` : 'all right', 'faults', page.faults.length);

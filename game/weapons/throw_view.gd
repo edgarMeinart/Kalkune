@@ -17,7 +17,7 @@ const UNDER := 0.25
 const STOW := 0.2
 const EARLY := 0.2                   ## s: the gun starts to come up before the end of the throw
 const GUN_GONE := 0.17               ## s: the gun is under the view
-const NAMES: Array[String] = ["f1", "rgd5", "rdg2", "flare", "bottle"]
+const NAMES: Array[String] = ["f1", "rgd5", "rdg2", "flare", "vog", "bottle"]      ## by the numbers of `Grenades.KINDS`
 const FINGERS: Array[String] = ["thumb_01", "thumb_02", "thumb_03", "index_01", "index_02", "index_03", "middle_01", "middle_02", "middle_03",
 	"ring_01", "ring_02", "ring_03", "pinky_01", "pinky_02", "pinky_03"]
 
@@ -120,7 +120,7 @@ func _init(hands: FirstPerson, data: Dictionary) -> void:
 	_data = data
 
 
-## Key down with grenade `kind` (0 F-1, 1 RGD-5, 2 RDG-2, 3 a hand flare, 4 a bottle: no ring to pull).
+## Key down with grenade `kind` (0 F-1, 1 RGD-5, 2 RDG-2, 3 a hand flare, 5 a bottle: no ring to pull).
 func start(kind: int) -> bool:
 	if active:
 		return false
