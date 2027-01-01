@@ -326,7 +326,7 @@ func test_a_wall_stops_a_round() -> bool:
 			if sand > 0.0 and comes.call(sand):
 				through.append(Arsenal.guns[w].id)
 		var ap: bool = not comes.call(28.0).is_empty()
-		t.equal([through, ap], [[] as Array[String] if hp > 120.0 else ["svd", "pkp"] as Array[String], hp <= 180.0], "with %d of 240 health" % hp)
+		t.equal([through, ap], [[] as Array[String] if hp > 120.0 else ["svd", "pkp", "mosin", "dp27"] as Array[String], hp <= 180.0], "with %d of 240 health" % hp)
 		var big: Dictionary = comes.call(60.0)
 		t.check(big and absf(big.at.z - WorksLayout.THICK / 2.0) < 0.02 and big.sand > 27.0, "the heavy gun comes out on the other side: %s" % big)
 	_close()
