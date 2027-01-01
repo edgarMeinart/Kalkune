@@ -51,6 +51,7 @@ and takes the tiles as `tools/tiles.mjs`. A block of 25 houses takes less than a
 - `way.gd` finds the way: the body of the player goes from cell to cell over the real collision. It climbs an edge of 0.20 m and not of 0.21 m, and it goes through a gap of 0.61 m: `test_way.gd` compares this with the player. There are no jumps, so "no way" means that a person has to jump or climb.
 - A closed gate is no fault: the bot opens it. A closed leaf that does not open is one. A place in the yard without ground is a fault too.
 - A search that fails goes back from the door to the end of its yard. `at` of the fault is the place where the way from the road ends.
+- The bodies in the reach of a hole change one in a frame: he waits for `is_cut()` before he looks at the wall.
 - Indoors he closes a door that stands before another one. A room is a fault only when he does not come in from a place at its door.
 - `plant` in the plan puts a fault into the world (`plant.gd`): so you see that the bot finds it.
 - An exit code that is not 0 = he did not play the plan (a file is missing, a script error, no end in 20 minutes); the cause is in the output. `WALK_LOG=1` shows the log of Godot.
