@@ -16,7 +16,7 @@ export function cuts(before, now, least = 0.1) {
   const { w, h } = now, change = new Uint8Array(w * h), out = [];
   if (before.w !== w || before.h !== h) throw new Error('the two pictures have not the same size');
   for (let i = 0, k = 0; i < change.length; i++, k += 3) change[i] = Math.max(Math.abs(now.rgb[k] - before.rgb[k]), Math.abs(now.rgb[k + 1] - before.rgb[k + 1]), Math.abs(now.rgb[k + 2] - before.rgb[k + 2]));
-  // an edge of the view itself (a sill, the own gun that sways) says nothing: the smoke can have the colour of one side of it
+  // an edge or a thin line of the view itself (a sill, a seam of the wall, the own gun that sways) says nothing: the smoke can have the colour of one side of it
   const same = (i, j) => { for (let c = 0; c < 3; c++) if (Math.abs(before.rgb[3 * i + c] - before.rgb[3 * j + c]) > CLOUD) return false; return true; };
   const look = (along, lines, length, step, next) => {
     for (let at = 6; at < lines - 6; at++) {
@@ -25,7 +25,7 @@ export function cuts(before, now, least = 0.1) {
       for (let j = 0; j < length; j++) {
         const i = base + j * next, a = change[i - 2 * step], b = change[i + 2 * step], here = change[i];
         const edge = (a < NONE && b > CLOUD) || (b < NONE && a > CLOUD) || (here < NONE && a > CLOUD && b > CLOUD);
-        if (edge && same(i - 6 * step, i + 6 * step)) { run++; gaps = 0; if (run > best) { best = run; end = j; } } else if (same(i - 6 * step, i + 6 * step) && same(i - 2 * step, i + 2 * step) && ++gaps > 6) run = 0;      // rain and grass cross the line
+        if (edge && same(i - 6 * step, i + 6 * step) && [-2, 0, 2].every((n) => same(i - 6 * step, i + n * step))) { run++; gaps = 0; if (run > best) { best = run; end = j; } } else if (same(i - 6 * step, i + 6 * step) && same(i - 2 * step, i + 2 * step) && ++gaps > 6) run = 0;      // rain and grass cross the line
       }
       if (best >= least * length) out.push({ along, at, from: end - best, length: best });
     }
