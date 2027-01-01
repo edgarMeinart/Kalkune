@@ -28,6 +28,7 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `gear` | new | Claymores, fast travel, artillery, the binoculars, the tools of the world map; see "The field kit" below. |
 | `zombies` | `zombies.js`, `zombieNav.js`, `zombieActors.js`, `zombieKinds.js` | The siege; see "The siege and the people" below. |
 | `folk` | `folk.js` | The survivors, their shots, the signal rockets; see "Ambushes and survivors". |
+| `jobs` | new | The four professions: the record book, the tools, their charges; see "The professions" below. |
 | `people` | `quests.js`, `shops.js`, `shopView.js` | Missions, their cards and marks, crates, dealers, the war report, the lines for a new player; see below. |
 | `ambush` | `ambush.js` | The ambushes on the road; see "Ambushes and survivors". |
 | `sectors` | new | The war for the sectors as the server tells it; see "The front" below. Without data of the server it is empty, and nothing of the front shows. |
@@ -119,6 +120,21 @@ from `welcome.field`, the counts from `purse.bag` (`weapons.bag`). Without `welc
 - `binoculars.gd`: `up`, `busy`, `power`, `raise()`, `lower()`, `target()`, the signal `called(position)` (the artillery takes it). The acts `Glass` and `Unglass` of `Actor` show it to the others.
 - The journey itself is in `players`: `travel` and `arrive` use the camera of a death (`_start_flight`), without the body and the words of a death.
 - `blender/build_field_kit.py` of `kalkune-16` makes the models of `field_kit.glb`: `claymore`, `claymore_far` (from 8 m) and `binoculars`.
+
+## The professions
+
+The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of `kalkune-16-server`, "The professions"): `welcome.jobs`, `job`, `duty`, `toolwork`, `jobput` and more. Without `welcome.jobs` it is off.
+
+- `job_book.gd` (`JobBook`) has the rows of `professions.json`, a copy of `data/professions.json` of the server, and the choice of the player on this device (`k16.job`, sent as `join.job`). `job_page.gd` is the
+  page `book` of the menu, `start_page.gd` has the line that opens it. The pictures in `art/` are the cards of the branch `issue-assets/professions`.
+- `jobs.gd` has the key `tool` (slot `Digit7`): `target()` says what the tool does here, `{k, at, i, on}` or `{no: why}`. The server has the time of the work: the page only sends `tool` and `toolstop`. For the others:
+  `is_job(id)`, `has_spec(id)`, `job_of(player)`, `lit_at(p)` (a searchlight shines there), `sight_of(zombie)` (the part of its usual sight).
+- `job_things.gd` shows what stands on the map, with the models of `job_kit.glb` (`blender/build_job_kit.py` of `kalkune-16`) in the materials of the guns: no new program. The roots are in its tables `MODELS` and `HELD`.
+- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.works`, the clip `LiftKneel`).
+- `job_hud.gd`: the charges over the grenades, the ring of the work, and pictures in the world: the job over friends within 30 m, the wounds of a squad for a feldsher, the lamps of the nearest panel for an electrician.
+- A circuit: `lamps.cut(id, at, radius, on, storey)` and `uncut(id)`. `lamps.cut_at(p)` is −1 in the dark part, 1 in the lit part. `houses.gd` and the road lamps of `territory` ask it too, so `Lamp.lit` and `Room.lit` are true for all
+  who look at them. `territory.lamp_post(p, reach)` finds the head of a street lamp.
+- A zombie in a snare has `Zombie.snared` (ms): `zombies.gd` leaves `brain.think` out until then.
 
 ## The squads of the strongpoints
 
