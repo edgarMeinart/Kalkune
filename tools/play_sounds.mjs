@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Plays each sound of data/sfx in the real page and measures what comes out of its graph: nobody has to trust an ear.
-//   play_sounds.mjs --profile <dir> --out <dir> [--web <web build>] [--binary <browser>] [--gl]
+//   play_sounds.mjs --profile <dir> --out <dir> [--web <web build>] [--binary <browser>] [--only <regular expression of titles>]
 // Then a walk, shots in a room, a yard and a field, a blast, rain on a roof and an evening: `played` of module audio tells what the game itself chose.
 // Ends with 1 when a sound is silent, a sample is at the limit, or the page tells a fault.
 import { mkdirSync } from 'node:fs';
@@ -11,9 +11,9 @@ import { NEW } from './places.mjs';
 import { TAP } from './tap.mjs';
 import { wav } from './wav.mjs';
 
-const { values: o } = parseArgs({ options: { profile: { type: 'string' }, out: { type: 'string' }, web: { type: 'string', default: 'build/web' }, binary: { type: 'string' } } });
+const { values: o } = parseArgs({ options: { profile: { type: 'string' }, out: { type: 'string' }, web: { type: 'string', default: 'build/web' }, binary: { type: 'string' }, only: { type: 'string', default: '' } } });
 const made = Object.keys(await Bun.file(join(import.meta.dir, 'world_sounds/sources.json')).json()).map((n) => n.replace(/(_\d+)?\.ogg$/, ''));
-const mix = await Bun.file(join(import.meta.dir, '../game/audio/mix.json')).json(), titles = [...new Set(made)].filter((t) => mix.mix[t]);
+const mix = await Bun.file(join(import.meta.dir, '../game/audio/mix.json')).json(), titles = [...new Set(made)].filter((t) => mix.mix[t] && new RegExp(o.only).test(t));
 mkdirSync(o.out, { recursive: true });
 const server = serve(o.web), page = await open('about:blank', { profile: o.profile, ...(o.binary && { binary: o.binary }) });
 const peak = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), db = (v) => 20 * Math.log10(Math.max(v, 1e-9));
@@ -44,6 +44,8 @@ try {
   const loaded = +await gd('module("audio").state().loaded');
   console.log(`${loaded} of ${Object.keys(mix.mix).length} sounds are loaded`);
   if (loaded !== Object.keys(mix.mix).length) faults.push('a sound did not load');
+  const memory = async (when) => console.log(`${when}: the page`, await gd('module("audio").state().page'));      // `files`, `decoded` = bytes
+  await memory('after the load');
   // the scenes first: then the game chooses by itself
   const scenes = {
     'yard': [[24, -0.93, -9], Math.PI], 'room': [[0.7, 0.03, 5], 3.6], 'field': [[200, 2, 260], 0],
@@ -80,6 +82,7 @@ try {
   await gd('module("audio").ambience._train(module("audio").ears())');
   await Bun.sleep(1500);
   console.log('chosen by the game:', await gd('module("audio").played'));
+  await memory('after the scenes');
   // each title alone
   const rows = [];
   for (const title of titles) {
@@ -92,6 +95,7 @@ try {
     if (r.loud < -75) faults.push(`${title} is silent: ${r.loud.toFixed(1)}`);
     if (r.peak > -0.05) faults.push(`${title} reaches the limit: ${r.peak.toFixed(2)}`);
   }
+  await memory('after all titles');
   for (const [title, r] of rows) console.log(`${title.padEnd(24)} loud ${r.loud.toFixed(1).padStart(6)} peak ${r.peak.toFixed(1).padStart(6)}`);
   for (const [kind, text] of page.log) if (['error', 'exception'].includes(kind) && !/ASTC|_get_gl_image|127\.0\.0\.1:9|WebSocket/.test(text)) faults.push(`${kind}: ${text.slice(0, 200)}`);
 } finally { page.close(); server.stop(); }

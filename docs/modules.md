@@ -467,6 +467,8 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
 - **New sounds** come from `tools/world_sounds.py` (recipes in `tools/world_sounds/`, files in `data/sfx`, licences in `data/sfx/LICENSE_world.txt`). A file there takes the place of the file with
   the same name in the model archive. Give a title its loudness in the recipe (`Sound(loud, takes)`), so all its takes are equally loud, and its volume in `mix.json`: LUFS + 20 log10(volume) is what the
   player hears. Guide: a pistol -18, a rifle -14 to -16, a heavy gun -12, a blast -11, the hands at a gun -26, a step -32, the tone of a room -38.
+- **Memory**: the page keeps the files as they are (Vorbis) and decodes a take when it plays (`web/src/takes.js`), at most 64 MB (`BUDGET` in `web/src/audio.js`); over that the takes that
+  were not heard for the longest time go. So a new title costs only its file. A take that is not ready begins some ms late, one that is more than 0.6 s late does not come.
 - **What is heard**: in the web build the page plays all sounds (`web/src/audio.js`), not the engine: add no `AudioStreamPlayer` to code that the web build
   runs. The app has no page: `GodotSound` (`game/audio/godot_sound.gd`) has the same functions (`open`, `load`, `play`, `far`, `voice`, `loop`, `mix`, `move`, `rate`, `wall`, `stop`,
   `ears`, `indoors`, `rain`, `hearing`, `under`, `ring`, `volume`, `state`) in the mixer of the engine, and `audio.gd` holds one of the two in `_page`. A number of the sound graph
