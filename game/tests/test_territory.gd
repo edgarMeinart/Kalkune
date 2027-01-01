@@ -412,6 +412,52 @@ func test_what_falls_throws_chips_and_takes_its_bullet_holes_with_it() -> bool:
 	return true
 
 
+func test_the_collision_comes_first_round_him_and_then_on_his_way() -> bool:
+	var squares := TownSquares.new()
+	for at: Vector2 in [Vector2(-90, 10), Vector2(90, 10), Vector2(10, 40), Vector2(10, 10), Vector2(10, 90), Vector2(300, 10)]:
+		squares.add(at.x, at.y, [at])
+	var eye := Vector3(10, 0, 20)
+	t.check(squares.is_near(eye), "the walls round him wait")
+	var order: Array = []
+	for i in 6:
+		order.append(squares.next(eye, Vector3(64, 0, 0))[0])
+	t.equal(order.slice(0, 3), [Vector2(10, 10), Vector2(10, 40), Vector2(90, 10)], "his square, the next one, what he walks to")
+	t.check(squares.next(eye).is_empty(), "nothing waits: %s" % [order])
+	t.equal([Territory.budget_of(0.016, false), Territory.budget_of(0.05, false), Territory.budget_of(0.05, true), Territory.budget_of(1.0, true)], [2000, 6000, 17500, 20000], "a slow computer gives the same share of its frame")
+	return true
+
+
+func test_he_waits_for_the_walls_and_fences_beside_him() -> bool:
+	await _start()
+	await _go(-60, -300)
+	await _until(_land.settled)
+	var at := Vector3(-60, _land.ground(-60, -300), -300)
+	t.check(_land.ready_at(at.x, at.z, at.y), "all is there")
+	var tile: TownTile = _land.tiles[_land.key_at(at.x, at.z)]
+	var fence: TownThings.Layer = _land.things.layers[tile.key]
+	_land.set_process(false)
+	_land._squares.add(at.x, at.z, [fence, 0])
+	t.check(not _land.ready_at(at.x, at.z, at.y) and _land.ready_at(at.x, at.z), "a fence beside him waits")
+	_land._squares = TownSquares.new()
+	# a house of this tile that stands over its border: its wall is in the square at the edge, 40 m from him
+	var house: TownHouses.House = _land.houses._of_tile[tile.key][0]
+	var was := house.box
+	var edge := Vector3(tile.rect.position.x + 10.0, at.y, tile.rect.get_center().y)
+	house.box = AABB(Vector3(edge.x - 60.0, at.y, edge.z - 5.0), Vector3(55, 5, 10))
+	_land.houses._rect_of.erase(tile.key)
+	var out := Vector3(edge.x - 50.0, at.y, edge.z)
+	t.check(_land.houses.walls_at(out, _land.tiles, _land._old), "its wall is there")
+	tile.solid = false
+	tile._left[TownSquares.square(edge.x, edge.z)] = 1
+	t.check(not _land.houses.walls_at(out, _land.tiles, _land._old), "its wall waits")
+	tile._left.clear()
+	tile.solid = true
+	house.box = was
+	_land.houses._rect_of.erase(tile.key)
+	_land.set_process(true)
+	return true
+
+
 func test_a_better_load_of_a_tile_takes_its_place_in_one_frame() -> bool:
 	await _start()
 	await _go(-60, -300)
