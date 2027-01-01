@@ -1,6 +1,6 @@
 # The inventory is a kit on tent canvas, with all guns on one page
 
-Date: 2027-01-01. Pull request: PRLINK.
+Date: 2027-01-01. Pull request: [#312](https://github.com/edgarMeinart/Kalkune/pull/312).
 
 | Before | Now |
 | --- | --- |
