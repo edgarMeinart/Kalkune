@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- The wall that a rocket hits opens first, before the floors behind it, and the light switch in the middle of the view works, not its neighbour. [Details](changelog/2027-01-01-house-faults.md)
 - The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
