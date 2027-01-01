@@ -23,5 +23,10 @@ Date: 2027-01-01. The walking bot (`tools/walk.mjs`) found these faults in the h
 ## Checks
 
 - `game/tests/test_territory.gd`: the wall that was hit is the first body with a hole; two switches 14 cm apart and two switches back to back.
+- The bot in 20 houses with faults (3236, 283, 617, 1435, 7001, 3359, 3547, 3130, 3417, 3221, 2697, 1973, 2055, 1084, 1713, 553, 6870, 4614, 819, 7479): 23 faults before, 2 now.
+
+## Still open
+
+Nobody comes from the road to the houses 3130 and 3359: an invisible wall stands along the middle of the road. It comes from the tile, where a hedge was planned on the road: the bushes were left out, but not their collision. The correction is in `kalkune-16` (`blender/detail_yard.py`).
 
 No screenshots: the change is not visible.
