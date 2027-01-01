@@ -528,6 +528,7 @@ func test_waters_have_a_depth() -> bool:
 	var s := _land.stream(790, -772, 60.0)
 	t.check(not s.is_empty(), "the Laucesa runs at the mill: %s" % s)
 	var on := Vector3(s.x, s.y - 0.2, s.z)
+	await _until(func() -> bool: return _land.tiles.has(_land.key_at(on.x, on.z)))      # the river can be in the next tile
 	t.check(_land.water_depth(on) > 0.05, "a point under its surface is wet: %.2f" % _land.water_depth(on))
 	t.check(_land.water_depth(Vector3(790, 40, -760)) == 0.0, "the air is dry")
 	return true
