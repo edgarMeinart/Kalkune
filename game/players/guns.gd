@@ -156,7 +156,7 @@ func _fetch() -> void:
 		return
 	_asked = true
 	var got: Array[Glb] = []
-	for file: String in ["weapons", "arsenal"]:
+	for file: String in ["weapons", "arsenal", "arsenal2"]:
 		got.append(Glb.open(await Files.fetch("models/%s.glb" % file, Files.FLAT)))
 	_files = got
 
