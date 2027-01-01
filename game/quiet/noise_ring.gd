@@ -68,6 +68,7 @@ func _draw_ring(at: Vector3, r: float, k: float) -> void:
 	var m := mesh as ImmediateMesh
 	m.clear_surfaces()
 	m.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var high := HIGH * clampf(r / 8.0, 0.4, 1.0)
 	var paint := Color(0.98, 0.80, 0.36, 0.9 * k)
 	var wide := r * (0.9 + 0.1 * k)
 	for i in STEPS:
@@ -81,7 +82,7 @@ func _draw_ring(at: Vector3, r: float, k: float) -> void:
 		var flat := Vector3(at.x, 0, at.z)
 		# a line on the ground, and a low curtain that fades upwards: the grass hides the line alone
 		for two: Array in [[flat + a * (wide - THICK) + ya, flat + a * (wide + THICK) + ya, flat + b * (wide - THICK) + yb, flat + b * (wide + THICK) + yb, 1.0],
-				[flat + a * wide + ya, flat + a * wide + ya + Vector3(0, HIGH, 0), flat + b * wide + yb, flat + b * wide + yb + Vector3(0, HIGH, 0), 0.12]]:
+				[flat + a * wide + ya, flat + a * wide + ya + Vector3(0, high, 0), flat + b * wide + yb, flat + b * wide + yb + Vector3(0, high, 0), 0.12]]:
 			for v: int in [0, 1, 2, 2, 1, 3]:
 				m.surface_set_color(Color(paint, paint.a * (two[4] if v & 1 else 1.0)))
 				m.surface_add_vertex(two[v])
