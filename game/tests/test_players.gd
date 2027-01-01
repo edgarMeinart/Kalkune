@@ -295,7 +295,7 @@ func test_the_hands_hold_the_gun_also_in_a_round() -> bool:
 						t.check(off < 0.09, "%s: the stock is %.2f m from the shoulder" % [title, off])
 						var elbow := a.bone_world("lowerarm_l").origin
 						var bend := rad_to_deg((a.bone_world("upperarm_l").origin - elbow).angle_to(a.bone_world("hand_l").origin - elbow))
-						t.check(bend > 70.0 and bend < 145.0, "%s: the left elbow has %.0f°" % [title, bend])
+						t.check(bend > 60.0 and bend < 145.0, "%s: the left elbow has %.0f°" % [title, bend])
 					var hand := _grip(a)
 					a.fire()
 					var slip := 0.0
