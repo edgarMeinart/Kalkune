@@ -36,7 +36,7 @@ func test_the_files_come_in_order_and_rest_in_a_fight() -> bool:
 	t.check(files.is_whole(), "he joins")
 	fight[0] = false
 	await tree.create_timer(1.2).timeout
-	t.equal(_done.slice(12), [&"soil"] as Array[StringName], "the rest, when the fight is over")
+	t.equal(_done.slice(11), [&"soil"] as Array[StringName], "the rest, when the fight is over")
 	files.waits = false
 	files.queue_free()
 	return true

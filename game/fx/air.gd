@@ -4,7 +4,7 @@ extends Node3D
 ## fog, the breath in the cold, and the dust in a room where the sun comes in. It is only to look at: each page makes its own.
 
 const RAIN_R := 9.0                ## m round the eye: farther away a splash is no pixel
-const SPLASHES := 420.0            ## a second in full rain
+const SPLASHES := 620.0            ## a second in full rain
 const MOST := 24                   ## … in one frame: each is a ray
 const EDGES := 26                  ## places that drip
 const EDGE_R := 13.0
@@ -115,13 +115,13 @@ func _splashes(dt: float, eye: Vector3, rain: float) -> void:
 		var p := _spot(eye, RAIN_R)
 		var hit := world.ray(p + Vector3.UP * 14.0, p - Vector3.UP * 9.0, Site.LAYER_WORLD | Site.LAYER_DOORS)
 		if hit and hit.normal.y > 0.5:
-			_splash(hit.position, randf_range(0.08, 0.2))
+			_splash(hit.position, randf_range(0.07, 0.17))
 			if i % 6 == 0:      # the fine spray over it
 				_near.add(hit.position + Vector3.UP * 0.06, fx.wind() * 0.5, 0.7, 0.25, 0.8, _tint(0xb4bec4), 0.0, FxModule.SMOKE_BOOK, Vector3(1.0, 0.0, 0.0), Color(randf() * 0.6, 0.0, FxParticles.FOREVER, 0.1))
 
 
 func _splash(at: Vector3, size: float) -> void:
-	_near.add(at + Vector3.UP * size * 0.32, Vector3.ZERO, randf_range(0.14, 0.24), size * 0.45, size, _tint(0xdde6ea, 1.9), 0.0, FxModule.SPLASH, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 0.8))
+	_near.add(at + Vector3.UP * size * 0.32, Vector3.ZERO, randf_range(0.14, 0.24), size * 0.45, size, _tint(0xdde6ea, 1.9), 0.0, FxModule.SPLASH, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 0.6))
 
 
 ## A roof near the player gets one more place that drips.
