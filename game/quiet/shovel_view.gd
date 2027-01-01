@@ -10,13 +10,14 @@ const REST := 0.24                  ## s that it stays in the cut
 const AWAY := 0.42
 ## The fist, the way of the handle to the blade, the edge that leads.
 const LOW := [Vector3(0.24, -0.50, -0.26), Vector3(0.1, 0.9, -0.35), Vector3(-0.4, 0.2, -1.0)]
-const UP := [Vector3(0.255, -0.075, -0.40), Vector3(0.10, 0.96, 0.16), Vector3(-0.55, -0.1, -0.85)]
+const UP := [Vector3(0.25, -0.17, -0.47), Vector3(-0.10, 0.96, -0.12), Vector3(-0.60, -0.1, -0.80)]
 const CUT := [Vector3(0.10, -0.15, -0.60), Vector3(-0.42, 0.42, -0.80), Vector3(-0.80, -0.55, 0.15)]
 const CUT_DOWN := [Vector3(0.10, -0.30, -0.56), Vector3(-0.15, -0.35, -0.93), Vector3(-0.35, -0.92, 0.25)]
 const LEFT_LOW := {"at": Vector3(-0.2, -0.60, -0.3), "f": Vector3(0.1, -0.2, -1), "p": Vector3(0.6, -0.8, 0), "e": Vector3(-0.8, -1, 0.3), "o": 0.5}
 const LEFT_WAITS := {"at": Vector3(-0.20, -0.27, -0.44), "f": Vector3(0.30, 0.42, -0.85), "p": Vector3(0.5, -0.45, -0.7), "e": Vector3(-0.8, -1, 0.2), "o": 0.9}
 const LEFT_GRABS := {"at": Vector3(-0.13, -0.16, -0.62), "f": Vector3(0.45, 0.45, -0.77), "p": Vector3(0.75, -0.2, -0.3), "e": Vector3(-0.7, -1, 0.1), "o": 0.35}
 
+var turn := NAN                    ## rad: how the fist lies round the handle, NAN = the best one for the raised shovel
 var _shovel: Node3D
 var _down := false
 var _from_r: Array = LOW
@@ -41,6 +42,8 @@ func begin(down: bool) -> void:
 		_hands.keep_bones()
 		_at = LOW
 	_from_r = _at
+	if is_nan(turn):
+		turn = _best_turn()
 	_go("draw")
 
 
@@ -143,14 +146,30 @@ func update(dt: float) -> void:
 		_shovel.transform = held
 
 
-## The wrist for a fist round the handle: the knuckles look ahead and to the left, the thumb to the blade.
+## The wrist for a fist round the handle. The left hand holds a stick as `hold.stick` says; in the right hand of this skeleton all axes look the other way.
 func _fist(held: Transform3D, out: Pose) -> void:
-	var u := held.basis.y
-	var ahead := Vector3(-0.35, 0.25, -1.0)
-	out.f = (ahead - u * ahead.dot(u)).normalized()
-	out.p = u.cross(out.f)
-	out.at = held.origin - out.f * 0.086 - out.p * 0.034
+	var hold: Dictionary = _body().hold.stick
+	var stick := Transform3D(Basis(_quat(hold.q)) * Basis(Vector3.RIGHT, PI), -_vec(hold.p))
+	var hand := held * Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO) * stick.affine_inverse()
+	var frame := hand.basis * Basis(_quat(_body().frame.r)).inverse()
+	out.at = hand.origin
+	out.f = frame.x
+	out.p = frame.y
 	out.e = Vector3(0.6, -1.0, 0.15)
+
+
+## The fist of a raised shovel: the knuckles look ahead and to the left, the back of the hand to the right.
+func _best_turn() -> float:
+	var best := 0.0
+	var most := -INF
+	for i in 72:
+		turn = TAU * i / 72.0
+		_fist(frame_of(UP), _now.r)
+		var good: float = _now.r.f.normalized().dot(Vector3(-0.45, 0.1, -0.88)) + 0.5 * _now.r.p.normalized().dot(Vector3(-0.9, 0.0, 0.3))
+		if good > most:
+			most = good
+			best = turn
+	return best
 
 
 ## The right fingers close round the handle; the local turns of a finger are the same in both hands of this skeleton.
