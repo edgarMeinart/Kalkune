@@ -2,12 +2,12 @@
  "release": "models",
  "files": {
   "anims_f.glb": {
-   "sha256": "0336dcf244fd72c26acc5b766a0fe127a5acb33d97956ba5cf3dace6a689d7a8",
-   "size": 1552636
+   "sha256": "9fa0a8871c1c73c6a52d08f95dfbd13d5661ac0ca7f9c99f2e7047cc76ccf62a",
+   "size": 1552624
   },
   "anims_m.glb": {
-   "sha256": "0fd86ae3176ce5f2db0eebec91c50e831a94093ebc49ea2c33f5a3610463a107",
-   "size": 1542796
+   "sha256": "7a09f2abfd753b58c6b390d634d52805afa3b4bc92d6c9efd3198a78d0e9ad47",
+   "size": 1542724
   },
   "arsenal.glb": {
    "sha256": "8d31c7316cfa6c220ba471f4c2a853b0982ee9f8ab6f1e18cadd85b6b74f639c",
