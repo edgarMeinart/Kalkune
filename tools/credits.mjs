@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // The authors of the models and the sounds for the page "Credits" of the menu, from the licence files of the model archive: so each new
 // model brings its author by itself. What is not in one of the known forms stays as a paragraph, and nothing gets lost.
-//   credits.mjs <directory of the models> <file to write>
+//   credits.mjs <directory of the models> [<other directory> ...] <file to write>
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
@@ -38,10 +38,10 @@ export function creditsOf(files) {
 }
 
 if (import.meta.main) {
-  const [dir, out] = process.argv.slice(2);
-  const files = Object.fromEntries(readdirSync(dir, { recursive: true }).filter((n) => /^LICEN[SC]E.*\.txt$/.test(basename(n))).map((n) => [n, readFileSync(join(dir, n), 'utf8')]));
+  const dirs = process.argv.slice(2), out = dirs.pop();
+  const files = Object.fromEntries(dirs.flatMap((dir) => readdirSync(dir, { recursive: true }).filter((n) => /^LICEN[SC]E.*\.txt$/.test(basename(n))).map((n) => [join(dir, n), readFileSync(join(dir, n), 'utf8')])));
   const all = creditsOf(files);
-  if (!all.works.length || !all.sounds.length) throw new Error(`credits.mjs: no authors in ${dir}`);
+  if (!all.works.length || !all.sounds.length) throw new Error(`credits.mjs: no authors in ${dirs}`);
   writeFileSync(out, JSON.stringify(all));
   console.log(`credits: ${all.works.length} models, ${all.sounds.length} sounds, ${all.thanks.length} names of CC0, ${all.notes.length} notes`);
 }

@@ -8,6 +8,8 @@ const Legs := preload("res://tests/walk/legs.gd")
 const RUNS: Array[float] = [-0.3, 0.05, 0.35]      ## the places of a side where he runs against it, parts of its length
 const CORE := 0.7             ## m: a porch and the eaves are not the house
 const NEAR_ROAD := 100.0      ## m
+const WING := 6.0             ## m: a wing or a porch goes so far out of the rectangle of the house at most
+const EASY := 1.35            ## m from the eye to a switch: at the end of the reach a step to the side is too far
 
 var ways := 0                 ## houses with a way from the road …
 var walked := 0               ## … and those whose way he walked to the end
@@ -248,15 +250,25 @@ func _walls() -> void:
 	for side: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		for part in RUNS:
 			var along := Vector2(side.y, side.x).abs() * part * 2.0 * Vector2(u, v)
-			var from := along + side * (Vector2(u, v) + Vector2(1.5, 1.5))
-			var at := _world(from.x, from.y)
-			if not await _bot.stand(at.x, at.z) or _inside(_bot.player.position):
+			# the rooms of a house can go on in a wing of its plan: he starts before that one
+			var out := 1.5
+			var at := _before_wall(along, side, out)
+			while out < WING and Geometry2D.is_point_in_polygon(Vector2(at.x, at.z), ring):
+				out += 0.5
+				at = _before_wall(along, side, out)
+			if not await _bot.stand(at.x, at.z) or _inside(_bot.player.position) or Geometry2D.is_point_in_polygon(Vector2(_bot.player.position.x, _bot.player.position.z), ring):
 				continue
 			var to := _world(along.x, along.y)
-			await _legs.walk(to, 0.3, 2.5, true, _inside)
+			await _legs.walk(to, 0.3, 1.0 + out, true, _inside)
 			if _inside(_bot.player.position):
 				_tell("wall", "через стену можно пройти в дом, бег от [%.1f, %.1f]" % [at.x, at.z])
 				return
+
+
+## A place `out` m before the side `side` of the rectangle of the house.
+func _before_wall(along: Vector2, side: Vector2, out: float) -> Vector3:
+	var p := along + side * (Vector2(_house.rect[3], _house.rect[4]) / 2.0 + Vector2(out, out))
+	return _world(p.x, p.y)
 
 
 func _enter(door: TownHouses.Door, there: bool) -> bool:
@@ -462,7 +474,7 @@ func _switch(r: TownHouses.Room) -> void:
 	var way := Vector3(sin(r.switch_turn), 0, cos(r.switch_turn))
 	var sees := func(feet: Vector3) -> bool:
 		var eye := feet + Vector3.UP * (Player.STAND_H - Player.EYE_DROP)
-		return _room(feet, 0.0) == r and _bot.land.usable(eye, eye + (r.switch_at - eye).normalized() * Player.REACH).get("kind", "") == "switch"
+		return _room(feet, 0.0) == r and eye.distance_to(r.switch_at) < EASY and _bot.land.usable(eye, eye + (r.switch_at - eye).normalized() * Player.REACH).get("kind", "") == "switch"
 	if not await _go([r.switch_at + way * 0.9]) or not sees.call(_bot.player.position):
 		await _go([], sees)
 	var was := r.lit
@@ -496,6 +508,14 @@ func reach(id: int, road: Array) -> int:
 
 # ---------------------------------------------------------------- the hole of a rocket
 
+## The bodies in the reach of a hole change one after the other, one in a frame.
+func _cut() -> void:
+	var end := Time.get_ticks_msec() + 20000
+	while not _houses.is_cut() and Time.get_ticks_msec() < end:
+		await _legs.frames(1)
+	await _legs.frames(2)
+
+
 func hole(id: int, center: Vector3, r: float) -> void:
 	if not await _load(id, center.x + r + 3.0, center.z, true):
 		return
@@ -512,17 +532,16 @@ func hole(id: int, center: Vector3, r: float) -> void:
 			var shut := func() -> bool:
 				return not _bot.world.ray(hit.position + hit.normal * 0.3, hit.position - hit.normal * 0.15).is_empty()
 			_bot.land.add_hole(hit.position, 1.2)
-			await _legs.frames(5)
-			while not _houses.is_cut():      # one body in each frame: a block of flats has many
-				await _legs.frames(1)
-			if shut.call():
+			await _cut()
+			var opened: bool = not shut.call()
+			if not opened:
 				_tell("restore", "ракета не делает дыру в стене", hit.position)
 			_houses.heal(_houses.holes.size())
-			await _legs.frames(5)
-			while not _houses.is_cut():
-				await _legs.frames(1)
-			if not shut.call():
+			await _cut()
+			var healed: bool = shut.call()
+			if not healed:
 				_tell("restore", "дыра не чинится", hit.position)
-			_done.call("ракета: дыра появилась и исчезла")
+			if opened and healed:
+				_done.call("ракета: дыра появилась и исчезла")
 			return
 	_done.call("ракета: в дом не попала (что-то стоит на пути)")

@@ -93,6 +93,11 @@ static func _short(l: PackedVector2Array) -> PackedVector2Array:
 	return PackedVector2Array([l[0] + by, l[1] - by])
 
 
+## A line lies on the floor of a nest at `at`.
+static func _inside(kind: Dictionary, at: Vector3, list: Array[PackedVector2Array]) -> bool:
+	return WorksLayout.is_round(kind) and _near(list, Vector2(at.x, at.z)) < -float(kind.legs[0][0]) + 0.05
+
+
 static func _near(list: Array[PackedVector2Array], at: Vector2) -> float:
 	var least := INF
 	for l in list:
@@ -304,7 +309,10 @@ func _taken(kind: Dictionary, pose: Transform3D, own: Array[PackedVector2Array])
 	for p: Variant in _works.near(at, 3.0):
 		if p.body:
 			skip.append(p.body.get_rid())
-		if (p.health > 0.0 or p.sacks == 0) and absf(p.place.y - at.y) < 2.0 and overlap(own, lines(_works.kind_of(p), p.pose())):
+		if (p.health <= 0.0 and p.sacks > 0) or absf(p.place.y - at.y) >= 2.0:
+			continue
+		var there := lines(_works.kind_of(p), p.pose())
+		if overlap(own, there) or _inside(kind, at, there) or _inside(_works.kind_of(p), p.place, own):
 			return true
 	var people: Array[Vector3] = [_world.player.global_position]
 	for title: StringName in [&"players", &"zombies", &"folk"]:
@@ -313,7 +321,7 @@ func _taken(kind: Dictionary, pose: Transform3D, own: Array[PackedVector2Array])
 			for one: Variant in (module.list if title == &"players" else module.all).values():
 				people.append(one.position)
 	for p in people:
-		if absf(p.y - at.y) < 2.0 and _near(own, Vector2(p.x, p.z)) < PERSON:
+		if absf(p.y - at.y) < 2.0 and minf(_near(own, Vector2(p.x, p.z)), _at_gun(kind, pose, p)) < PERSON:
 			return true
 	var plants := _world.module(&"plants")
 	if plants and plants.get("trees"):
@@ -321,8 +329,9 @@ func _taken(kind: Dictionary, pose: Transform3D, own: Array[PackedVector2Array])
 			if _near(own, Vector2(t.at.x, t.at.z)) < t.r + WorksLayout.THICK / 2.0 + BESIDE:
 				return true
 	var space := _world.get_world_3d().direct_space_state
-	var high: float = kind.height
-	for l in own:
+	for i in own.size():
+		var l := own[i]
+		var high: float = kind.tops[i] if WorksLayout.is_round(kind) else kind.height
 		var a := Vector3(l[0].x, 0, l[0].y)
 		var b := Vector3(l[1].x, 0, l[1].y)
 		for end: int in 2:
@@ -344,6 +353,14 @@ func _taken(kind: Dictionary, pose: Transform3D, own: Array[PackedVector2Array])
 		if space.intersect_shape(query, 1):
 			return true
 	return false
+
+
+## From a person to the mount of the gun, INF = the piece has none.
+static func _at_gun(kind: Dictionary, pose: Transform3D, p: Vector3) -> float:
+	if not kind.has("gun"):
+		return INF
+	var g := pose * Vector3(kind.gun.pivot[0], 0, kind.gun.pivot[2])
+	return Vector2(g.x - p.x, g.z - p.z).length()
 
 
 func limit(at: Vector3) -> StringName:

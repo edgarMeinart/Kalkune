@@ -168,7 +168,7 @@ async function more() {
   await enter('Builder');
   await free();
   say('turrets', await ask('module("turrets").on'), 'stock', await ask('module("turrets").stock'), 'the place:', await ask('module("people").first_steps.watch._free_land()'), 'money', await ask('module("weapons").money'));
-  await card('turret', async () => { await press('KeyY'); await Bun.sleep(600); await press('Digit6'); await Bun.sleep(900); await page.click(); await Bun.sleep(1500); });
+  await card('turret', async () => { await press('KeyY'); await Bun.sleep(600); await press('Digit7'); await Bun.sleep(900); await page.click(); await Bun.sleep(1500); });
   await press('Digit5');
   await card('c4', async () => {
     await ask('player.set("pitch", -1.2)'); await Bun.sleep(400); await page.click(); await Bun.sleep(1500);

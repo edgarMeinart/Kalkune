@@ -301,7 +301,7 @@ func _digit(event: InputEvent) -> int:
 		if event.is_action_pressed("weapon_%d" % (i + 1)):
 			return i
 	if mode == WHEEL and event is InputEventKey and event.pressed:      # more sectors than guns
-		return {KEY_6: 5, KEY_7: 6}.get(event.physical_keycode, -1)
+		return {KEY_6: 5, KEY_7: 6, KEY_8: 7}.get(event.physical_keycode, -1)
 	return -1
 
 
@@ -355,12 +355,14 @@ func _down(at: Vector3) -> Vector3:
 ## The pose that joins the nearest free end within CATCH of an end of the outline; IDENTITY = none.
 func _catch(at: Vector3, angle: float) -> Transform3D:
 	var shape: Dictionary = _works.walls.kinds[kind]
+	if WorksLayout.is_round(shape):
+		return Transform3D.IDENTITY
 	var half := WorksLayout.half_of(shape)
 	var loose := Transform3D(Basis(Vector3.UP, angle), at)
 	var least := CATCH
 	var out := Transform3D.IDENTITY
 	for p: Object in _works.near(at, 2.0 * half + CATCH):
-		if p.health <= 0.0 and p.sacks > 0:
+		if p.health <= 0.0 and p.sacks > 0 or p.kind == WorksLayout.NEST:
 			continue
 		for i in 2:
 			var end: Transform3D = _works.end_of(p, i)
@@ -565,7 +567,9 @@ func _distance(p: Object, from: Vector3, way: Vector3) -> float:
 	var a := into * from
 	var b := into * (from + way * EYE)
 	var box := AABB(Vector3(-1.0, -0.3, -0.3), Vector3(2.0, 0.5 + shape.height, 0.6))
-	if shape.legs.size() > 1:
+	if WorksLayout.is_round(shape):
+		box = AABB(Vector3(-1.5, -0.3, -1.5), Vector3(3.0, 0.5 + shape.height, 1.6))
+	elif shape.legs.size() > 1:
 		box = AABB(Vector3(-0.7, -0.3, -0.3), Vector3(1.4, 0.5 + shape.height, 1.05))
 	var hit: Variant = box.intersects_segment(a, b)
 	return a.distance_to(hit) if hit != null else 0.0 if box.has_point(a) else INF
@@ -588,7 +592,7 @@ func _parts(p: Object, free: bool) -> Array:
 		return out
 	if p.paid < 0.0:                       # nobody tells it: the price of today
 		p.paid = _works.part_at(p.place)
-	var all: float = float(shape.sacks) * float(_works.walls.sack.price) * p.paid
+	var all: float = float(shape.sacks) * float(shape.get("price", _works.walls.sack.price)) * p.paid
 	var back := int(0.5 * all * p.health / (float(shape.sacks) * float(_works.walls.sack.health)))
 	return [{"icon": "wall", "cls": "ban"}, "+" + Shops.price(back)]
 

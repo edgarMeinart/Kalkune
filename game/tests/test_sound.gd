@@ -586,6 +586,40 @@ func test_the_ears_ring_dive_and_hear_rain_in_a_house() -> bool:
 	return true
 
 
+## Each gun of the arsenal has its shot with all layers, and no name in the tables is unknown.
+func test_each_gun_has_its_layers() -> bool:
+	var audio: Node = load("res://audio/audio.gd").new()
+	var silent := Silent.new()
+	for title: String in _table.takes:
+		audio._takes[title] = int(_table.takes[title])
+	audio._page = silent
+	audio._own_steps = Walker.new(audio, true)
+	(t as SceneTree).root.add_child(audio)
+	var unknown: Array[String] = []
+	for part: String in ["shots", "blasts", "foley"]:
+		for id: String in _table[part]:
+			for value: Variant in _table[part][id].values():
+				var title: Variant = value[0] if value is Array else value
+				if title is String and not _table.mix.has(title):
+					unknown.append("%s %s: %s" % [part, id, title])
+	t.equal(unknown, [] as Array[String], "all names of the tables are sounds")
+	var ids: Array = Arsenal.guns.map(func(g: Dictionary) -> String: return g.id)
+	t.equal(_table.guns.slice(0, ids.size()).map(func(g: Dictionary) -> String: return g.id), ids, "the guns have the order of the arsenal")
+	for w: int in [1, 17, 21, 103]:
+		audio.played.clear()
+		audio._tail_at = -1000
+		audio.shot(w)
+		var layers: Dictionary = _table.shots[_table.guns[w].id if w < 100 else "nsv"]
+		t.equal([audio.played.get(layers.near), audio.played.get(layers.mech), audio.played.get("tail_yard"), audio.played.get(layers.get("case", ""), 1)], [1, 1, 1, 1], "gun %d: the blow, the bolt, the answer of the place, the case" % w)
+	audio.played.clear()
+	for i in 5:
+		audio.shot(1)
+	t.check(audio.played["ak"] == 5 and audio.played.get("tail_yard", 0) == 0, "the tails of a burst are one: %s" % audio.played)
+	audio.queue_free()
+	silent.queue_free()
+	return true
+
+
 ## An assault as the game makes it: 15 guns of others and the own one fire 10 shots in a second each, each shot hits a body or a
 ## wall, 100 zombies call (5 calls in a second at most) and step, and their four loops stand round the ears, which turn. `Audio`
 ## blends the shots by the distance as in the game. The same seconds run with the player of the app and with a player that does

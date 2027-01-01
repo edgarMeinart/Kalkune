@@ -65,6 +65,7 @@ var hour := START_HOUR                    ## of the day, as shown
 var abs := START_HOUR                     ## game hours since the first midnight, as shown
 var goal := START_HOUR                    ## the hours of the server
 var night := 0.0                          ## 0 by day .. 1 by night
+var _quiet := 0.0
 var wet := 1.0
 var rain := 0.0
 var fog := 0.0
@@ -534,6 +535,13 @@ func _follow_camera() -> void:
 			var m: ShaderMaterial = _rays.material_override
 			m.set_shader_parameter("sun", camera.unproject_position(camera.global_position + _sun_mirror * 400.0) / Vector2(get_tree().root.size))
 			m.set_shader_parameter("strength", 0.6 * facing)
+
+
+## 0..1: the quiet mode (module `quiet`): the rim of the picture loses its colour.
+func set_quiet(k: float) -> void:
+	if k != _quiet:
+		_quiet = k
+		_final.set_shader_parameter("quiet", smoothstep(0.0, 1.0, k))
 
 
 ## Down the sights: `a` 0..1; `scoped` = a magnifying sight with the lens radius `radius` (a part of the height).
