@@ -24,8 +24,6 @@ var _clock := randf() * 30.0
 var _late := 0.0
 var _flap_in := 3.0
 
-static var _skinned: Dictionary[String, ArrayMesh] = {}
-
 
 func make() -> void:
 	var shapes := []
@@ -108,10 +106,10 @@ func _hang(title: String, at: Vector3, turn: float) -> void:
 	cloths.append(c)
 
 
-## The mesh with the four nearest points of the net for each vertex.
-static func _skin_of(title: String, of: ArrayMesh, bounds: AABB) -> ArrayMesh:
-	if _skinned.has(title):
-		return _skinned[title]
+## The mesh with the four nearest points of the net for each vertex. `LifeModels` keeps it: a static table here held all scripts at the end of the game.
+func _skin_of(title: String, of: ArrayMesh, bounds: AABB) -> ArrayMesh:
+	if life.models.has(title + "_net"):
+		return life.models.mesh(title + "_net")
 	var out := ArrayMesh.new()
 	for s in of.get_surface_count():
 		var a := of.surface_get_arrays(s)
@@ -131,7 +129,7 @@ static func _skin_of(title: String, of: ArrayMesh, bounds: AABB) -> ArrayMesh:
 		a[Mesh.ARRAY_WEIGHTS] = weights
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		out.surface_set_material(s, of.surface_get_material(s))
-	_skinned[title] = out
+	life.models.add(title + "_net", out)
 	return out
 
 
