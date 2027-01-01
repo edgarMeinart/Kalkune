@@ -16,6 +16,7 @@ import { PLACES as RESPONSES, REVERB, impulse } from '../web/src/audio.js';
 import { bandDecay, level, lines, octave } from './echo.mjs';
 import { open, serve } from './page.mjs';
 import { NEW, OLD } from './places.mjs';
+import { TAP } from './tap.mjs';
 import { readWav, wav } from './wav.mjs';
 
 const { values: o } = parseArgs({ options: { profile: { type: 'string' }, out: { type: 'string' }, old: { type: 'string' }, was: { type: 'string' }, now: { type: 'string' }, only: { type: 'string', multiple: true, default: [] }, app: { type: 'boolean' }, points: { type: 'string', default: '3000' }, binary: { type: 'string' }, port: { type: 'string', default: '0' }, ambience: { type: 'boolean' } } });
@@ -35,36 +36,6 @@ const AMBIENCE = {
 const EVENTS = [['click own', 'body_fall', null], ['click 5 m', 'rocket_glance', [0, 0, -5]], ['click 30 m', 'rocket_glance', [0, 3, -30]], ['click 100 m', 'rocket_glance', [0, 30, -95]],
   ['shot', 'ak', null], ['shot 40 m', 'ak_mid', [28, 4, -28]], ['step', 'step_concrete', null], ['door', 'door_open', [2, 0, -3]], ['voice', 'call_shout_m', [-6, 0, -8]], ['car', 'car_idle', [3, -1, -5]]];
 
-const TAP = `(() => {
-  const connect = AudioNode.prototype.connect, taps = [];
-  const code = URL.createObjectURL(new Blob(["registerProcessor('tap', class extends AudioWorkletProcessor { process([a]) { if (a[0]) this.port.postMessage([a[0].slice(), (a[1] ?? a[0]).slice()]); return true; } })"], { type: 'text/javascript' }));
-  AudioNode.prototype.connect = function (to, ...how) {
-    if (to === this.context.destination && !this.tapped) {
-      this.tapped = true;
-      const tap = { rate: this.context.sampleRate, on: false, parts: [] };
-      taps.push(tap);
-      this.context.audioWorklet.addModule(code).then(() => {
-        const node = new AudioWorkletNode(this.context, 'tap', { numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit' });
-        node.port.onmessage = ({ data }) => { if (tap.on) tap.parts.push(data); };
-        connect.call(this, node);
-      });
-    }
-    return connect.call(this, to, ...how);
-  };
-  window.TAP = {
-    start() { for (const t of taps) { t.parts = []; t.on = true; } },
-    stop() {
-      return taps.map((t) => {
-        t.on = false;
-        const all = new Float32Array(t.parts.length * 256);
-        t.parts.forEach(([l, r], i) => { for (let k = 0; k < 128; k++) { all[256 * i + 2 * k] = l[k]; all[256 * i + 2 * k + 1] = r[k]; } });
-        let s = ''; const b = new Uint8Array(all.buffer);
-        for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
-        return [t.rate, btoa(s)];
-      });
-    },
-  };
-})()`;
 
 const click = wav(44100, [Float32Array.from({ length: 4410 }, (_, i) => i === 10 ? CLICK : 0)]), silence = wav(44100, [new Float32Array(44100)]);
 const other = (name) => SILENT.test(name) ? silence : CLICKS.test(name) ? click : null;
