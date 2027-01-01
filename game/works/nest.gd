@@ -5,8 +5,8 @@ extends Node3D
 ## view and his shots. The server checks the place, the arc, the rate, the belt and the heat; the page shows them from the same numbers.
 
 const REACH := 1.25               ## m from the feet to the place of the gunner; the server permits 1.3
-const EYE := Vector3(0, 0.36, 0.60)        ## of the gunner against the pivot: over the shield, and
-const SIGHT := Vector3(0, 0.118, 0.56)     ## … behind the sights
+const EYE := Vector3(0, 0.33, 0.90)        ## of the gunner against the pivot: over the shield, and
+const SIGHT := Vector3(0, 0.119, 0.82)     ## … behind the sights
 const AIM_S := 0.2
 const FIELD := 46.0               ## degrees in the sights
 const TURN := 2.4                 ## rad/s: the gun is heavy

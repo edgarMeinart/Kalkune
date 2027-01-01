@@ -3,7 +3,7 @@
 // it. With --second Bruno looks on in a page of his own: he sees the turn and the fire, and takes the gun after her. It takes pictures: LOOK at them.
 //   nest_play.mjs --binary <k16-server> --profile <dir> [--second <another dir>] [--sector manor] [--size 0.3] [--hour 12] [--out build/nest-play] [--root build/web]
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,12 @@ const press = async (code, p = page) => { await p.key(code, true); await Bun.sle
 const mouse = (p, type, more = {}) => p.send('Input.dispatchMouseEvent', { type, x: SIZE[0] / 2, y: SIZE[1] / 2, ...more });
 const GUN = 'module("works").nests', POST = `${GUN}.posts.values()[0]`;
 const gun = async (a) => JSON.parse(await a(`[${GUN}.own, ${POST}.by, ${POST}.n, ${POST}.gun.turn, ${POST}.gun.pitch, ${GUN}._heat(${POST}), ${POST}.changing()]`));
+
+/** [number, x, y, z] of each zombie that the page has. The console of the page knows no functions, so the places come one by one. */
+async function dead_ones(a) {
+  const ids = JSON.parse(await a('module("zombies").all.keys()')).slice(0, 24), one = (id) => `module("zombies").all[${id}].draw`;
+  return ids.length ? JSON.parse(await a(`[${ids.map((id) => `[${id}, ${one(id)}.x, ${one(id)}.y, ${one(id)}.z]`).join(', ')}]`).catch(() => '[]')) : [];
+}
 
 async function enter(p, name, access) {
   const a = asks(p);
@@ -83,11 +89,11 @@ async function run() {
       const had = Number(await ask('module("weapons").money'));
       await page.click();
       await Bun.sleep(1200);
-      if (Number(await ask('module("works").pieces.values().filter(func(p): return p.kind == 4).size()')) === 0) { say('refused:', await ask('module("works").builder.why')); await press('KeyY'); continue; }
+      if ((await ask('module("works").pieces.values()[-1].kind')) !== '4') { say('refused:', await ask('module("works").builder.why')); await press('KeyY'); continue; }
       say('money', had, '->', await ask('module("weapons").money'));
       await press('KeyY');
       await Bun.sleep(600);
-      const piece = 'module("works").pieces.values().filter(func(p): return p.kind == 4)[0]';
+      const piece = 'module("works").pieces.values()[-1]';
       await ask(`player.place(${piece}.pose() * Vector3(0, 0.1, 1.2), ${piece}.yaw)`);      // he walks up to the open side
       await ask('player.set("pitch", -0.3)');
       await Bun.sleep(1200);
@@ -125,15 +131,23 @@ async function run() {
     await Bun.sleep(450);
     await snap('sights-fire');
     await mouse(page, 'mouseReleased', { button: 'left', buttons: 2 });
+    await Bun.sleep(300);
+    for (let i = 0; i < 3; i++) { await mouse(page, 'mousePressed', { button: 'left', buttons: 3, clickCount: 1 }); await Bun.sleep(140 + 30 * i); await snap('burst'); await mouse(page, 'mouseReleased', { button: 'left', buttons: 2 }); await Bun.sleep(120); }
     await mouse(page, 'mouseReleased', { button: 'right', buttons: 0 });
-    await Bun.sleep(500);
+    await press('KeyR');
+    await Bun.sleep(1900);
+    await snap('belt-lid');
+    await Bun.sleep(2900);
+    await snap('belt-bolt');
+    await Bun.sleep(1800);
+    say('a new belt:', JSON.stringify(await gun(ask)));
 
     // the fight: she aims at the nearest zombie in the arc, as a player does
     const began = Date.now();
     let fired = 0, seen = 0, left = [];
     const dead = new Set();
     while (Date.now() - began < +o.fight * 1000) {
-      const rows = JSON.parse(await ask('module("zombies").all.values().map(func(q): return [q.id, q.draw.x, q.draw.y, q.draw.z])'));
+      const rows = await dead_ones(ask);
       const ids = new Set(rows.map((r) => r[0]));
       for (const id of left) if (!ids.has(id)) dead.add(id);
       left = [...ids];
@@ -151,7 +165,6 @@ async function run() {
       if ([1, 4, 9].includes(seen)) await snap(`fight-${t.d.toFixed(0)}m`);
       await mouse(page, 'mouseReleased', { button: 'left', buttons: 0 });
       fired++;
-      if (s[6] && !page.belt) { page.belt = true; await Bun.sleep(1600); await snap('belt'); }
       if (seen % 8 === 0) say(((Date.now() - began) / 1000).toFixed(0), 's', JSON.stringify(s), 'zombies', rows.length, 'hp', await ask('module("weapons").hp'));
     }
     const score = await ask('module("net").get("score")').catch(() => '');
@@ -162,7 +175,7 @@ async function run() {
       two = await open(`${HOME}?debug&server=${WS}`, { profile: o.second, size: SIZE });
       const look = await enter(two, 'Bruno', {});
       await sky(look);
-      await look(`player.place(module("works").pieces.values().filter(func(p): return p.kind == 4)[0].pose() * Vector3(-2.6, 0.1, -3.4), module("works").pieces.values().filter(func(p): return p.kind == 4)[0].yaw + 3.75)`);
+      await look(`player.place(module("works").pieces[${POST}.id].pose() * Vector3(-2.6, 0.1, -3.4), module("works").pieces[${POST}.id].yaw + 3.75)`);
       await look('player.set("pitch", -0.12)');
       await Bun.sleep(4000);
       if (!(await gun(ask))[0]) { await ask(`player.place(${seat}, ${yaw})`); await ask('player.set("pitch", -0.25)'); await Bun.sleep(900); await press('KeyF'); await Bun.sleep(1500); }
@@ -187,7 +200,7 @@ async function run() {
       await Bun.sleep(900);
       await snap('left');
       if ((await gun(look))[1] !== 0) fail('she still has it there');
-      await look(`player.place(module("works").pieces.values().filter(func(p): return p.kind == 4)[0].pose() * Vector3(0, 0.05, 0.3), ${yaw})`);
+      await look(`player.place(module("works").pieces[${POST}.id].pose() * Vector3(0, 0.05, 0.3), ${yaw})`);
       await look('player.set("pitch", -0.25)');
       await Bun.sleep(900);
       await press('KeyF', two);
@@ -207,6 +220,9 @@ async function run() {
     two?.close(); page?.close();
     server.stop?.(true);
     await down();
+    const logs = join(data, 'logs'), lines = existsSync(logs) ? readdirSync(logs).filter((f) => f.endsWith('.txt')).flatMap((f) => readFileSync(join(logs, f), 'utf8').split('\n')) : [];
+    for (const l of lines.filter((l) => /nsv/.test(l))) say(l);
+    if (!lines.some((l) => /KILL/.test(l) && /nsv/.test(l))) fail('the gun killed nothing');
     rmSync(data, { recursive: true, force: true });
   }
 }
