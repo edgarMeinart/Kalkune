@@ -13,8 +13,6 @@ signal exploded(c: int, at: Vector3)
 const RESTS := 4                      ## frames: a parked car gets a look in each fourth one
 const OFFLINE := 0xffff                  ## the own number without a server
 const SEND := 1.0 / 30.0
-const NEAR_CAR := 6.0                    ## m: a player this near can touch it
-const NEAR_BTR := 6.2
 const RUN_MIN := 4.2                     ## m/s
 const BLOW := 0.2                          ## of its health in one hit: a Brute hit the BTR
 const RUN_GAP := 1.0                     ## s between two runs over one player
@@ -31,8 +29,6 @@ const STAIN_TOP := 0.95
 const RUN_SLACK := 2.9                   ## m/s: a zombie that runs into a vehicle counts so much more, as on the server
 const BRACE := 20.0                      ## N for each kg of a zombie that stands against a slow vehicle
 const WAKE_GAP := 2.0
-## Moskvich, BTR: half width, half length, the lowest and the highest y of what it knocks down (things.js).
-const THINGS: Array[Vector4] = [Vector4(0.84, 2.14, 0.1, 1.45), Vector4(1.5, 3.9, 0.35, 2.0)]
 const SHOVE_S := 0.6                     ## s: a rammed car that this page gets in this time takes the push
 const BLAST_S := 0.5                     ## s: … and the push of a blast
 const ROCKET_R := 5.0
@@ -41,6 +37,8 @@ const BOOM_R := 7.0                      ## m, as on the server
 const LOWEST := -60.0
 const BASE_CARS := 6                     ## the page makes so many cars for the bases before the first one is needed
 const BASE_SEEN := 420.0                 ## m: a car of a base is not drawn farther away
+## The events of one vehicle `c`.
+const OF_ONE: Array[String] = ["cdmg", "crash", "cover", "cauth", "flood", "cfire", "cboom", "cspawn", "seat", "throw", "carms", "impact", "shove", "gun", "vwork", "upright", "cfuel"]
 const FULL := 0.3                        ## a car with more water in it takes nobody
 
 var world: World
@@ -59,6 +57,8 @@ var _net: Node
 var _is_built := false
 var _garages: Node
 var _blasts: Array[Dictionary] = []
+var _late: Dictionary[int, Array] = {}   ## vehicle -> what the server said of it while its model loads
+var _loading: Dictionary[int, bool] = {}
 var _send_in := 0.0
 var _clock := 0.0
 var _deck := {}                          ## the vehicle on which the own player stands: {v, at}
@@ -135,7 +135,7 @@ func setup(game: World) -> void:
 func warm_up() -> void:
 	var looks := models.btr_looks()
 	looks.append(marks.material())
-	for m: ShaderMaterial in models.car_materials(VehicleModels.YARD_CARS).values():
+	for m: ShaderMaterial in models.cars[0].materials(VehicleModels.YARD_CARS).values():
 		looks.append(m)
 	await Shaders.grains(self, world.player.camera, looks, [])
 	if DisplayServer.get_name() != "headless":
@@ -167,7 +167,7 @@ func create(homes: Array[Dictionary]) -> void:
 		v.gone()
 	list.clear()
 	for h in homes:
-		var v := _add(models.btr if int(h.get("kind", 0)) else models.car)
+		var v := _add(models.kind(int(h.get("kind", 0))))
 		v.home = (h.home as Array).duplicate()
 		if v.home[1] == null or is_nan(v.home[1]):
 			v.home[1] = ground_at(v.home[0], v.home[2], 40.0)
@@ -176,8 +176,13 @@ func create(homes: Array[Dictionary]) -> void:
 
 
 func _add(kind_: VehicleKind) -> Vehicle:
-	var v := Vehicle.new(self, models, list.size(), kind_)
+	var v := _make(kind_, list.size())
 	list.append(v)
+	return v
+
+
+func _make(kind_: VehicleKind, c: int) -> Vehicle:
+	var v := Vehicle.new(self, models, c, kind_)
 	add_child(v)
 	add_child(v.body)
 	v.body.crashed.connect(_on_crashed)
@@ -191,6 +196,7 @@ func _add(kind_: VehicleKind) -> Vehicle:
 ## a car that is off waits far under the map and costs nothing.
 func _base_on(c: int, home: Array, paint: String) -> void:
 	_make_base_cars(c + 1)
+	_be_kind(c, 0)
 	var v := list[c]
 	v.off = false
 	v.paint(Color(paint))
@@ -207,9 +213,83 @@ func _base_off(c: int) -> void:
 	list[c].put_off()
 
 
+# ---------------------------------------------------------------- the vehicles that stand about in the land
+
+## A thing of the map (a tractor in a field, an old car in a yard) is vehicle `c` now: `cpark`, a row as in `welcome.cars` with `paint` and `fuel`. The thing does not show until the
+## server says so (`cplace`). The first vehicle of a kind loads its model; what the server says of it until then waits in `_late`.
+func _park_on(ev: Dictionary) -> void:
+	var c := int(ev.c)
+	var id := int(ev.kind)
+	if models.kind(id) == null:
+		_late[c] = [ev]
+		_load_kind(id)
+		return
+	_make_base_cars(c + 1)
+	_be_kind(c, id)
+	list[c].off = false
+	list[c].paint(Color(str(ev.paint)))
+	_take_row(ev)
+	_hide_thing(Vector2(ev.home[0], ev.home[2]), true)
+
+
+func _park_off(c: int) -> void:
+	_late.erase(c)
+	_base_off(c)
+
+
+func _place(p: Vector2, shows: bool) -> void:
+	_hide_thing(p, not shows)
+
+
+func _hide_thing(p: Vector2, hidden: bool) -> void:
+	var territory := world.module(&"territory")
+	var things: Object = territory.get("things") if territory else null
+	if things and things.has_method("hide_at"):
+		things.hide_at(p, hidden)
+
+
+## Number `c` comes and goes, and it can come again as another kind.
+func _be_kind(c: int, id: int) -> void:
+	var kind_ := models.kind(id)
+	if list[c].kind == kind_:
+		return
+	if seats.v == list[c]:
+		seats.leave_all()
+	list[c].gone()
+	var v := _make(kind_, c)
+	v.base = true
+	v.put_off()
+	list[c] = v
+
+
+func _load_kind(id: int) -> void:
+	if _loading.has(id):
+		return
+	_loading[id] = true
+	await Files.turn(&"vehicle")
+	var title: String = CarModel.FILES.get(id, "")
+	var file := await Files.fetch("models/" + title, Files.FLAT) if title else PackedByteArray()
+	await Shaders.quiet(get_tree())
+	if file.is_empty() or not models.open_car(file, id):
+		push_warning("vehicles: no model of kind %d (%s), the Moskvich stands for it" % [id, title])
+		models.stand_in(id)
+	elif _is_built:
+		var looks: Array[Material] = []
+		looks.assign(models.cars[id].materials(0).values())
+		Shaders.grains(self, world.player.camera, looks, [])
+	Files.over(&"vehicle")
+	for c: int in _late.keys():
+		var waits: Array = _late[c]
+		if int(waits[0].kind) == id:
+			_late.erase(c)
+			_park_on(waits[0])                # a row of `welcome` has no type
+			for ev: Dictionary in waits.slice(1):
+				_on_event(ev)
+
+
 func _make_base_cars(count: int) -> void:
 	while list.size() < count:
-		var v := _add(models.car)
+		var v := _add(models.cars[0].kind)
 		v.base = true
 		v.put_off()
 
@@ -230,9 +310,18 @@ func pose(c: int) -> Transform3D:
 	return list[c].transform
 
 
-## 0 = Moskvich, 1 = BTR-80.
+## Its row in `VehicleKind.ROWS`: 0 = Moskvich, 1 = BTR-80, 2 = MTZ-80, …
 func kind(c: int) -> int:
 	return list[c].kind.id
+
+
+## The clips of people and zombies that fit vehicle `c`: 0 = those of the Moskvich, 1 = those of the BTR, −1 = none.
+func clips(c: int) -> int:
+	return list[c].kind.clips
+
+
+func armoured(c: int) -> bool:
+	return list[c].kind.armour
 
 
 ## The part of the cabin that is full of water.
@@ -283,7 +372,7 @@ func hold_door(c: int, s: int, seconds: float) -> void:
 
 func lower_window(c: int, s: int, down: bool) -> void:
 	var v := list[c]
-	var i := Vehicle.SEAT_PANE[s] if v.kind.id == 0 else -1
+	var i := v.kind.seat_pane[s] if s < v.kind.seat_pane.size() else -1
 	if i >= 0:
 		v.panes[i].target = 1.0 if down else 0.0
 
@@ -356,9 +445,9 @@ func blast(at: Vector3, radius: float, _own := false) -> void:
 func near(feet: Vector3, most: float) -> int:
 	var best := -1
 	for v in list:
-		if v.position.distance_to(feet) > (NEAR_BTR if v.kind.armour else NEAR_CAR):
+		if v.position.distance_to(feet) > v.kind.near_r:
 			continue
-		var top := 2.4 if v.kind.armour else 1.5
+		var top := v.kind.high
 		var p := v.transform.affine_inverse() * feet
 		p.y = clampf(p.y, 0.0, top)
 		var h := v.kind.half
@@ -391,7 +480,7 @@ func usable(from: Vector3, to: Vector3) -> Dictionary:
 		return out
 	if v.st == 0:
 		out.parts = [{"icon": picture}]
-		out.text = I18n.text("btr.enter" if v.kind.armour else "car.enter")
+		out.text = I18n.text(v.kind.enter)
 	elif v.st == 1:
 		out.parts = [{"icon": picture}, {"icon": "fire2", "cls": "bad"}]
 	else:
@@ -582,7 +671,7 @@ func _meet_things(v: Vehicle, dt: float) -> void:
 	var works := world.module(&"works")
 	if works:
 		var broken := []
-		var after: Vector3 = works.drive(v.body.global_transform, v.body.linear_velocity, v.kind.mass, THINGS[v.kind.id], dt, broken)
+		var after: Vector3 = works.drive(v.body.global_transform, v.body.linear_velocity, v.kind.mass, v.kind.things, dt, broken)
 		if broken:
 			v.body.linear_velocity = after
 			for row: Array in broken:
@@ -591,7 +680,8 @@ func _meet_things(v: Vehicle, dt: float) -> void:
 	var things: Object = territory.get("things") if territory else null
 	if things and things.has_method("drive"):
 		var k := v.kind
-		var out: Vector3 = things.drive(v.body.global_transform, v.body.linear_velocity, k, THINGS[k.id], dt, v.body.pushes(), v.body.angular_velocity.y)
+		var middle := v.body.global_transform if k.armour else v.body.global_transform.translated_local(Vector3(0, 0, k.box_z))
+		var out: Vector3 = things.drive(middle, v.body.linear_velocity, k, k.things, dt, v.body.pushes(), v.body.angular_velocity.y)
 		if things.loose.spin != 0.0:
 			v.body.angular_velocity.y += things.loose.spin
 		if out != v.body.linear_velocity:
@@ -605,7 +695,7 @@ func _run_over(dt: float) -> void:
 		v.body.corpses = PackedVector3Array()
 		if not v.is_mine() or (v.velocity.length_squared() < 0.5 and not v.body.pushes()):
 			continue
-		var reach := NEAR_BTR if v.kind.armour else NEAR_CAR
+		var reach := v.kind.near_r
 		for p in _living(v.position, reach):
 			var hit := _touches(v, p)
 			if hit:
@@ -646,7 +736,7 @@ func _crush(v: Vehicle, z: Dictionary, hit: Dictionary, zombies: Node, dt: float
 	out = out.normalized() if out.length_squared() > 0.1 else Vector3(goes.x, 0, goes.z).normalized()
 	var into := goes.dot(out)
 	var speed := minf(into - z.velocity.dot(out), goes.length() + RUN_SLACK)
-	var rolls: bool = k.armour and z.heavy != ZombieKinds.HEAVY_BOSS
+	var rolls: bool = k.crushes != Vector2.ZERO and z.heavy != ZombieKinds.HEAVY_BOSS
 	if rolls:
 		speed = maxf(speed, into)             # who walks away from its wheels does not make it lighter
 	if into <= 0.0 or speed <= 0.0:
@@ -654,7 +744,7 @@ func _crush(v: Vehicle, z: Dictionary, hit: Dictionary, zombies: Node, dt: float
 	var frame := v.body.global_transform
 	var at := Vector3(hit.point.x, (frame * k.com).y, hit.point.z)
 	var flies := v.body.time < v.body.flies_until      # a Brute threw it: who is in its way does not brake it
-	if into < VehicleKind.ROLL_MIN if rolls else speed <= VehicleKind.FALL_MIN:
+	if into < k.crushes.x if rolls else speed <= VehicleKind.FALL_MIN:
 		if not k.armour and not flies:
 			v.body.yields(out * -minf(BRACE * z.kg * dt, into * k.mass), at)
 		return
@@ -669,7 +759,7 @@ func _crush(v: Vehicle, z: Dictionary, hit: Dictionary, zombies: Node, dt: float
 	var loss := minf(into, k.body_loss(speed, z.heavy))
 	if flies:
 		loss = 0.0
-	elif speed > VehicleKind.RUN_MIN and ahead and not k.armour:
+	elif speed > VehicleKind.RUN_MIN and ahead and not rolls:
 		v.crowd = v.crowd.filter(func(t: float) -> bool: return v.body.time - t < CROWD_S)
 		v.crowd.append(v.body.time)
 		if v.crowd.size() >= CROWD and into - loss < CROWD_STOPS:
@@ -993,10 +1083,22 @@ func _on_event(ev: Dictionary) -> void:
 	if ev.t == "cbaseoff":
 		_base_off(int(ev.c))
 		return
+	if ev.t == "cpark":
+		_park_on(ev)
+		return
+	if ev.t == "cparkoff":
+		_park_off(int(ev.c))
+		return
+	if ev.t == "cplace":
+		_place(Vector2(ev.p[0], ev.p[1]), bool(ev.on))
+		return
+	if ev.has("c") and _late.has(int(ev.c)) and ev.t in OF_ONE:
+		_late[int(ev.c)].append(ev)
+		return
 	if ev.t == "rebuild":
 		marks.clear()
 		return
-	if ev.t in ["cdmg", "crash", "cover", "cauth", "flood", "cfire", "cboom", "cspawn", "seat", "throw", "carms", "impact", "shove", "gun", "vwork", "upright"] and not has_vehicle(int(ev.c)):
+	if ev.t in OF_ONE and not has_vehicle(int(ev.c)):
 		return
 	match ev.t:
 		"pull":
@@ -1042,6 +1144,12 @@ func _on_event(ev: Dictionary) -> void:
 			_feed(ev)
 		"cspawn":
 			list[int(ev.c)].respawn(ev.home)
+		"cfuel":
+			var v := list[int(ev.c)]
+			if v.fuel > 0.0 and float(ev.v) <= 0.0 and v.rpm > 0.0 and v.kind.sounds.has("stop"):
+				sound(v.kind.sounds.stop, v.position)
+			v.fuel = float(ev.v)
+			v._tell_body()
 		"carms":
 			guns.on_belts(ev)
 		"shove":
@@ -1090,39 +1198,58 @@ func _take_all(ev: Dictionary) -> void:
 	for e: Dictionary in bases:
 		_base_on(int(e.c), e.home, str(e.paint))
 	for e: Dictionary in rows + bases:
-		var v := list[int(e.c)]
-		v.respawn(e.home)
-		var q: Array = e.q
-		v.put(Transform3D(Basis(Quaternion(q[0], q[1], q[2], q[3]).normalized()), VehicleKind.vec(e.p)))
-		v.auth = int(e.auth)
-		v.body.set_mine(v.auth != 0 and v.auth == me)
-		for s: int in e.seats.size():
-			v.seats[s] = int(e.seats[s])
-		v.hp = float(e.hp)
-		v.gun_broken = bool(e.get("gun", false))
-		for d: Array in e.get("dents", []):
-			v.add_dent(Dent.of(d))
-		v.set_lost(int(e.get("lost", 0)), false)
-		for i in v.panes.size():             # broken before this page came: no shards, no sound
-			if (int(e.glass) >> i) & 1:
-				v.panes[i].gone = i > 0
-				v.panes[i].crack = true
-		v.glass = int(e.glass)
-		v.flat = int(e.flat)
-		v.over = clock() + float(e.over) if float(e.get("over", -1.0)) >= 0.0 else 0.0
-		if v.kind.armour:
-			v.arms.assign(e.arms)
-		else:
-			v.flood = float(e.get("flood", 0.0))
-			v.body.flood = v.flood
-			v.deep = bool(e.get("deep", false))
-		if int(e.st) == 1:
-			v.burn(float(e.left))
-		elif int(e.st) == 2:
-			v.be_wreck()
-		v._tell_body()
+		_take_row(e)
+	_late.clear()
+	_show_things()
+	for p: Array in ev.get("places", []):
+		_hide_thing(Vector2(p[0], p[1]), true)
+	for e: Dictionary in ev.get("parked", []):
+		_park_on(e)
 	seats.leave_all()
 	pulls.take_all(ev.get("pulls", []))
+
+
+func _show_things() -> void:
+	var territory := world.module(&"territory")
+	var things: Object = territory.get("things") if territory else null
+	if things and things.has_method("show_all"):
+		things.show_all()
+
+
+## A vehicle as the server has it: a row of `welcome`, or `cpark`.
+func _take_row(e: Dictionary) -> void:
+	var v := list[int(e.c)]
+	v.respawn(e.home)
+	var q: Array = e.q
+	v.put(Transform3D(Basis(Quaternion(q[0], q[1], q[2], q[3]).normalized()), VehicleKind.vec(e.p)))
+	v.auth = int(e.auth)
+	v.body.set_mine(v.auth != 0 and v.auth == me)
+	for s: int in mini(e.seats.size(), v.seats.size()):      # the stand-in of a kind has only 5
+		v.seats[s] = int(e.seats[s])
+	v.hp = float(e.hp)
+	v.gun_broken = bool(e.get("gun", false))
+	for d: Array in e.get("dents", []):
+		v.add_dent(Dent.of(d))
+	v.set_lost(int(e.get("lost", 0)), false)
+	for i in v.panes.size():             # broken before this page came: no shards, no sound
+		if (int(e.glass) >> i) & 1:
+			v.panes[i].gone = v.panes[i].gone or i > 0
+			v.panes[i].crack = true
+	v.glass = int(e.glass)
+	v.flat = int(e.flat)
+	v.over = clock() + float(e.over) if float(e.get("over", -1.0)) >= 0.0 else 0.0
+	if v.kind.armour:
+		v.arms.assign(e.arms)
+	else:
+		v.flood = float(e.get("flood", 0.0))
+		v.body.flood = v.flood
+		v.deep = bool(e.get("deep", false))
+	if int(e.st) == 1:
+		v.burn(float(e.left))
+	elif int(e.st) == 2:
+		v.be_wreck()
+	v.fuel = float(e.get("fuel", INF))
+	v._tell_body()
 
 
 ## No server: this page has all vehicles again.
@@ -1131,6 +1258,8 @@ func _go_offline() -> void:
 		return
 	seats.leave_all()
 	pulls.clear()
+	_late.clear()
+	_show_things()
 	_drop_base_cars()
 	offline = true
 	me = OFFLINE

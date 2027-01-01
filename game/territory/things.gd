@@ -65,6 +65,8 @@ const PRESS_MIN := 0.01           ## … but one whose engine pushes against a t
 const WITNESS := [0.4, 1.4]       ## s: a page near a blast of another player tells the server what still stands
 const GRAZE := 0.05               ## m: a vehicle that overlaps a thing less than this at its side slides along it
 const LAYER_DEBRIS := 32
+const PARKED: Array[String] = ["wreck", "tractor"]      ## the classes that can be a parked vehicle (`hide_at`)
+const PARKED_R := 1.2
 const DUST: Dictionary[String, int] = {"wood": 0x7a5c3f, "metal": 0x8a8f90, "brick": 0x8c4a33, "concrete": 0xa9a69d}
 
 ## One loaded tile (or the roads of the site) with its things as runs of things.js.
@@ -127,6 +129,7 @@ var fell: Dictionary[int, int] = {}      ## id -> direction; also of tiles that 
 var gates: Dictionary[int, int] = {}     ## id -> 1 open
 var flying: Array[Flight] = []
 var loose := LooseThings.new(self)
+var places: Array[Vector2] = []          ## the places (x, z) of parked vehicles whose thing does not show (`hide_at`)
 
 var _world: World
 var _shapes: Dictionary[Vector3, BoxShape3D] = {}
@@ -135,6 +138,7 @@ var _told: Array = []
 var _told_speed := 0.0
 var _waits: Array[Array] = []
 var _clock := 0.0
+var _hidden: Dictionary[int, bool] = {}  ## the things at `places` in the loaded tiles
 
 
 func setup(world: World) -> void:
@@ -184,9 +188,64 @@ func add(tile: TownTile, pack: Pack, queue: TownSquares = null) -> void:
 			build(l, q)
 
 
+## The tractor or the car of the map at `p` is a vehicle now, or that vehicle went: the thing does not show and is not solid. It is found by its place, so the
+## tiles know nothing of vehicles. Also for tiles that come later.
+func hide_at(p: Vector2, hidden: bool) -> void:
+	var had := places.find(p)
+	if hidden == (had >= 0):
+		return
+	if hidden:
+		places.append(p)
+	else:
+		places.remove_at(had)
+	for l: Layer in layers.values():
+		var n := _parked_at(l, p)
+		if n >= 0:
+			_hide(l, n, hidden)
+
+
+func show_all() -> void:
+	for p in places.duplicate():
+		hide_at(p, false)
+
+
+## The car or the tractor that stands at `p`, or −1. The place of a vehicle is between its axles: up to 0.7 m from the foot of the thing.
+func _parked_at(l: Layer, p: Vector2) -> int:
+	var best := -1
+	var least := PARKED_R
+	for t in near(p.x, p.y, 3.0, [l]):
+		var n: int = t[1]
+		var d := Vector2(l.rows[n * 14 + 2], l.rows[n * 14 + 4]).distance_to(p)
+		if d < least and class_of(l, n).title in PARKED:
+			least = d
+			best = n
+	return best
+
+
+func _hide(l: Layer, n: int, hidden: bool) -> void:
+	var id := int(l.ids[n])
+	if hidden:
+		if loose.props.has(id) or loose.poses.has(id):      # somebody pushed it before it was a vehicle
+			loose.reset(id)
+		_hidden[id] = true
+		_set_solid(l, n, false)
+		_wipe(l, n)
+		for piece in _pieces(l, n):
+			_put(l, piece[0], piece[1], Transform3D(Basis.from_scale(Vector3.ZERO), _at(l, n)))
+		return
+	_hidden.erase(id)
+	_set_solid(l, n, true)
+	for piece in _pieces(l, n):
+		_put(l, piece[0], piece[1], piece[2])
+
+
 ## What players changed shows before the tile does.
 func restore_state(tile: TownTile) -> void:
 	var l := layers[tile.key]
+	for p in places:
+		var n := _parked_at(l, p)
+		if n >= 0:
+			_hide(l, n, true)
 	for id: int in fell:
 		var n := _index(l, id)
 		if n >= 0:
@@ -238,7 +297,7 @@ func _find(id: int) -> Array:
 ## It is not where the tile has it.
 func _down(l: Layer, n: int) -> bool:
 	var id := int(l.ids[n])
-	return fell.has(id) or loose.poses.has(id)
+	return fell.has(id) or loose.poses.has(id) or _hidden.has(id)
 
 
 func class_of(l: Layer, n: int) -> Dictionary:

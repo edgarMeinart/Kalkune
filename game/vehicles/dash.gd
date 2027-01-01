@@ -53,17 +53,33 @@ class Face:
 	var _lit := false
 	var _bent: Array[ShaderMaterial] = []     ## the pictures of a dash with dents, by day and with the light on
 
-	func _init(models: VehicleModels) -> void:
-		var parts := models.car_parts
+	var _own: Array[ShaderMaterial] = []      ## a kind with instruments of its own: by day, with the light on
+	var _full: Array[float] = [RPM_MAX, SPEED_MAX]
+	var _sweeps: Array[Vector2] = [Vector2(-SWEEP, SWEEP), Vector2(-SWEEP, SWEEP)]      ## of the two needles, rad from up
+
+	func _init(model: CarModel) -> void:
+		var parts := model.parts
+		_own = model.dash_materials()
+		if _own:
+			_full = [model.dash_extras.get("rpm_max", RPM_MAX), model.dash_extras.get("speed_max", SPEED_MAX)]
+			for i in 2:
+				var sweep: Array = model.dash_extras.get("sweep" if i else "sweep_tach", [-SWEEP, SWEEP])
+				_sweeps[i] = Vector2(sweep[0], sweep[1])
+				_angles[i] = sweep[0]
 		_face = _add(parts.dash_face, 40.0)
-		_live_part = _add(parts.dash_live, 0.0)
+		if parts.has("dash_live"):
+			_live_part = _add(parts.dash_live, 0.0)
 		for title: String in ["needle_tach", "needle_speed"]:
-			_parts.append(parts[title])
-			_needles.append(_add(parts[title], 0.0))
-		if Dash._day:
+			if parts.has(title):
+				_parts.append(parts[title])
+				_needles.append(_add(parts[title], 0.0))
+		if _own:
+			_dress()
+		elif Dash._day:
 			for node: MeshInstance3D in [_face] + _needles:
 				node.material_override = Dash._day
-			_live_part.material_override = Dash._live
+			if _live_part:
+				_live_part.material_override = Dash._live
 
 	func _add(part: VehicleModels.Part, far: float) -> MeshInstance3D:
 		var out := MeshInstance3D.new()
@@ -75,16 +91,19 @@ class Face:
 
 	## The face goes in with the body; the needles stay straight.
 	func bend(dents: Array[Dent]) -> void:
-		if Dash._day == null:
+		if Dash._day == null and _own.is_empty():
 			return
 		_bent.clear()
 		if dents:
-			_bent = [Dash._day.duplicate(), Dash._night.duplicate()]
+			_bent = [_look(0).duplicate(), _look(1).duplicate()]
 			VehicleModels.show_dents({"day": _bent[0], "night": _bent[1]}, dents)
 		_dress()
 
+	func _look(night: int) -> ShaderMaterial:
+		return _own[night] if _own else Dash._night if night else Dash._day
+
 	func _dress() -> void:
-		var shared := Dash._night if _lit else Dash._day
+		var shared := _look(int(_lit))
 		for n in _needles:
 			n.material_override = shared
 		_face.material_override = _bent[int(_lit)] if _bent else shared
@@ -93,20 +112,21 @@ class Face:
 		var near := far < NEAR and v.st != 2
 		var own: bool = v.vehicles.me in v.seats
 		_face.visible = v.st != 2
-		_live_part.visible = near and own
+		if _live_part:
+			_live_part.visible = near and own
 		for n in _needles:
 			n.visible = near
 		if not near:
 			return
-		if v.lights != _lit and Dash._day:
+		if v.lights != _lit and _look(0):
 			_lit = v.lights
 			_dress()
 		var f := 1.0 - exp(-dt / NEEDLE_TAU)
-		for i in 2:
-			_angles[i] += (Dash.turn(kmh / SPEED_MAX if i else v.rpm / RPM_MAX) - _angles[i]) * f
+		for i in _needles.size():
+			_angles[i] += (lerpf(_sweeps[i].x, _sweeps[i].y, clampf((kmh if i else v.rpm) / _full[i], 0.0, 1.0)) - _angles[i]) * f
 			# clockwise for the driver
 			_needles[i].transform = Transform3D(Basis(_parts[i].axis, -_angles[i]), _parts[i].hinge)
-		if own:
+		if own and _live_part:
 			Dash.show_live({"lights": v.lights, "brake": v.handbrake or v.braking, "reverse": v.reverse, "off": v.rpm == 0.0, "night": v.vehicles.dark(), "clock": v.vehicles.time_of_day()})
 
 
@@ -120,14 +140,14 @@ static func paint(home: Node, models: VehicleModels) -> void:
 	for p: Page in [Page.DAY, Page.NIGHT, Page.LIVE]:
 		var port := SubViewport.new()
 		var live: bool = p == Page.LIVE
-		var ratio: float = models.dash_extras.face[5] / models.dash_extras.face[4]
+		var ratio: float = models.cars[0].dash_extras.face[5] / models.cars[0].dash_extras.face[4]
 		port.size = Vector2i(LIVE_PX, roundi(LIVE_PX * ratio)) if live else SIZE
 		port.render_target_update_mode = SubViewport.UPDATE_ONCE
 		port.disable_3d = true
 		var sheet := Dash.new()
 		sheet.page = p
-		sheet.rects = models.dash_extras.rects
-		sheet.face = models.dash_extras.face
+		sheet.rects = models.cars[0].dash_extras.rects
+		sheet.face = models.cars[0].dash_extras.face
 		sheet.size = port.size
 		port.add_child(sheet)
 		home.add_child(port)
