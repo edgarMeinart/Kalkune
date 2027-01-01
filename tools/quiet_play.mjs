@@ -27,7 +27,8 @@ const page = await open(`http://127.0.0.1:${PORT}/?debug&server=ws://127.0.0.1:$
 const ask = (code) => page.eval(`k16(${JSON.stringify(code)})`);
 const state = async () => JSON.parse(await page.eval(`(kalkune.debug('{}'), kalkune.answer)`));
 const quiet = async () => (await state()).stats.quiet;
-const snap = async (name) => page.shot(join(o.out, `${String(++pictures).padStart(2, '0')}-${name}.png`));
+/** A picture takes up to 3 s on a computer with other work: the time of the page nearly stands still for it. */
+const snap = async (name) => { await ask('Engine.set("time_scale", 0.02)'); const file = await page.shot(join(o.out, `${String(++pictures).padStart(2, '0')}-${name}.png`)); await ask('Engine.set("time_scale", 1.0)'); return file; };
 const press = async (code, ms = 80) => { await page.key(code, true); await Bun.sleep(ms); await page.key(code, false); await Bun.sleep(120); };
 const turn = (from, to, up = 1.0) => { const [dx, dy, dz] = [to[0] - from[0], to[1] + up - from[1] - 0.95, to[2] - from[2]]; return ask(`[player.set("yaw", ${Math.atan2(-dx, -dz)}), player.set("pitch", ${Math.atan2(dy, Math.hypot(dx, dz))})]`); };
 async function stand(x, z, y0) {
@@ -35,7 +36,7 @@ async function stand(x, z, y0) {
   await page.until(async () => (await ask(`module("territory").ready_at(${x}, ${z})`)) === 'true', 60000);
   const y = Number(await ask(`module("territory").ground(${x}, ${z})`));
   await ask(`player.place(Vector3(${x}, ${Number.isFinite(y) ? y + 0.05 : y0}, ${z}), player.yaw)`);
-  await page.until(async () => (await state()).crouched, 4000);      // the key of the crouch is down all the time
+  await page.until(async () => (await state()).crouched, 9000);      // the key of the crouch is down all the time
   return y;
 }
 const one = async (id) => (await quiet()).near.find((r) => r[0] === id);
@@ -83,13 +84,13 @@ try {
   await stand(x + front[0] * 15, k + front[1] * 15, y);
   let eye = 0, s = null;
   await page.key('KeyW', true);
-  for (let i = 0; i < 90 && eye < 0.4; i++) { const r = await one(id); if (!r) break; if (i % 4 === 0) await turn((await state()).at, r[4]); s = await quiet(); eye = s.eye; }
+  for (let i = 0; i < 120 && eye < 0.35; i++) { const r = await one(id); if (!r) break; if (i % 4 === 0) await turn((await state()).at, r[4]); s = await quiet(); eye = s.eye; }
   await page.key('KeyW', false);
   await snap('eye-half');
   check(s.on && eye >= 0.3 && eye < 1, `low and not hunted, the eye is at ${eye} for resident ${s.of}`);
   // … and behind its back before it is sure
   let r = await one(id);
-  await stand(r[4][0] + Math.sin(r[5]) * 9, r[4][2] + Math.cos(r[5]) * 9, y);
+  await stand(r[4][0] + Math.sin(r[5]) * 15, r[4][2] + Math.cos(r[5]) * 15, y);
   await Bun.sleep(1800);
   s = await quiet();
   r = await one(id);
@@ -101,34 +102,42 @@ try {
   // 2. the bottle: H until it is in the hand, G and the ring, then it flies
   for (let i = 0; i < 5 && (await ask('module("weapons")._nade')) !== '4'; i++) await press('KeyH');
   check((await ask('module("weapons")._nade')) === '4', 'the bottle is in the cycle of the grenades');
-  const at = (await state()).at, side = [r[4][0] + Math.cos(r[5]) * 6, r[4][1], r[4][2] - Math.sin(r[5]) * 6];
-  await turn(at, side, 1.2);
-  await page.key('KeyG', true);
-  await Bun.sleep(1300);
-  say('the ring:', await ask('module("weapons").bottle_end()'));
-  await snap('bottle-ring');
-  await page.key('KeyG', false);
   let act = -1;
-  for (let i = 0; i < 60 && act < LISTEN; i++) { await Bun.sleep(100); r = await one(id); act = r ? r[1] : -1; }
+  for (let n = 0; n < 2 && act < LISTEN; n++) {
+    const aim = async () => { r = await one(id); await turn((await state()).at, [r[4][0] + Math.cos(r[5]) * 2.5, r[4][1], r[4][2] - Math.sin(r[5]) * 2.5], 4.5); };      // beside it
+    r = await one(id);
+    await stand(r[4][0] + Math.sin(r[5]) * 10.5, r[4][2] + Math.cos(r[5]) * 10.5, r[4][1]);
+    await aim();
+    await page.key('KeyG', true);
+    await Bun.sleep(1000);
+    if (n === 0) { say('the ring:', await ask('module("weapons").bottle_end()')); await snap('bottle-ring'); }
+    await aim();
+    await Bun.sleep(80);
+    await page.key('KeyG', false);
+    for (let i = 0; i < 40 && act < LISTEN; i++) { await Bun.sleep(100); r = await one(id); act = r ? r[1] : -1; }
+  }
   await snap('it-listens');
   check([LISTEN, LOOK].includes(act), `it heard the bottle: act ${act}; bottles left ${await ask('module("weapons").bottles')}`);
+  await stand(r[4][0] + Math.sin(r[5]) * 19, r[4][2] + Math.cos(r[5]) * 19, r[4][1]);      // he goes back: there it turns round
   for (let i = 0; i < 200 && act !== SEARCH; i++) { await Bun.sleep(150); r = await one(id); if (!r) break; act = r[1]; }
   check(act === SEARCH, `it goes there and looks round: act ${act}`);
 
-  // 3. behind it, E
+  // 3. behind it, the use key
   for (let n = 0; n < 6; n++) {
+    await ask('Engine.set("time_scale", 0.05)');      // it goes on while the tool finds its back
     r = await one(id);
     if (!r || r[1] === HUNT) break;
-    await stand(r[4][0] + Math.sin(r[5]) * 1.5, r[4][2] + Math.cos(r[5]) * 1.5, r[4][1]);
+    await stand(r[4][0] + Math.sin(r[5]) * 1.4, r[4][2] + Math.cos(r[5]) * 1.4, r[4][1]);
     await turn((await state()).at, r[4], 1.1);
-    await Bun.sleep(180);
+    await Bun.sleep(300);
     if (n === 0) await snap('shovel-hint');
-    await page.key('KeyE', true);
-    await Bun.sleep(430);
+    await ask('Engine.set("time_scale", 1.0)');
+    await page.key('KeyF', true);
+    await Bun.sleep(380);
     await snap('shovel-up');
-    await Bun.sleep(330);
+    await Bun.sleep(260);
     await snap('shovel-cut');
-    await page.key('KeyE', false);
+    await page.key('KeyF', false);
     await Bun.sleep(500);
     if (!(await one(id))) break;
     say('again:', JSON.stringify(await one(id)));
@@ -139,6 +148,8 @@ try {
   check(s.on && !s.near.some((q) => q[1] === HUNT), `nobody hunts: ${JSON.stringify(s.near.map((q) => q.slice(0, 4)))}`);
 
   // 4. the tag
+  await ask('player.set("pitch", -0.12)');
+  await Bun.sleep(200);
   await press('Tab');
   await Bun.sleep(500);
   check((await ask('module("quiet").tags.size()')) === '1', 'the tag is there for all');

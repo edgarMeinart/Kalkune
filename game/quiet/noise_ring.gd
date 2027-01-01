@@ -6,6 +6,7 @@ extends MeshInstance3D
 const STEPS := 64
 const DASH := 2                     ## steps of a dash, and as many of the gap …
 const THICK := 0.05                 ## m: half of its line
+const HIGH := 0.38                  ## m: of its curtain
 const OVER := 0.07                  ## m over the ground
 const AGAIN := 0.15                 ## m: it moved so far
 
@@ -67,7 +68,7 @@ func _draw_ring(at: Vector3, r: float, k: float) -> void:
 	var m := mesh as ImmediateMesh
 	m.clear_surfaces()
 	m.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	m.surface_set_color(Color(0.98, 0.80, 0.36, 0.9 * k))
+	var paint := Color(0.98, 0.80, 0.36, 0.9 * k)
 	var wide := r * (0.9 + 0.1 * k)
 	for i in STEPS:
 		if i % (2 * DASH) >= DASH:
@@ -78,9 +79,10 @@ func _draw_ring(at: Vector3, r: float, k: float) -> void:
 		var ya := Vector3(0, _heights[i] + OVER, 0)
 		var yb := Vector3(0, _heights[j] + OVER, 0)
 		var flat := Vector3(at.x, 0, at.z)
-		# a line on the ground and a low edge that stands: from low down the flat one alone would be a hair
-		for two: Array in [[flat + a * (wide - THICK) + ya, flat + a * (wide + THICK) + ya, flat + b * (wide - THICK) + yb, flat + b * (wide + THICK) + yb],
-				[flat + a * wide + ya, flat + a * wide + ya + Vector3(0, 0.07, 0), flat + b * wide + yb, flat + b * wide + yb + Vector3(0, 0.07, 0)]]:
+		# a line on the ground, and a low curtain that fades upwards: the grass hides the line alone
+		for two: Array in [[flat + a * (wide - THICK) + ya, flat + a * (wide + THICK) + ya, flat + b * (wide - THICK) + yb, flat + b * (wide + THICK) + yb, 1.0],
+				[flat + a * wide + ya, flat + a * wide + ya + Vector3(0, HIGH, 0), flat + b * wide + yb, flat + b * wide + yb + Vector3(0, HIGH, 0), 0.12]]:
 			for v: int in [0, 1, 2, 2, 1, 3]:
+				m.surface_set_color(Color(paint, paint.a * (two[4] if v & 1 else 1.0)))
 				m.surface_add_vertex(two[v])
 	m.surface_end()
