@@ -80,10 +80,11 @@ The module `works` (`game/works/`) shows the walls of the server: `welcome.works
 - `sacks.gd` loads `sacks.glb` when the first piece comes; the file is not in `EARLY`. `sack(shape, level)` is one of `SHAPES`, `piece(kind, stage)` a whole piece for more than
   40 m (`stage` 0 whole, 1 torn, 2 half, 3 stump, 4 heap). In a MultiMesh `INSTANCE_CUSTOM` of `sack.gdshader` is tone (−1..1), dirt, sag and wear (0..1).
 - **The nest** is the kind 4, a half circle of sacks (`WorksLayout.is_round`: `s` runs along the arc, `top_of` = the height there). Its row comes from `welcome.prices.nests`; an older server has none.
-  It has no far mesh and no joints. `nest.gd` (`works.nests`) has the guns: `posts` by the number of the piece, `own` = the piece whose gun the own player has, `grips_of(id)` = the places for the hands of
+  It has no joints, and `Sacks` bends two straight pieces along the arc for its far mesh. `nest.gd` (`works.nests`) has the guns: `posts` by the number of the piece, `own` = the piece whose gun the own player has, `grips_of(id)` = the places for the hands of
   another player. While the own player has a gun, `player.seat` is this module: it sets his feet, his look and the camera. The use key sends `bman`, and only `bgun` of the server gives him the gun.
   `nest_gun.gd` draws and turns the gun (`nest.glb`, 3 levels, the materials of the guns), `nest_shots.gd` are its bullets on the way of `VehicleGuns` with the weapon number 103, and `nest_view.gd` holds
-  the own hands at the grips. The others get the turn of the gun from the look of its gunner: no message goes out for it. `tools/nest_play.mjs` plays all of it on a private server.
+  the own hands at the grips. The others get the turn of the gun from the look of its gunner: no message goes out for it. The gunner can be a
+  person of a squad (`bgun.by` from 60000, `Survivor.Pose.MANS`): `folk.gd` gives his `fshot` to `nests.fires`, and the use key takes the gun from him. `tools/nest_play.mjs` plays all of it on a private server.
 - `blender/build_sacks.py` of `kalkune-16` makes the models. `tools/sacks.mjs` takes pictures of the models, `tools/works.mjs` pictures of walls, and with `--frames` the time of a frame.
 
 ## The turrets

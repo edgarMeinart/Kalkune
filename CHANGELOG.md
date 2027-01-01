@@ -9,6 +9,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 - The map lives: crows fly up before who comes and betray him, a cat and a dog run away, a radio draws the dead, a bottle of gas burns and bursts, a well heals. Laundry, leaves and newspapers move in the wind, chimneys smoke, and 23 letters and photographs tell who lived there. [Details](changelog/2027-01-01-life-of-the-map.md)
 - The eight new guns have their own models, hands and reloads: the bolt and the single rounds of the Mosin rifle, the clip of the СКС, the open barrels of the ТОЗ-34, the drum, the pan, six grenades. [Details](changelog/2027-01-01-gun-models.md)
 - For developers: `tools/views.mjs` takes pictures without the gun and the HUD, and it shows own tiles on the published page. [Details](changelog/2027-01-01-views-tool.md)
+- When the dead come, a rifleman of a squad goes to the machine gun of a nest at his strongpoint and fires it. Press the use key to take it from him. From far a nest is one light mesh. [Details](changelog/2027-01-01-squad-at-the-nest.md)
 - In the first seconds after you join, each zombie moves its legs, and it gets its own body when the models arrive. [Details](changelog/2027-01-01-stand-in-zombies.md)
 - The walls and fences round the player are there before he walks, also on a slow computer; the rest of the town comes sooner. [Details](changelog/2027-01-01-walls-first.md)
 - Leaves fall also at the pond and in rain, more roof edges drip, and dust shines only where the sun comes in. [Details](changelog/2027-01-01-air.md)

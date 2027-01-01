@@ -532,11 +532,11 @@ func _look_ahead(n: Survivor, w: Work, delta: float) -> void:
 		n.held = 0.0
 
 
-## A wall of the squads: the server leads round it.
+## A wall of the squads, or the nest to whose gun he goes: the server leads round it.
 func _own_piece(body: Object) -> bool:
 	var works := _world.module(&"works")
 	var p: Object = works.pieces.get(body.get_meta("work", 0)) if works else null
-	return p != null and p.own == 2
+	return p != null and (p.own == 2 or p.kind == WorksLayout.NEST)
 
 
 func stats() -> Dictionary:
