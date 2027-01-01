@@ -430,7 +430,7 @@ func test_many_shots_at_one_time_do_not_clip() -> bool:
 	sides = _sides(s.tape(false))
 	var peak := maxf(_peak(sides[0]), _peak(sides[1]))
 	var cut := _cut(sides)
-	t.check(peak > 0.5 and peak <= db_to_linear(GodotSound.CEILING) + 1e-3 and cut <= 64, "16 own rifles at one time: the highest sample is %.3f, the limit is %.3f; it cut %d samples of %d" % [peak, db_to_linear(GodotSound.CEILING), cut, 2 * sides[0].size()])
+	t.check(peak > 0.5 and peak <= db_to_linear(GodotSound.CEILING) + 1e-3 and cut == 0, "16 own rifles at one time: the highest sample is %.3f, the limit is %.3f; it cut %d samples of %d" % [peak, db_to_linear(GodotSound.CEILING), cut, 2 * sides[0].size()])
 	print("sound: 16 own rifles at one time: the highest sample %.3f, %d of %d samples at the hard limit" % [peak, cut, 2 * sides[0].size()])
 	_quiet()
 	return true
