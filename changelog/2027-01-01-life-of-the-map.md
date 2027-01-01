@@ -21,7 +21,7 @@ The map moves now, also where nobody fights. What counts in a fight is the same 
 ## For the eye and the ear
 
 - Laundry hangs between two posts and takes the wind.
-- 23 letters, school books and photographs lie in the houses and yards. Each one tells of the people who lived there, in three languages. The sheet says how many of them the player found.
+- 24 letters, school books and photographs lie in the houses and yards. Each one tells of the people who lived there, in three languages. The sheet says how many of them the player found.
 - Smoke stands over some chimneys in the morning and in the evening. Behind some windows a television flickers. Some street lamps are worn and drop out.
 - Dry leaves and some newspapers lie round the player, and a gust lifts them.
 
@@ -31,7 +31,7 @@ The map moves now, also where nobody fights. What counts in a fight is the same 
 
 ## How
 
-- The module `game/life/` (`docs/modules.md`, "The life of the map"). `tools/life_places.mjs` found the places with rays in the real world: 261 of them round 21 strongpoints.
+- The module `game/life/` (`docs/modules.md`, "The life of the map"). `tools/life_places.mjs` found the places with rays in the real world: 338 of them round all 29 strongpoints.
 - New models `life_props.glb` and `life_animals.glb` (kalkune-16, `blender/build_life_props.py` and `build_life_animals.py`). They have the shader of the other models, so the page makes no new program.
 - The server part is `src/game/life.rs` of `kalkune-16-server`. With an older server the crows, the animals, the radios, the bottles, the wells and the swings do not show. An older page ignores the new messages.
 
@@ -42,4 +42,4 @@ The map moves now, also where nobody fights. What counts in a fight is the same 
 
 ## Limits
 
-- The places of 8 strongpoints in the west are not there yet.
+- A village without houses near its strongpoint (Ziedoņi, Jeruzāleme) has few of these things.

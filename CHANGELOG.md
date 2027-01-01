@@ -4,7 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
-- The map lives: crows fly up before who comes and betray him, a cat and a dog run away, a radio draws the dead, a bottle of gas burns and bursts, a well heals. Laundry, leaves and newspapers move in the wind, chimneys smoke, and 23 letters and photographs tell who lived there. [Details](changelog/2027-01-01-life-of-the-map.md)
+- The map lives: crows fly up before who comes and betray him, a cat and a dog run away, a radio draws the dead, a bottle of gas burns and bursts, a well heals. Laundry, leaves and newspapers move in the wind, chimneys smoke, and 24 letters and photographs tell who lived there. [Details](changelog/2027-01-01-life-of-the-map.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 - The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
 - The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)
