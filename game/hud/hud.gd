@@ -990,6 +990,8 @@ static func cause(w: int) -> Dictionary:
 		return {"icon": "gr%d" % (w - 210)}
 	if w in [213, 214]:
 		return {"icon": "claymore" if w == 213 else "strike"}
+	if w == 216:      # a bottle of gas
+		return {"icon": "fire2"}
 	if w < Arsenal.guns.size():
 		return {"gun": w}
 	return {"icon": {100: "kpvt", 101: "pkt", 103: "kpvt", DROWNED: "water", 200: "boom"}.get(w, "car")}

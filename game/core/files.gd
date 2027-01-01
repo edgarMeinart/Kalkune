@@ -25,7 +25,7 @@ const JOIN_FILES: Dictionary[StringName, Array] = {
 	&"guns": ["flat models/weapons_more.glb", "flat models/arsenal.glb"], &"trees": ["sharp models/trees.glb"], &"btr": ["flat models/btr.glb"],
 	&"gear": ["flat models/gear.glb", "flat models/field_kit.glb", "flat models/job_kit.glb"], &"city": ["tile city"]}
 const HORDE: Array[StringName] = [&"voices", &"rigs"]      ## also in a fight
-const REST: Array[StringName] = [&"soil"]
+const REST: Array[StringName] = [&"soil", &"life"]
 const LOOK_AGAIN := 0.5         ## s
 
 static var waits := OS.has_feature("web")      ## without a page the files are on the disk: each module takes them in its `setup`
