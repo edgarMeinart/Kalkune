@@ -33,16 +33,16 @@ const SCENES = {
   async crows() {
     for (const n of [0, 1, 2]) {
       const r = find('crows', n);
-      await stand(r, 27, 0.7, 0.3);
+      await stand(r, 34, 0.7, 0.3);
       await near(async () => (await state()).shown.crows > n);
       await Bun.sleep(2500);
       await shot(`crows-${n}-sit`);
     }
-    const r = find('crows', 0), a = await stand(r, 24, 0.7, 0.5);
+    const r = find('crows', o.sector === 'home' ? 1 : 0), a = await stand(r, 24, 0.7, 0.5);
     await Bun.sleep(1500);
     console.log('before he walks:', JSON.stringify((await state()).states));
     for (let k = 0; k < 16; k++) { await ask(`player.place(Vector3(${a[0] + (r.p[0] - a[0]) * k * 0.05}, ${a[1] + 0.05}, ${a[2] + (r.p[2] - a[2]) * k * 0.05}), player.yaw)`); await Bun.sleep(250); if ((await state()).states[r.i] === 1) { console.log('they fly up at', (24 * (1 - k * 0.05)).toFixed(1), 'm'); break; } }
-    await ask('player.set("pitch", 0.45)');
+    await ask('player.set("pitch", 0.3)');
     for (const t of [1, 2, 3]) { await Bun.sleep(600); await shot(`crows-up-${t}`); }
   },
   async animals() {
@@ -58,8 +58,12 @@ const SCENES = {
   },
   async gas() {
     const r = find('gas'); await stand(r, 2.2, 0.5, 0.6); await near(async () => (await state()).shown.gas > 0); await Bun.sleep(1500); await shot('gas');
-    await stand(r, 11, 0.3, 0.55); await Bun.sleep(1200); await game.debug({ shoot: 1 }); await Bun.sleep(900); await shot('gas-burns');
-    await near(async () => (await state()).states[r.i] === 2, 8000); await Bun.sleep(60); await shot('gas-bursts'); await Bun.sleep(5000); await shot('gas-after');
+    const a = await stand(r, 9, 0.3, 0.55), o = [a[0], a[1] + 1.6, a[2]], p = [r.p[0], r.p[1] + 0.5, r.p[2]], l = Math.hypot(...p.map((v, i) => v - o[i]));
+    await Bun.sleep(1500);
+    await game.debug({ send: { t: 'fire', w: 1, o, d: p.map((v, i) => (v - o[i]) / l), s: 77001 } }); await game.debug({ send: { t: 'land', s: 77001, p, g: [] } });
+    await near(async () => (await state()).states[r.i] === 1, 4000); await Bun.sleep(700); await shot('gas-burns');
+    while ((await state()).states[r.i] === 1) await Bun.sleep(30);
+    await Bun.sleep(40); await shot('gas-bursts'); await Bun.sleep(250); await shot('gas-bursts-2'); await Bun.sleep(5000); await shot('gas-after');
   },
   async radio() {
     const r = find('radio'); await stand(r, 1.1, 0.3, 0.1); await near(async () => (await state()).shown.radio > 0); await Bun.sleep(1200); await shot('radio');
@@ -76,16 +80,10 @@ const SCENES = {
     for (const n of [0, 2]) { const r = find('note', n); await stand(r, 0.8, 0.5, 0, r.p[1] - 0.75); await near(async () => (await state()).shown.note > 0); await Bun.sleep(1500); await shot(`note-${n}`); await ask(`module("life").page.show_note(module("life").places[${r.i}])`); await Bun.sleep(400); await shot(`note-${n}-read`); }
   },
   async smoke() { await sky(17.2); const r = find('smoke'); if (!r) return; await stand(r, 30, 0.4, 1); await near(async () => (await state()).shown.smoke > 0); await Bun.sleep(9000); await shot('smoke'); },
-  /** The pictures of the old photographs (game/life/art): then `magick x.png -resize 900x600^ -gravity center -extent 900x600 -colorspace Gray …`. */
-  async photos() {
-    for (const [name, x, z, yaw, pitch, up] of [['yard', 32, -44, 3.3, 0.16, 0], ['manor', -160, -232, 0.82, 0.06, 0.5], ['brick', 5, -430, -0.7, 0.08, 1], ['mill', 772, -760, -0.75, 0.0, 1], ['lake', 1740, 62, -1.1, -0.06, 1]]) {
-      await sky(13, 'cloudy');
-      await game.debug({ place: [x, 60, z, yaw, pitch] }); await Bun.sleep(1500);
-      await near(async () => (await ask('module("territory").settled()')) === 'true', 90000); await Bun.sleep(6000);
-      const y = Number(await ask(`module("territory").ground(${x}, ${z})`)); await game.debug({ place: [x, y + up, z, yaw, pitch] }); await Bun.sleep(900); await shot(`photo-${name}`);
-    }
+  async night() {
+    await sky(20.4);
+    for (const [n, x, z, yaw] of [[1, 30, -40, 3.0], [2, 60, 30, 1.9], [3, -20, -34, 4.2]]) { const y = Number(await ask(`module("territory").ground(${x}, ${z})`)); await game.debug({ place: [x, y + 0.05, z, yaw, 0.12] }); await Bun.sleep(6000); await shot(`night-${n}`); await Bun.sleep(900); await shot(`night-${n}b`); }
   },
-  async night() { await sky(20.4); const r = find('swing') ?? find('well'); await stand(r, 14, 2, 3); await Bun.sleep(5000); for (const t of [1, 2, 3]) { await shot(`night-${t}`); await Bun.sleep(700); } },
 };
 try {
   await near(() => ask('1').then(() => true), 600000);
