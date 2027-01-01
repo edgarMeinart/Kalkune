@@ -220,7 +220,7 @@ func fired(id: int, w: int) -> void:
 		return
 	p.actor.fire()
 	var vehicles := _world.module(&"vehicles")
-	if p.lean and p.seat and vehicles and vehicles.kind(p.seat.c) == 1:
+	if p.lean and p.seat and vehicles and vehicles.armoured(p.seat.c):
 		vehicles.port_shot(p.seat.c, false, Guns.effect(w, p.mods_of(w)).quiet)
 	var fx := _world.module(&"fx")
 	if fx and p.actor.visible:
@@ -1014,7 +1014,7 @@ func _move(p: RemotePlayer, delta: float) -> void:
 		p.walker.move(p.position, delta, p.crouched or p.prone)
 	# in the closed hull of a BTR nobody sees him from afar
 	var vehicles := _world.module(&"vehicles")
-	var hull: bool = p.seat and vehicles and vehicles.kind(p.seat.c) != 0
+	var hull: bool = p.seat and vehicles and vehicles.armoured(p.seat.c)
 	if hull and p.seat.c != _own_seat.get("c", -1) and p.position.distance_to(_view.eye) > 12.0:
 		p.actor.visible = false
 	p.tag.visible = p.actor.visible and not hull

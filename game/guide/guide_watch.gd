@@ -148,7 +148,7 @@ func wants(id: String, far: float) -> bool:
 			var seats := _vehicle()
 			if seats == null or seats.v == null or seats.boarding() or seats.lean:
 				return false
-			return seats.v.kind.ports.has(seats.s) if seats.crew() else VehicleSeats.LEAN_SIDE.has(seats.s) and far < 80.0
+			return seats.v.kind.ports.has(seats.s) if seats.crew() else seats.v.kind.leans.has(seats.s) and far < 80.0
 	if not on_foot:
 		return false
 	match id:

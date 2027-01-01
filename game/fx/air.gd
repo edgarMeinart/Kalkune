@@ -10,8 +10,11 @@ const EDGES := 26                  ## places that drip
 const EDGE_R := 13.0
 const EDGE_TOP := 24.0             ## m over the feet
 const DRY_UP := 0.45               ## the wetness at which the last drop falls
-const LEAF_R := 26.0
+const LEAF_R := 38.0
 const LEAVES: Array[int] = [0xb8791f, 0xa35a17, 0xc99a35, 0x7d4a1c, 0x8f3417, 0xa88a3a]
+const SHADE_R := 55.0              ## a tree so far away can take the sun from a window
+const WILLOW := 4                  ## one of them at each 4th corner of the shore, so high over the water
+const WILLOW_UP := 7.5
 const COLD := 0.75                 ## the breath shows by night, at dawn and in wet weather
 const BREATH_S := 3.4
 const BREATH_FAR := 22.0
@@ -20,14 +23,15 @@ const MOTE_R := 4.5
 
 var world: World
 var fx: Node
-var _near: FxParticles             ## splashes, drops, leaves, breath
+var _near: FxParticles             ## drops, leaves, breath
+var _rain: FxParticles             ## splashes: so many that they have their own ring, else they push the leaves out
 var _shine: FxParticles            ## dust in the sun
 var _haze: FxParticles             ## patches of fog
 var _edges: Array[Dictionary] = []       ## {at, next, floor}
 var _due := {"splash": 0.0, "leaf": 0.0, "mote": 0.0, "fog": 0.0}
 var _edge_in := 0.0
 var _trees_in := 0.0
-var _trees: Array = []
+var _trees: Array[Vector4] = []    ## the middle of each crown near the player, and its radius
 var _breath: Dictionary[int, float] = {}       ## a player, −1 = the own one: s to his next breath
 var _gust := 0.0
 var _inside := false
@@ -36,20 +40,26 @@ var _inside := false
 func _init(game: World, effects: Node, atlas: Texture2D, volumes: Texture2D) -> void:
 	world = game
 	fx = effects
-	_near = FxParticles.new(1100, FxParticles.Look.MIX, atlas, volumes)
+	_near = FxParticles.new(900, FxParticles.Look.MIX, atlas, volumes)
+	_rain = FxParticles.new(360, FxParticles.Look.MIX, atlas, volumes)
 	_shine = FxParticles.new(420, FxParticles.Look.ADD, atlas, volumes)
 	_haze = FxParticles.new(90, FxParticles.Look.SMOKE, atlas, volumes)
-	for set_: FxParticles in [_near, _shine, _haze]:
+	for set_: FxParticles in [_near, _rain, _shine, _haze]:
 		add_child(set_)
 
 
 func clear() -> void:
-	for set_: FxParticles in [_near, _shine, _haze]:
+	for set_: FxParticles in [_near, _rain, _shine, _haze]:
 		set_.clear()
 
 
+## For the tools: what there is now.
+func told() -> String:
+	return "%d places that drip, %d trees, %d particles near, %d in the sun, %d of fog, gust %.2f%s" % [_edges.size(), _trees.size(), _near._used + _rain._used, _shine._used, _haze._used, _gust, ", under a roof" if _inside else ""]
+
+
 func step(dt: float, light: Color, wind: Vector3) -> void:
-	for set_: FxParticles in [_near, _shine, _haze]:
+	for set_: FxParticles in [_near, _rain, _shine, _haze]:
 		set_.step(dt, light, wind)
 	var environment := world.module(&"environment")
 	if environment == null or environment.rests():
@@ -117,11 +127,11 @@ func _splashes(dt: float, eye: Vector3, rain: float) -> void:
 		if hit and hit.normal.y > 0.5:
 			_splash(hit.position, randf_range(0.07, 0.17))
 			if i % 6 == 0:      # the fine spray over it
-				_near.add(hit.position + Vector3.UP * 0.06, fx.wind() * 0.5, 0.7, 0.25, 0.8, _tint(0xb4bec4), 0.0, FxModule.SMOKE_BOOK, Vector3(1.0, 0.0, 0.0), Color(randf() * 0.6, 0.0, FxParticles.FOREVER, 0.1))
+				_rain.add(hit.position + Vector3.UP * 0.06, fx.wind() * 0.5, 0.7, 0.25, 0.8, _tint(0xb4bec4), 0.0, FxModule.SMOKE_BOOK, Vector3(1.0, 0.0, 0.0), Color(randf() * 0.6, 0.0, FxParticles.FOREVER, 0.1))
 
 
 func _splash(at: Vector3, size: float) -> void:
-	_near.add(at + Vector3.UP * size * 0.32, Vector3.ZERO, randf_range(0.14, 0.24), size * 0.45, size, _tint(0xdde6ea, 1.9), 0.0, FxModule.SPLASH, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 0.6))
+	_rain.add(at + Vector3.UP * size * 0.32, Vector3.ZERO, randf_range(0.14, 0.24), size * 0.45, size, _tint(0xdde6ea, 1.9), 0.0, FxModule.SPLASH, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 0.6))
 
 
 ## A roof near the player gets one more place that drips.
@@ -159,7 +169,7 @@ func _drips(dt: float, eye: Vector3, rain: float, wet: float) -> void:
 	_edge_in -= dt
 	if _edge_in <= 0.0:
 		_edge_in = 0.07
-		if _edges.size() < EDGES:
+		for i in 3 if _edges.size() < EDGES else 0:
 			_look_for_edge(eye)
 		for i in range(_edges.size() - 1, -1, -1):
 			if _edges[i].at.distance_to(eye) > EDGE_R + EDGE_TOP * 0.5:
@@ -186,25 +196,21 @@ func _fall(dt: float, eye: Vector3, wind: Vector3) -> void:
 	_trees_in -= dt
 	if _trees_in <= 0.0:
 		_trees_in = 2.0
-		_trees.clear()
-		var plants := world.module(&"plants")
-		if plants and plants.get("trees") and not _inside:
-			for t: Object in plants.trees.near(eye.x, eye.z, LEAF_R):
-				if not t.down and not plants.trees.conifer(t):
-					_trees.append([t, plants.trees.crown(t)])
-	if _trees.is_empty():
+		_look_for_trees(eye)
+	if _trees.is_empty() or _inside:
 		return
-	for i in _times("leaf", (4.0 + 16.0 * _gust * wind.length()) * minf(1.0, _trees.size() / 3.0), dt):
-		var row: Array = _trees.pick_random()
-		var t: Object = row[0]
-		if not is_instance_valid(t):
-			continue
-		var a := randf() * TAU
-		var p: Vector3 = t.point(row[1].y) + Vector3(cos(a), randf_range(-0.5, 0.5), sin(a)) * row[1].x * 0.9
-		var ground := world.ray(p, p - Vector3.UP * 30.0, Site.LAYER_WORLD)
-		if ground.is_empty():
-			continue
-		_leaf(p, wind * randf_range(0.6, 1.3) * (0.5 + _gust), ground.position.y + 0.015)
+	for i in _times("leaf", (10.0 + 36.0 * _gust * wind.length()) * minf(1.0, _trees.size() / 3.0), dt):
+		var crown := _trees[0]
+		for k in 3:      # most of them from the near trees: a leaf 30 m away is 2 pixels
+			var other := _trees.pick_random() as Vector4
+			if k == 0 or Vector2(other.x - eye.x, other.z - eye.z).length() < Vector2(crown.x - eye.x, crown.z - eye.z).length():
+				crown = other
+		if crown.w > 0.0:      # below 0: a conifer
+			var a := randf() * TAU
+			var p := Vector3(crown.x + cos(a) * crown.w * 0.9, crown.y + randf_range(-0.5, 0.5) * crown.w, crown.z + sin(a) * crown.w * 0.9)
+			var ground := world.ray(p, p - Vector3.UP * 30.0, Site.LAYER_WORLD)
+			if ground:
+				_leaf(p, wind * randf_range(0.6, 1.3) * (0.5 + _gust), ground.position.y + 0.015)
 	# a gust lifts some of those that lie
 	if _gust > 0.8 and randf() < dt * 1.6:
 		var p := _spot(eye, 10.0)
@@ -214,12 +220,30 @@ func _fall(dt: float, eye: Vector3, wind: Vector3) -> void:
 				_leaf(ground.position + Vector3(randf_range(-0.7, 0.7), 0.05, randf_range(-0.7, 0.7)), wind * randf_range(1.2, 2.2) + Vector3.UP * randf_range(0.5, 1.4), ground.position.y + 0.015)
 
 
+func _look_for_trees(eye: Vector3) -> void:
+	_trees.clear()
+	var far := SHADE_R if _inside else LEAF_R
+	var plants := world.module(&"plants")
+	if plants and plants.get("trees"):
+		for t: Object in plants.trees.near(eye.x, eye.z, far):
+			if not t.down:
+				var crown: Vector2 = plants.trees.crown(t)
+				var at: Vector3 = t.point(crown.y)
+				_trees.append(Vector4(at.x, at.y, at.z, -crown.x if plants.trees.conifer(t) else crown.x))
+	# the willows round the pond are one model
+	var ring: Array = world.meta.get("pond", {}).get("poly", [])
+	for i in range(0, ring.size(), WILLOW):
+		var at := Vector3(ring[i][0], float(world.meta.pond.water) + WILLOW_UP, ring[i][1])
+		if at.distance_to(eye) < far:
+			_trees.append(Vector4(at.x, at.y, at.z, 3.5))
+
+
 func _leaf(p: Vector3, v: Vector3, lies_at: float) -> void:
 	const DRAG := 1.4
 	const FALL := 0.12
 	var lies := FxParticles.landing(v.y, maxf(0.0, p.y - lies_at), DRAG, FALL)
 	# the air carries it: without drag in the sum its way would end at once, so the wind is in its start speed
-	_near.add(p, Vector3(v.x * DRAG * minf(lies, 3.0), v.y, v.z * DRAG * minf(lies, 3.0)), lies + randf_range(3.0, 7.0), 0.1, 0.1, _tint(LEAVES.pick_random(), 1.6), 0.0, FxModule.LEAF | FxParticles.HOLD,
+	_near.add(p, Vector3(v.x * DRAG * minf(lies, 3.0), v.y, v.z * DRAG * minf(lies, 3.0)), lies + randf_range(3.0, 7.0), 0.11, 0.11, _tint(LEAVES.pick_random(), 1.6), 0.0, FxModule.LEAF | FxParticles.HOLD,
 		Vector3(DRAG, FALL, 0.0), Color(randf() * TAU, randf_range(-2.5, 2.5), lies, 1.0))
 
 
@@ -275,9 +299,17 @@ func _motes(dt: float, eye: Vector3, environment: Node) -> void:
 	var color: Color = environment.sun.light_color.srgb_to_linear() * environment.sun.light_energy
 	for i in _times("mote", MOTES * 6.0, dt):
 		var p := eye + _ahead() * 1.6 + Vector3(randf_range(-1, 1), randf_range(-0.5, 0.45), randf_range(-1, 1)) * MOTE_R
-		if world.ray(p, p + sun * 60.0, Site.LAYER_WORLD) or world.ray(eye, p, Site.LAYER_WORLD):
+		if p.distance_to(eye) < 0.8 or _in_a_crown(p, sun) or world.ray(p, p + sun * 60.0, Site.LAYER_WORLD) or world.ray(eye, p, Site.LAYER_WORLD):
 			continue
 		var drift := Vector3(randf_range(-1, 1), randf_range(-0.6, 0.5), randf_range(-1, 1)) * 0.045
-		_shine.add(p, drift, randf_range(3.0, 6.0), 0.009, 0.009, FxParticles.pack(color * 1.6), 0.0, FxModule.GLOW | FxParticles.BREATHES, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 1.0))
+		_shine.add(p, drift, randf_range(3.0, 6.0), 0.005, 0.005, FxParticles.pack(color * 1.4), 0.0, FxModule.GLOW | FxParticles.BREATHES, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 1.0))
 		if i % 2 == 0:
 			_shine.add(p, drift * 0.3, randf_range(2.5, 4.0), 0.5, 0.6, FxParticles.pack(color * 0.03), 0.0, FxModule.GLOW | FxParticles.BREATHES, Vector3.ZERO, Color(0.0, 0.0, FxParticles.FOREVER, 1.0))
+
+
+## A crown stands between `p` and the sun.
+func _in_a_crown(p: Vector3, sun: Vector3) -> bool:
+	for c in _trees:
+		if World.off_the_way(Vector3(c.x, c.y, c.z), p, sun, 70.0) < c.w * c.w * 0.7:
+			return true
+	return false

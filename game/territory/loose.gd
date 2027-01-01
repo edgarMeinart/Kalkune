@@ -223,7 +223,7 @@ func _make_solid() -> void:
 func restore(l: TownThings.Layer) -> void:
 	for id: int in poses:
 		var n := _things._index(l, id)
-		if n < 0 or props.has(id):
+		if n < 0 or props.has(id) or _things._hidden.has(id):
 			continue
 		var p := _take(l, n)
 		if _left.has(id):
@@ -364,7 +364,7 @@ func drive(car: Vector2, y: float, side: Vector2, velocity: Vector3, kind: Vehic
 		velocity.z -= way.y * loss
 		spin += (arm.y * -way.x + arm.x * way.y) * loss * kind.mass / kind.inertia.y
 		var middle := p.body.transform * p.body.center_of_mass
-		var place := Vector3(car.x + arm.x, clampf(y + BUMPER[kind.id], middle.y - 0.4, middle.y + 0.1), car.y + arm.y)
+		var place := Vector3(car.x + arm.x, clampf(y + kind.bumper_y, middle.y - 0.4, middle.y + 0.1), car.y + arm.y)
 		p.body.apply_impulse(Vector3(way.x * j, minf(HOP, 0.35 * j), way.y * j), place - p.body.transform.origin)
 		if into > 1.0:
 			_noise(p, into, place)
@@ -373,7 +373,6 @@ func drive(car: Vector2, y: float, side: Vector2, velocity: Vector3, kind: Vehic
 
 const LOW := 0.15                  ## m over the ground: what is lower goes under a vehicle
 const LEAST := 0.02                ## m/s
-const BUMPER: Array[float] = [0.5, 0.9]
 
 
 ## An explosion of this page.
@@ -462,7 +461,7 @@ func take(rows: Array, at_once := false) -> void:
 		var p: Prop = props.get(id)
 		if p == null:
 			var at := _things._find(id)
-			if at.is_empty() or int((at[0] as TownThings.Layer).rows[at[1] * 14 + 1]) != TownThings.LOOSE:
+			if at.is_empty() or _things._hidden.has(id) or int((at[0] as TownThings.Layer).rows[at[1] * 14 + 1]) != TownThings.LOOSE:
 				poses[id] = to
 				continue
 			p = _take(at[0], at[1])

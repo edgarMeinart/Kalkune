@@ -48,6 +48,82 @@ ar_5.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm So
 ar_mid_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_24P.wav)
 ar_mid_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_24P.wav)
 ar_mid_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_24P.wav)
+boss_brute_charge_1.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_charge_2.ogg   CC0 1.0       Breviceps, "Dragon: Several roars, growls and snarls", https://freesound.org/s/479380/
+boss_brute_death.ogg      CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+boss_brute_death.ogg      CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_death.ogg      CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_death.ogg      CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_hurt_1.ogg     CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_hurt_2.ogg     CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_hurt_3.ogg     CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_hurt_4.ogg     CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_1.ogg     CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_1.ogg     CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_roar_2.ogg     CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_2.ogg     CC0 1.0       schots, "Angry tiger.wav", https://freesound.org/s/439280/
+boss_brute_roar_3.ogg     CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_3.ogg     CC0 1.0       NicknameLarry, "Monster Roar", https://freesound.org/s/487513/
+boss_brute_slam_1.ogg     CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+boss_brute_slam_1.ogg     CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_slam_1.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_slam_1.ogg     CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_slam_2.ogg     CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+boss_brute_slam_2.ogg     CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_slam_2.ogg     CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_slam_3.ogg     CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+boss_brute_slam_3.ogg     CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_slam_3.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_slam_3.ogg     CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_step_1.ogg     CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
+boss_brute_step_1.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_step_2.ogg     CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
+boss_brute_step_2.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_step_3.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_step_3.ogg     CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_step_4.ogg     CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_step_4.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_glutton_death.ogg    CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+boss_glutton_death.ogg    CC0 1.0       clif_creates, "Blood Gush / Spray", https://freesound.org/s/345985/
+boss_glutton_death.ogg    CC0 1.0       Podsburgh, "Vomiting on the ground - Remixed", https://freesound.org/s/370710/
+boss_glutton_death.ogg    CC0 1.0       DylanTheFish, "Monster Growl.wav", https://freesound.org/s/449820/
+boss_glutton_death.ogg    CC0 1.0       EricsSoundschmiede, "Gore Bursting horror body tear disrupt break", https://freesound.org/s/494688/
+boss_glutton_death.ogg    CC0 1.0       Alejandrodiaz17, "Monster Belching", https://freesound.org/s/547026/
+boss_glutton_death.ogg    CC0 1.0       SamanthaCastleberry, "Long intense stomach growl 10", https://freesound.org/s/696405/
+boss_glutton_hurt_1.ogg   CC0 1.0       Breviceps, "Zombie gargles", https://freesound.org/s/445983/
+boss_glutton_hurt_2.ogg   CC0 1.0       Framefive, "Burp_monster.wav", https://freesound.org/s/142932/
+boss_glutton_hurt_2.ogg   CC0 1.0       EricsSoundschmiede, "Burp Monster Zombie groan moan", https://freesound.org/s/463721/
+boss_glutton_hurt_3.ogg   CC0 1.0       Zeemilo, "Gurgling.wav", https://freesound.org/s/452377/
+boss_glutton_hurt_3.ogg   CC0 1.0       lendrick, "growl6.wav", https://freesound.org/s/77637/
+boss_glutton_idle_1.ogg   CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+boss_glutton_idle_1.ogg   CC0 1.0       Alejandrodiaz17, "Monster Belching", https://freesound.org/s/547026/
+boss_glutton_idle_1.ogg   CC0 1.0       SamanthaCastleberry, "Long intense stomach growl 10", https://freesound.org/s/696405/
+boss_glutton_idle_2.ogg   CC0 1.0       Framefive, "Burp_monster.wav", https://freesound.org/s/142932/
+boss_glutton_idle_2.ogg   CC0 1.0       Zeemilo, "Gurgling.wav", https://freesound.org/s/452377/
+boss_glutton_idle_3.ogg   CC0 1.0       SamanthaCastleberry, "Long intense stomach growl 10", https://freesound.org/s/696405/
+boss_glutton_idle_3.ogg   CC0 1.0       DeqstersLab, "Monster Guttural Growl, Dry", https://freesound.org/s/734900/
+boss_glutton_idle_4.ogg   CC0 1.0       rubberduck9999, "slimy burp", https://freesound.org/s/672941/
+boss_glutton_idle_4.ogg   CC0 1.0       Ben_0815, "Gargling Throat Cut", https://freesound.org/s/868793/
+boss_glutton_spit_1.ogg   CC0 1.0       KirbyTheSoundingMan, "vomit sound effect.wav", https://freesound.org/s/672378/
+boss_glutton_spit_1.ogg   CC0 1.0       rubberduck9999, "gross monster spitting / belching effect 01", https://freesound.org/s/676316/
+boss_glutton_spit_2.ogg   CC0 1.0       Podsburgh, "Vomiting on the ground - Remixed", https://freesound.org/s/370710/
+boss_glutton_spit_2.ogg   CC0 1.0       KirbyTheSoundingMan, "vomit sound effect.wav", https://freesound.org/s/672378/
+boss_glutton_spit_3.ogg   CC0 1.0       arnaump, "vomit.wav", https://freesound.org/s/232540/
+boss_glutton_spit_3.ogg   CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+boss_siren_death.ogg      CC0 1.0       AlucardsBride, "crying woman.wav", https://freesound.org/s/172738/
+boss_siren_death.ogg      CC0 1.0       mvVoiceActing, "Witch Death", https://freesound.org/s/218193/
+boss_siren_death.ogg      CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+boss_siren_hurt_1.ogg     CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+boss_siren_hurt_2.ogg     CC0 1.0       doctorsex, "burstscream.mp3", https://freesound.org/s/699909/
+boss_siren_hurt_3.ogg     CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+boss_siren_scream_1.ogg   CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+boss_siren_scream_1.ogg   CC0 1.0       doctorsex, "long scream.mp3", https://freesound.org/s/699908/
+boss_siren_scream_2.ogg   CC0 1.0       RaspberryTickle, "Some Weird Screams", https://freesound.org/s/234046/
+boss_siren_scream_2.ogg   CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+boss_siren_scream_3.ogg   CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+boss_siren_scream_3.ogg   CC0 1.0       courtneyeck, "Woman Scream Distorted", https://freesound.org/s/673427/
+boss_siren_weep_loop.ogg  CC0 1.0       AlucardsBride, "crying woman.wav", https://freesound.org/s/172738/
+boss_siren_weep_loop.ogg  CC0 1.0       purplereptar, "Woman Crying.wav", https://freesound.org/s/449439/
 broom_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
 broom_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
 broom_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_17P.wav)
@@ -63,6 +139,31 @@ dirt_rain_1.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falli
 dirt_rain_2.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
 dirt_rain_3.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
 dirt_rain_4.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+door_close_1.ogg          CC0 1.0       SignatureSoundsOrg, "Door_Close_2", https://freesound.org/s/873019/
+door_close_2.ogg          CC0 1.0       SignatureSoundsOrg, "Door_Close_3", https://freesound.org/s/873020/
+door_close_3.ogg          CC0 1.0       SignatureSoundsOrg, "Door_Close_4", https://freesound.org/s/873021/
+door_close_4.ogg          CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+door_creak_1.ogg          CC BY 3.0     coosemek, "Door Creak", https://freesound.org/s/460542/
+door_creak_2.ogg          CC0 1.0       o_ciz, "Door_wood_creak_1.wav", https://freesound.org/s/475485/
+door_creak_3.ogg          CC BY 4.0     Wavewire, "WoodDoor_Creak_04", https://freesound.org/s/813653/
+door_flat_close_1.ogg     CC0 1.0       SignatureSoundsOrg, "Door_Close_2", https://freesound.org/s/873019/
+door_flat_close_2.ogg     CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+door_flat_open_1.ogg      CC0 1.0       o_ciz, "Door_wood_creak_1.wav", https://freesound.org/s/475485/
+door_flat_open_1.ogg      CC0 1.0       treesound1951, "door_lock, closing_the_door, lock, door, keys", https://freesound.org/s/784468/
+door_flat_open_2.ogg      CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+door_flat_open_2.ogg      CC BY 3.0     coosemek, "Door Creak", https://freesound.org/s/460542/
+door_open_1.ogg           CC BY 4.0     Wavewire, "WoodDoor_Creak_04", https://freesound.org/s/813653/
+door_open_1.ogg           CC0 1.0       SignatureSoundsOrg, "Door_Unlatch_1", https://freesound.org/s/872999/
+door_open_2.ogg           CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+door_open_3.ogg           CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+door_open_4.ogg           CC0 1.0       o_ciz, "Door_wood_creak_1.wav", https://freesound.org/s/475485/
+door_open_4.ogg           CC0 1.0       SignatureSoundsOrg, "Door_Unlatch_1", https://freesound.org/s/872999/
+door_steel_close_1.ogg    CC BY 4.0     IndianaParkWars, "Stairwell Sounds.mp3", https://freesound.org/s/368565/
+door_steel_close_2.ogg    CC0 1.0       jakobhandersen, "Unlock and lock door on hallway.wav", https://freesound.org/s/434770/
+door_steel_open_1.ogg     CC0 1.0       jakobhandersen, "Unlock and lock door on hallway.wav", https://freesound.org/s/434770/
+door_steel_open_1.ogg     CC0 1.0       o_ciz, "Door_wood_creak_1.wav", https://freesound.org/s/475485/
+door_steel_open_2.ogg     CC BY 4.0     IndianaParkWars, "Stairwell Sounds.mp3", https://freesound.org/s/368565/
+door_steel_open_2.ogg     CC BY 3.0     coosemek, "Door Creak", https://freesound.org/s/460542/
 dp27_1.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
 dp27_1.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
 dp27_2.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
@@ -103,6 +204,62 @@ explosion_far_2.ogg       CC0 1.0       qubodup, "Explosion and Shockwave 2", ht
 explosion_far_3.ogg       CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
 explosion_far_4.ogg       CC0 1.0       Kostrava, "distant explosions", https://freesound.org/s/320788/
 explosion_far_5.ogg       CC0 1.0       wyskoj, "Heavy explosion in forest debris tree falling.flac", https://freesound.org/s/530163/
+flat_argue_1.ogg          CC0 1.0       ShaharDavis, "neighbors shouting", https://freesound.org/s/740207/
+flat_argue_2.ogg          CC0 1.0       ShaharDavis, "neighbors shouting", https://freesound.org/s/740207/
+flat_baby_1.ogg           CC BY 4.0     clod111, "baby daughter crying", https://freesound.org/s/803535/
+flat_baby_2.ogg           CC BY 4.0     clod111, "baby daughter crying", https://freesound.org/s/803535/
+flat_baby_3.ogg           CC0 1.0       josephvm, "baby girl crying", https://freesound.org/s/442655/
+flat_cough_1.ogg          CC BY 4.0     joedeshon, "double_cough_01.wav", https://freesound.org/s/266019/
+flat_cough_2.ogg          CC0 1.0       qubodup, "Strong Double Cough", https://freesound.org/s/743360/
+flat_dishes_1.ogg         CC0 1.0       moxobna, "dishes.wav", https://freesound.org/s/33986/
+flat_dishes_2.ogg         CC0 1.0       moxobna, "dishes.wav", https://freesound.org/s/33986/
+flat_dishes_3.ogg         CC0 1.0       moxobna, "dishes.wav", https://freesound.org/s/33986/
+flat_dishes_4.ogg         CC0 1.0       OwlStorm, "Kitchen Dish Clank", https://freesound.org/s/209009/
+flat_dog_1.ogg            CC BY 4.0     Benboncan, "Dog Barking 2.wav", https://freesound.org/s/105088/
+flat_dog_2.ogg            CC BY 4.0     Benboncan, "Dog Barking 2.wav", https://freesound.org/s/105088/
+flat_dog_3.ogg            CC BY 4.0     Benboncan, "Dog Barking 2.wav", https://freesound.org/s/105088/
+flat_door_1.ogg           CC0 1.0       treesound1951, "door_lock, closing_the_door, lock, door, keys", https://freesound.org/s/784468/
+flat_door_1.ogg           CC0 1.0       SignatureSoundsOrg, "Door_Close_2", https://freesound.org/s/873019/
+flat_door_2.ogg           CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+flat_door_2.ogg           CC0 1.0       treesound1951, "door_lock, closing_the_door, lock, door, keys", https://freesound.org/s/784468/
+flat_door_3.ogg           CC0 1.0       kyles, "door wood apartment old door with latch open close uneven push rattle.flac", https://freesound.org/s/451815/
+flat_door_3.ogg           CC0 1.0       treesound1951, "door_lock, closing_the_door, lock, door, keys", https://freesound.org/s/784468/
+flat_flush.ogg            CC BY 4.0     InspectorJ, "Toilet Flush, European, Distant, Lid Up.wav", https://freesound.org/s/404329/
+flat_kids_1.ogg           CC BY 4.0     wjoojoo, "family001.wav", https://freesound.org/s/376394/
+flat_kids_2.ogg           CC BY 4.0     wjoojoo, "family001.wav", https://freesound.org/s/376394/
+flat_kids_3.ogg           CC BY 4.0     wjoojoo, "family001.wav", https://freesound.org/s/376394/
+flat_laugh_1.ogg          CC BY 3.0     Ch0cchi, "SMALL GROUP LAUGHTER.wav", https://freesound.org/s/15294/
+flat_laugh_2.ogg          CC BY 4.0     tim.kahn, "laughter 01.wav", https://freesound.org/s/337001/
+flat_laugh_3.ogg          CC BY 4.0     YleArkisto, "Naurua, ryhmä / Laughter, group of people laughing, increasing, interior", https://freesound.org/s/319492/
+flat_stairs_1.ogg         CC0 1.0       Audio_Opus, "footsteps_stairwell_echo", https://freesound.org/s/888342/
+flat_stairs_2.ogg         CC BY 4.0     IndianaParkWars, "Stairwell Sounds.mp3", https://freesound.org/s/368565/
+flat_stairs_2.ogg         CC0 1.0       Audio_Opus, "footsteps_stairwell_echo", https://freesound.org/s/888342/
+flat_stairs_3.ogg         CC0 1.0       Audio_Opus, "footsteps_stairwell_echo", https://freesound.org/s/888342/
+flat_steps_1.ogg          CC0 1.0       Yuval, "neighbour's footsteps", https://freesound.org/s/210592/
+flat_steps_1.ogg          CC0 1.0       olliehahn12, "Floor Creak 3.wav", https://freesound.org/s/264308/
+flat_steps_2.ogg          CC0 1.0       Yuval, "neighbour's footsteps", https://freesound.org/s/210592/
+flat_steps_2.ogg          CC0 1.0       olliehahn12, "Floor Creak 3.wav", https://freesound.org/s/264308/
+flat_steps_3.ogg          CC0 1.0       Yuval, "neighbour's footsteps", https://freesound.org/s/210592/
+flat_steps_3.ogg          CC0 1.0       olliehahn12, "Floor Creak 3.wav", https://freesound.org/s/264308/
+flat_talk_1.ogg           CC0 1.0       tonijsstrods, "People chatting in a house party", https://freesound.org/s/688038/
+flat_talk_2.ogg           CC0 1.0       tonijsstrods, "People chatting in a house party", https://freesound.org/s/688038/
+flat_talk_3.ogg           CC BY 4.0     Zabuhailo, "peopleTalks2.flac", https://freesound.org/s/179776/
+flat_talk_4.ogg           CC BY 4.0     klankbeeld, "room-tone talking next room SHORT 130104_01.wav", https://freesound.org/s/177411/
+flat_tap_1.ogg            CC BY 4.0     JPBILLINGSLEYJR, "squeaky faucet on off.wav", https://freesound.org/s/472753/
+flat_tap_1.ogg            CC BY 4.0     DBS_Sounds, "WATRPlmb_Kitchen-sink_tap_water_runs_in_bowl.wav", https://freesound.org/s/613664/
+flat_tap_2.ogg            CC BY 4.0     JPBILLINGSLEYJR, "squeaky faucet on off.wav", https://freesound.org/s/472753/
+flat_tap_2.ogg            CC BY 4.0     DBS_Sounds, "WATRPlmb_Kitchen-sink_tap_water_runs_in_bowl.wav", https://freesound.org/s/613664/
+flat_tap_3.ogg            CC BY 4.0     JPBILLINGSLEYJR, "squeaky faucet on off.wav", https://freesound.org/s/472753/
+flat_tap_3.ogg            CC BY 4.0     DBS_Sounds, "WATRPlmb_Kitchen-sink_tap_water_runs_in_bowl.wav", https://freesound.org/s/613664/
+flat_thump_1.ogg          CC0 1.0       wlabarron, "Thumping/fighting from upstairs", https://freesound.org/s/451241/
+flat_thump_2.ogg          CC0 1.0       wlabarron, "Thumping/fighting from upstairs", https://freesound.org/s/451241/
+flat_thump_3.ogg          CC0 1.0       Yuval, "neighbour's footsteps", https://freesound.org/s/210592/
+flat_thump_3.ogg          CC0 1.0       olliehahn12, "Floor Creak 3.wav", https://freesound.org/s/264308/
+flat_tv_loop.ogg          CC BY 4.0     klankbeeld, "room-tone talking next room SHORT 130104_01.wav", https://freesound.org/s/177411/
+flat_tv_loop.ogg          CC BY 4.0     Zabuhailo, "peopleTalks2.flac", https://freesound.org/s/179776/
+flat_tv_loop.ogg          CC0 1.0       tonijsstrods, "People chatting in a house party", https://freesound.org/s/688038/
+flat_vacuum_loop.ogg      CC0 1.0       kyles, "vacuum cleaner nasty hum heard through ceiling.flac", https://freesound.org/s/637928/
+flat_wash_loop.ogg        CC BY 4.0     dobroide, "20061205.washing.machine.spinning.flac", https://freesound.org/s/27166/
 gaz_door_close.ogg        CC0 1.0       kyles, "truck pickup door open close real nice slam.flac", https://freesound.org/s/450225/
 gaz_door_open.ogg         CC0 1.0       kyles, "truck pickup door open close real nice slam.flac", https://freesound.org/s/450225/
 gaz_high.ogg              CC0 1.0       holderall, "Open header V8 cars idling and revving", https://freesound.org/s/432508/
@@ -333,6 +490,11 @@ shotgun_mid_1.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm So
 shotgun_mid_2.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_22P.wav)
 shotgun_mid_3.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_21P.wav)
 shotgun_mid_4.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_22P.wav)
+siege_heart_1.ogg         CC0 1.0       Cloud-10, "Heartbeat 97 BPM", https://freesound.org/s/688735/
+siege_heart_2.ogg         CC0 1.0       Cloud-10, "Heartbeat 97 BPM", https://freesound.org/s/688735/
+siege_start.ogg           CC0 1.0       JalynCatbtg, "Long Air Raid Siren.wav", https://freesound.org/s/607382/
+siege_warn.ogg            CC0 1.0       metrostock99, "OLD ARMY RADIO STATIC.WAV", https://freesound.org/s/203255/
+siege_warn.ogg            CC0 1.0       mikewest, "Hand cranked siren.wav", https://freesound.org/s/239498/
 sks_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
 sks_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
 sks_2.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
@@ -390,6 +552,10 @@ step_tile_4.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Til
 step_tile_5.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
 step_tile_6.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
 step_tile_7.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+switch_1.ogg              CC0 1.0       elle-trudgett, "LightSwitch.wav", https://freesound.org/s/163500/
+switch_2.ogg              CC0 1.0       elle-trudgett, "LightSwitch.wav", https://freesound.org/s/163500/
+switch_3.ogg              CC0 1.0       elle-trudgett, "LightSwitch.wav", https://freesound.org/s/163500/
+switch_4.ogg              CC BY 4.0     iainmccurdy, "Switches", https://freesound.org/s/701289/
 tail_field_1.ogg          CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
 tail_field_1.ogg          CC0 1.0       modusmogulus, "Gunshot 400m Forest High Quality", https://freesound.org/s/734098/
 tail_field_2.ogg          CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/

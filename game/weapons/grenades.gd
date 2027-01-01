@@ -61,9 +61,10 @@ func _init(weapons: Combat) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
-func _start(own: bool, k: int, o: Vector3, v: Vector3, fuse: float) -> Grenade:
+func _start(own: bool, k: int, o: Vector3, v: Vector3, fuse: float, by := 0) -> Grenade:
 	var g := Grenade.new()
 	g.own = own
+	g.by = combat.my_id() if own else by
 	g.k = k
 	g.p = o
 	g.v = v
@@ -72,7 +73,7 @@ func _start(own: bool, k: int, o: Vector3, v: Vector3, fuse: float) -> Grenade:
 	g.end = fuse
 	g.spin = KINDS[k].spin
 	g.axis = (Vector3(-v.z, 0, v.x).normalized() + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * 0.35).normalized()
-	g.node = combat.models.held("rdg2" if k == LOB else KINDS[k].id)      # a tube of 46 mm flies as the 40 mm grenade
+	g.node = combat.bottle_model(g.by) if k == BOTTLE else combat.models.held("rdg2" if k == LOB else KINDS[k].id)      # a tube of 46 mm flies as the 40 mm grenade
 	if g.node == null:
 		g.node = Node3D.new()
 	elif k == LOB:
@@ -198,7 +199,7 @@ func add(ev: Dictionary, own: bool) -> void:
 	if g:
 		waiting.erase(g)
 	else:
-		g = _start(own, int(ev.k), Combat.vec(ev.o), Combat.vec(ev.v), ev.fuse)
+		g = _start(own, int(ev.k), Combat.vec(ev.o), Combat.vec(ev.v), ev.fuse, int(ev.get("by", 0)))
 	g.id = int(ev.id)
 	g.end = g.t + float(ev.fuse)
 	flying[g.id] = g
@@ -238,6 +239,10 @@ func _sail(g: Grenade, dt: float) -> void:
 func _shatter(g: Grenade, normal: Vector3) -> void:
 	g.broke = true
 	g.node.visible = false
+	if combat.job_of(g.by) == "walker":
+		combat.sound(&"rattle", [g.p])
+		_tell_clink(g)
+		return
 	combat.sound(&"glass", [g.p])
 	combat.sound(&"grenade_bounce", [g.p, true, 0.6])
 	for i in 3:

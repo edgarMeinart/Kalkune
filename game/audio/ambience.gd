@@ -54,6 +54,7 @@ const TRAIN_FAR := 3200.0         ## m: a line farther away than this is not hea
 const TRAIN_SPEED := 14.0
 const HOUSE_RATE: Array[float] = [0.7, 2.0]      ## creaks of a house in a minute: by day, at night
 const PIPE_RATE := 0.5
+const STAIRS_RATE := 0.3          ## a minute: somebody goes up or down in the stair hall
 const DROP_RATE := 7.0            ## drops in a cellar
 const TONES: Dictionary[String, String] = {"room": "room_tone_loop", "stair": "stair_tone_loop", "cellar": "cellar_tone_loop"}
 const ROOF_NEAR := 5.0            ## m from the ears to the roof: the rain on it is heard
@@ -385,7 +386,7 @@ func _update_flats(ears: Vector3, t: float, day: int) -> void:
 			continue
 		w.key = w.flat.key
 		_keep(w, m.loop if m.loop in ["flat_tv_loop", "flat_music_loop"] else "", w.at, WINDOW_WAY)
-		near.append([w.flat, m.merged({"kitchen": m.kitchen or w.kitchen}, true), WINDOW_WAY, w.at])
+		near.append([w.flat, m.merged({"kitchen": m.kitchen or w.kitchen, "window": true}, true), WINDOW_WAY, w.at])
 		heard.windows += 1
 	# talk, dishes, a dog ... of the flats that the ears hear, one at a time
 	if near.is_empty() or _clock - _last_event < 0.7:
@@ -399,7 +400,9 @@ func _update_flats(ears: Vector3, t: float, day: int) -> void:
 
 
 static func _flat_events(f: Flat, m: Dictionary, t: float) -> Array:
-	var out := [["flat_talk", 4.0], ["flat_laugh", 1.5], ["flat_thump", 1.5], ["flat_cough", 0.8], ["flat_flush", 0.6]]
+	var out := [["flat_talk", 4.0], ["flat_laugh", 1.5], ["flat_thump", 1.0], ["flat_cough", 0.8], ["flat_flush", 0.6], ["flat_tap", 1.2]]
+	if not m.get("window", false):
+		out.append_array([["flat_steps", 2.5], ["flat_door", 0.8]])
 	if m.kitchen:
 		out.append(["flat_dishes", 2.0])
 	if f.baby:
@@ -683,6 +686,8 @@ func _house(ears: Vector3, night: bool) -> void:
 		_once("house_creak", beside.call(randf_range(0.5, 2.5)), {"volume": randf_range(0.5, 1.0), "rate": randf_range(0.85, 1.1)})
 	if now.call(PIPE_RATE * (1.6 if _room == "cellar" else 1.0)):
 		_once("house_pipe", beside.call(randf_range(-2.0, 1.5)), {"volume": randf_range(0.4, 1.0), "rate": randf_range(0.92, 1.08)})
+	if _room in ["room", "stair"] and now.call(STAIRS_RATE * (0.3 if night else 1.0)):
+		_once("flat_stairs", beside.call(2.8 * [-2, -1, 1, 2].pick_random()), {"volume": 1.0 if _room == "stair" else 0.5, "cut": 2500.0 if _room == "stair" else 480.0})
 	if _room == "cellar" and now.call(DROP_RATE):
 		_once("cellar_drop", beside.call(-1.3), {"volume": randf_range(0.4, 1.0), "rate": randf_range(0.85, 1.15)})
 
