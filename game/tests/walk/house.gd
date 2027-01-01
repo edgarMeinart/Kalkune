@@ -205,10 +205,14 @@ func play(id: int, road: Variant, center: Vector3, r: float) -> void:
 		_done.call("%d: снаружи (закрытый)" % id)
 		return
 	var door := doors[0]
+	var beside: TownHouses.Door = null
 	for d in doors:      # of two doors side by side the one of the staircase, not the one of the basement
 		var behind := _house.rooms[d.room - _house.room_base]
 		if behind.stair and behind.height > 3.0:
 			door = d
+			for other in doors:
+				if other != d and other.hinge.distance_to(d.hinge) < 3.5:
+					beside = other
 			doors = [d]
 			break
 	var there := false
@@ -234,6 +238,25 @@ func play(id: int, road: Variant, center: Vector3, r: float) -> void:
 	if not await _enter(door, there):
 		return
 	await _rooms(door)
+	if beside:
+		await _cellar(beside)
+
+
+## The door beside that of the staircase: down the stairs into the passage of the basement.
+func _cellar(door: TownHouses.Door) -> void:
+	if not await _enter(door, false):
+		return
+	var near: TownHouses.Room = null
+	for r in _house.rooms:
+		if r.title == "Подвал" and (near == null or r.at.distance_to(door.hinge) < near.at.distance_to(door.hinge)):
+			near = r
+	if near == null:
+		return
+	if await _go([], _in(near)):
+		_done.call("%d: в подвал спустился" % _house.id)
+	else:
+		var end := _bot.finder(0.1).search(_bot.player.position, [], 0.25, 14.0, _in(near))
+		_tell("stairs", "в подвал не спуститься: бот в %s, дальше %s, осмотрено мест %d" % [_bot.player.position, end.near, end.points.size()], _before(door))
 
 
 ## Runs against each side of the house; nobody comes in.
