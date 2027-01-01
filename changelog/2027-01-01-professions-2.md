@@ -17,6 +17,14 @@ Date: 2027-01-01. Issue: [#311](https://github.com/edgarMeinart/Kalkune/issues/3
 - **The commander of the horde.** One bang of a signalman in a free sector tells him: few people are here. An attack is then more likely. A second bang within 10 s tells him: many people. He prefers another sector. The map shows what
   he believes. He takes a new belief at most each 5 min. If his attack finds nobody twice in 20 min, he says so on the radio and does not hear the detonators of that sector.
 
+| Track walker | Electrician |
+| --- | --- |
+| ![](img/2027-01-01-professions-2/walker.webp) | ![](img/2027-01-01-professions-2/electrician.webp) |
+| Poacher | Feldsher |
+| ![](img/2027-01-01-professions-2/poacher.webp) | ![](img/2027-01-01-professions-2/feldsher.webp) |
+| The tin of nuts | The record book |
+| ![](img/2027-01-01-professions-2/tin.webp) | ![](img/2027-01-01-professions-2/book.webp) |
+
 ## Faults that are gone
 
 - The charges of the tool lay over the hint for a new player. They stand beside the grenades now.

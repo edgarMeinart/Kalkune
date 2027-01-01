@@ -17,6 +17,14 @@ Date: 2027-01-01. Issue: [#311](https://github.com/edgarMeinart/Kalkune/issues/3
 
 Each first use in a sector gives a stamp in the book.
 
+| A friend works | His detonator goes off |
+| --- | --- |
+| ![](img/2027-01-01-professions/kneels.webp) | ![](img/2027-01-01-professions/bang.webp) |
+| The stair hall before | The same after the fuse |
+| ![](img/2027-01-01-professions/light.webp) | ![](img/2027-01-01-professions/dark.webp) |
+| A resident in the snare | The bait |
+| ![](img/2027-01-01-professions/snare.webp) | ![](img/2027-01-01-professions/bait.webp) |
+
 ## How it works
 
 The server decides the charges, the time of the work and each effect (README of `kalkune-16-server`, "The professions"). With an older server the professions are off. The models are in `job_kit.glb` (`blender/build_job_kit.py` of
