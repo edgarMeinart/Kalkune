@@ -84,7 +84,7 @@ def glass():
     """A half-litre bottle of brown glass, held by its neck, the body up."""
     part = Part()
     body = [(0.172, 0.0), (0.172, 0.024), (0.169, 0.0305), (0.163, 0.0335), (0.066, 0.0335), (0.055, 0.0320), (0.044, 0.0270), (0.032, 0.0200), (0.018, 0.0158), (-0.028, 0.0137), (-0.030, 0.0158), (-0.041, 0.0155), (-0.043, 0.0138), (-0.043, 0.0)]
-    turned(part, body[::-1], DARK, 24)
+    turned(part, body[::-1], DARK, 44)
     return part
 
 
