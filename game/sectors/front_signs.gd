@@ -114,7 +114,7 @@ static func marked(s: Sectors.Sector) -> bool:
 	return s.nest or s.post or s.sign != "" or s.last != "" or s.belief != ""
 
 
-## The marks at the corners of a sign: the final operation, the command post or the nest on the left, the last deed of the horde on the right; below, what a detonator made the
+## The marks at the corners of a sign: the final operation, the command post or the nest on the left, the last deed of the horde on the right; over it, what a detonator made the
 ## commander believe: one or two notes, or a crossed one.
 static func marks(on: CanvasItem, s: Sectors.Sector, at: Vector2, r: float) -> void:
 	var first := "last" if s.last else "post" if s.post else "nest" if s.nest else ""
@@ -126,7 +126,7 @@ static func marks(on: CanvasItem, s: Sectors.Sector, at: Vector2, r: float) -> v
 		var side := maxf(LEAST_MARK, 0.66 * r) * 1.7
 		var n := 2 if s.belief == "many" else 1
 		for i in n:
-			var place := at + Vector2((i - (n - 1) / 2.0) * side * 0.9, 1.35 * r)
+			var place := at + Vector2((i - (n - 1) / 2.0) * side * 0.9, -2.1 * r)
 			on.draw_circle(place, side * 0.56, Color(DARK, 0.9))
 			Glyphs.stamp(on, "sound", place, side * 0.8)
 			if s.belief == "deaf":

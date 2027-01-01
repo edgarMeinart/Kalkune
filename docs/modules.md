@@ -179,7 +179,7 @@ The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of 
 - `job_outfits.gd` dresses the others: one skinned mesh for each body and profession (`job_outfits.glb`, `blender/build_job_outfits.py`) on the bones of the actor, `Actor.wear`, in the shader of the clothes: no new program.
 - What everybody can do, he does in another way (`twist` of `professions.json`): the bottle of a track walker is `job_tin` and rattles again (`rattle`), the torch of an electrician is the light `torch_red`, the ring of the shovel of
   a poacher is 0 m, and the tag of a feldsher on a wounded person is a bandage that all see through the walls (`tag.f`).
-- `belief` of the server goes to `sectors` (`Sector.belief`): the map shows below the sign of a sector what a detonator made the commander believe.
+- `belief` of the server goes to `sectors` (`Sector.belief`): the map shows over the sign of a sector what a detonator made the commander believe.
 - A zombie in a snare has `Zombie.snared` (ms): `zombies.gd` leaves `brain.think` out until then.
 
 ## The squads of the strongpoints

@@ -23,7 +23,7 @@ func open(world: World, jobs: Node3D, hud: Node) -> void:
 	_jobs = jobs
 	_hud = hud
 	_row.visible = false
-	hud._dock(_row, Vector2(1, 1), Vector2(-490, -238), Vector2(1, 1), 10)      # beside the grenades: the hints stand over them
+	hud._dock(_row, Vector2(1, 1), Vector2(-490, -238), Vector2(1, 1), 10)
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_marks.draw.connect(_draw)
@@ -78,6 +78,10 @@ func _show_row(on: bool) -> void:
 	_row.visible = on
 	if not on:
 		return
+	# on the left of the grenades, whose row has another width with each kind
+	var beside: Control = _hud._nades
+	if beside.visible:
+		_row.position = beside.position + Vector2(-_row.size.x * _row.scale.x - 30.0 * beside.scale.x, (beside.size.y * beside.scale.y - _row.size.y * _row.scale.y) / 2.0)
 	var wait := _wait()
 	var fires: bool = _jobs.has_spec("signalman") and _jobs.things.waits(_world.module(&"net").my_id)
 	var now := [_jobs.job, _jobs.spec, _jobs.charges, wait, fires, Binds.action_label(&"tool"), Binds.action_label(&"detonate")]

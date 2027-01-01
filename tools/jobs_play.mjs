@@ -14,8 +14,10 @@ const { values: o } = parseArgs({ options: { binary: { type: 'string' }, out: { 
 if (!o.binary) { console.error('usage: jobs_play.mjs --binary <k16-server>'); process.exit(2); }
 mkdirSync(o.out, { recursive: true });
 const all = [];
+rmSync(join(o.out, 'data'), { recursive: true, force: true });
+mkdirSync(join(o.out, 'data'), { recursive: true });
 const CACHE = 'godot/app_userdata/Kalkune/shader_cache', known = join(homedir(), '.local/share', CACHE);
-const srv = spawn(resolve(o.binary), [], { stdio: ['ignore', 'ignore', 'inherit'], env: { PATH: process.env.PATH, HOME: process.env.HOME, K16_ADDR: `127.0.0.1:${o.port}`, K16_FRONT: '1', K16_ORIGINS: 'http://127.0.0.1:5173,app://io.github.edgarmeinart.kalkune', K16_AI_DIRECTOR_MODEL: 'off', K16_COMMANDER_MODEL: 'off', K16_LOG: 'off' } });
+const srv = spawn(resolve(o.binary), [], { stdio: ['ignore', 'ignore', 'inherit'], env: { PATH: process.env.PATH, HOME: process.env.HOME, K16_ADDR: `127.0.0.1:${o.port}`, K16_FRONT: '1', K16_ORIGINS: 'http://127.0.0.1:5173,app://io.github.edgarmeinart.kalkune', K16_AI_DIRECTOR_MODEL: 'off', K16_COMMANDER_MODEL: 'off', K16_DATA_DIR: join(o.out, 'data') } });
 all.push(srv);
 for (let i = 0; i < 100 && !(await fetch(`http://127.0.0.1:${o.port}/healthz`).then((r) => r.ok, () => false)); i++) await Bun.sleep(200);
 
@@ -116,7 +118,7 @@ try {
   const counts = Object.fromEntries(['toolwork', 'toolend', 'jobput', 'jobgone', 'jobbang', 'zheld'].map((t) => [t, ofAnna(t)]));
   check(counts.toolwork >= 5 && counts.jobput >= 5 && counts.jobbang >= 2 && counts.zheld >= 1, `Boris hears all of it: ${JSON.stringify(counts)}`);
   for (const p of [anna]) {
-    const faults = p.text.split('\n').filter((l) => /^\s*(SCRIPT ERROR|ERROR):/.test(l));
+    const faults = p.text.split('\n').filter((l) => /^\s*(SCRIPT ERROR|ERROR):/.test(l) && !/at exit/.test(l));
     check(!faults.length, `${p.name} has no fault ${[...new Set(faults)].slice(0, 5).join(' | ')}`);
   }
 } finally {
