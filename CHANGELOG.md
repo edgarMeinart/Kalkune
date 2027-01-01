@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- When the dead come, a rifleman of a squad goes to the machine gun of a nest at his strongpoint and fires it. Press the use key to take it from him. From far a nest is one light mesh. [Details](changelog/2027-01-01-squad-at-the-nest.md)
 - In the first seconds after you join, each zombie moves its legs, and it gets its own body when the models arrive. [Details](changelog/2027-01-01-stand-in-zombies.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 - The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
