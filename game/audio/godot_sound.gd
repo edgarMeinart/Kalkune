@@ -28,9 +28,10 @@ const OPEN_WAYS := 16            ## voices of the open air
 const ENGINE_RATIO := 2.08136898      ## the compressor of the engine takes this many times the dB that its ratio says
 ## µs, the shortest attack of the engine. The compressor of a browser sees a peak 6 ms before it comes and is down in time; that of
 ## the engine sees nothing before. With the 2 ms of the page 16 own shots at one time had 406 samples at the hard limit, with this
-## one 2 to 16.
+## one 2 to 16, and with the second compressor none.
 const ATTACK := 20.0
 const CEILING := -0.3            ## dB: no sample of the output is above it
+const EDGE := -2.0               ## dB: from here the second compressor holds what is too fast for the first one
 const SILENT := 1e-5             ## a volume that nobody hears
 const TONE := 4000.0             ## Hz of the recorded sine of the ringing
 const READERS := 3               ## threads that read the files
@@ -266,7 +267,14 @@ func open(table: String) -> void:
 	clamp.ceiling_db = CEILING
 	clamp.threshold_db = CEILING
 	clamp.soft_clip_db = -CEILING
-	_effects(_out, [squeeze, clamp])
+	# the first sample of a near shot gets past `squeeze` with a third of what it has too much; this one takes two thirds of that again. It does
+	# nothing below EDGE
+	var second := AudioEffectCompressor.new()
+	second.threshold = EDGE
+	second.ratio = 1.0 / (1.0 - 1.0 / ENGINE_RATIO)
+	second.attack_us = ATTACK
+	second.release_ms = 20.0
+	_effects(_out, [squeeze, second, clamp])
 	_hear = _bus("Hear", _out)
 	_hear_cut = _lowpass()
 	if with_echo:
