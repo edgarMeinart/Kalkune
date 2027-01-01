@@ -53,6 +53,16 @@ float env_value(vec2 p) {
 // env_hash of whole numbers repeats in rows: the leaves lay on a grid
 float env_hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
+// The meadows and fallows of the territory are no carpet: stands of dead straw where nobody mowed, darker hollows that stay damp.
+// They are 15 to 120 m large, so a player sees them from a hill and from a tower. The site keeps its lawns. The blades use it too.
+vec3 env_meadow(vec2 p, vec3 color) {
+	float much = smoothstep(0.0, 60.0, max(abs(p.x - 32.0) - 272.0, abs(p.y) - 240.0));
+	if (much == 0.0) return color;
+	float rank = 0.60 * env_value(p * 0.016 + vec2(7.3, 2.1)) + 0.40 * env_value(p.yx * 0.055 + 19.0), low = env_value(p * 0.0085 + 31.0);
+	color = mix(color, vec3(0.290, 0.215, 0.095), much * 0.60 * smoothstep(0.48, 0.70, rank));
+	return color * (1.0 - much * vec3(0.38, 0.26, 0.32) * smoothstep(0.52, 0.82, low));
+}
+
 bool env_is_dry(vec3 p) {
 	if (env_dry_count == 0) return false;
 	for (int i = 0; i < env_dry_count; i++) {
@@ -168,7 +178,7 @@ float env_surface(vec3 at, vec3 normal, vec4 vertex_color, bool has_color, inout
 		color *= 1.0 + 2.0 * wx_a.x * (mac - 0.5);
 		color *= 1.0 - 0.5 * wx_a.x * steep * smoothstep(0.6, 0.95, streak);
 	}
-	if (wx_b.x > 0.5) color = mix(color * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, w.r) * 0.8);
+	if (wx_b.x > 0.5) color = env_meadow(at.xz, mix(color * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, w.r) * 0.8));
 	float sand = 0.0;
 #ifdef WX_PAVING
 	if (tar) env_old_tar(at.xz, clamp(1.0 - vertex_color.b / max(vertex_color.r, 0.02), 0.0, 1.0), px, color);
