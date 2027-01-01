@@ -462,7 +462,7 @@ export async function buildTile(msg, get) {
   const { entries, numbers } = packInstances(pack, draw);
   return pack.finish({
     i: msg.i, j: msg.j, missing, surfaces: drawn(pack, meshes), solids: ground, entries, things: packThings(pack, things, lists, numbers, spans, tile), hf: pack.add(hf), trees: pack.add(trees),
-    reeds: pack.add(Float32Array.from(extras.reeds ?? [])), falls: extras.falls ?? [], grass: grassFaces(pack, meshes),
+    reeds: pack.add(Float32Array.from(extras.reeds ?? [])), falls: extras.falls ?? [], lit: detail?.lit ?? [], grass: grassFaces(pack, meshes),
     water: water ? { flow: water.flow, ...waterCells(pack, meshes.filter((m) => m.material === 'k16_flow_water'), tile) } : null, houses: packHouses(pack, detail?.houses ?? [], msg.detail?.bases),
   });
 }

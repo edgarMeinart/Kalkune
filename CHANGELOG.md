@@ -4,6 +4,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- The whole map is built again: scenes from four flights over it, the real trees of the open land, two places to fight, eight blocks of flats with the typical project, no invisible walls on roads. [Details](changelog/2027-01-01-whole-map.md)
+- Eight blocks of flats of Lower Kalkūni (Ķieģeļu iela 6, 8, 10, 12, 16, 17, 18, 19) have the flats, the stairs and the basement of Kalkūnes iela 16 behind their own walls. A player goes in from the street. [Details](changelog/2027-01-01-typical-houses.md)
 - Six more cars stand beside the streets, at 165 places: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - The meadows are no green carpet any more: stands of dead straw, darker damp hollows. Ploughed fields are brown, not black. [Details](changelog/2027-01-01-meadows.md)
 - In the inventory the prices of the guns no longer lie over their names: 25 guns have room. [Details](changelog/2027-01-01-eight-guns.md)
@@ -21,6 +23,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 - Other players who stand still no longer kneel: a name in the code had two meanings after two parts came together.
 - The tractors in the fields, the old cars in the yards and the lorries of Selhoztekhnika drive: 245 places with an MTZ-80, a VAZ-2106, a UAZ-452, a GAZ-53 or an old Moskvich. Some need your hands at the engine or a canister of fuel first. [Details](changelog/2027-01-01-fleet.md)
 - The siege, the bosses, the doors, the light switches and the neighbours behind the walls have new sounds. The page decodes a sound only when it plays: at most 64 MB, not 450. [Details](changelog/2027-01-01-siege-sounds.md)
+- Two new places to fight: the sleeper depot on the railway sidings, with a track-laying crane and a work train, and the farm yard in Randene, with a hay loft, a grain hangar and a pump house. Both have light at night. [Details](changelog/2027-01-01-places.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 - The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
 - The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)

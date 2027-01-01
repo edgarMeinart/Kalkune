@@ -256,7 +256,7 @@ func test_an_attempt_from_its_first_stage_to_its_end() -> bool:
 	var x: Dictionary = see.call("held", {"n": 1, "holes": [1, 1], "zombies": 14, "lives": 0})
 	t.equal([x.kind, x.points.size(), said.call()], ["held", 2, []], "stage 1: both holes are nearer than 80 m")
 	x = see.call("contested", {"n": 2, "holes": [0, 1], "zombies": 10, "lives": 0})
-	t.equal([x.kind, x.holes, x.points.size(), x.points[0][1].z < me.z, said.call()], ["stage", [0, 1], 1, true, ["war.shut"]], "stage 2: only the open hole has a mark")
+	t.equal([x.kind, x.holes, x.points.size(), x.points[0][1].x < me.x - 50.0, said.call()], ["stage", [0, 1], 1, true, ["war.shut"]], "stage 2: only the open hole has a mark")
 	x = see.call("contested", {"n": 3, "holes": [0, 0], "zombies": 0, "lives": 0})
 	t.equal([x.points, x.left, x.wait, said.call()], [[["flag", me]], 0, 0, ["war.allShut"]], "stage 3: the way to the flare")
 	x = see.call("contested", {"n": 3, "holes": [0, 0], "left": 20.0, "zombies": 0, "lives": 0})

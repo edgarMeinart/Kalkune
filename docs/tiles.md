@@ -16,6 +16,9 @@ game serves them. This repository only reads them (HTTP `GET`). It has no copy o
 `web/tiles.json` is the index: `host`, and for each file the first 16 digits of its SHA-256 and its size. It is a part of
 `tileWorker.js`: a page that a player opened before a release goes on with the files that fit it.
 
+`lit` in the extras of a detail file = [[x, y, z, kind], …] with the kinds of the street lamps (`sodium`, `led`): lights of a place made by hand, in a wagon or
+over a gate. The 8 nearest of these and of the street lamps shine at night (`territory.gd`).
+
 ## A release of tiles
 
 The street harness (its own repository on the machine of the owner) does this: `kalkune-16` makes the tiles, the harness checks them here and opens the pull request. By hand the steps are the same:
