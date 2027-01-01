@@ -8,6 +8,10 @@ const MUSIC: Array[String] = ["siege_tension_loop", "siege_battle_loop"]
 const HUSHED := 0.4              ## 8 dB less
 const ROAR_IN := 0.4             ## s of silence before a roar
 const ROAR_FAR := 90.0           ## m
+const BREATH := 7.0              ## m: nearer than this the breath of a slow one is heard between its calls
+const FAR: Array[float] = [45.0, 190.0]      ## m: single groans out of the dark
+const FAR_EVERY: Array[float] = [3.5, 9.0]   ## s
+const ACCENT := 60.0             ## s: the shortest time between two accents of the music
 const NEAR := 40.0               ## m: the awake ones that the music counts
 
 var _effects: ZombieEffects
@@ -17,8 +21,11 @@ var horde: HordeSound
 var _loops: Array[Object] = [null, null]      ## tension, battle
 var _level := Vector2.ZERO
 var _eating: Object
+var _far_in := 4.0
+var _accent_in := 0.0
 var _hush := 0.0                 ## s: all others are quiet before a roar
 var giant: GiantSteps
+var calm := 0.0                  ## 0..1: the quiet mode (module `quiet`): their breath and their steps come forward, the music goes back
 
 
 func _init(effects: ZombieEffects) -> void:
@@ -34,11 +41,11 @@ static func _stop(voice: Object, fade: float) -> void:
 		voice.stop(fade)
 
 
-func _say(title: String, at: Vector3, rate := 1.0) -> void:
+func _say(title: String, at: Vector3, rate := 1.0, level := 1.0) -> void:
 	if _budget < 1.0:
 		return
 	_budget -= 1.0
-	_effects.sound(title, at, _part(), 0.0, rate)
+	_effects.sound(title, at, _part() * level, 0.0, rate)
 
 
 func _part() -> float:
@@ -68,9 +75,11 @@ func step(z: Zombie, delta: float, speed: float) -> void:
 			var at := z.draw + Vector3(0, 0.3 if low else z.height() * 0.9, 0)
 			var rate := 0.92 + (z.look % 16) / 100.0
 			if quiet:
-				_say("z_lurk", at)
+				_say("z_lurk", at, 1.0, 1.0 + 0.9 * calm)
 			elif low:
 				_say("z_crawl", at, rate)
+			elif d < BREATH and not z.boss() and not z.kind.has("run") and randf() < 0.55:
+				_effects.sound("z_breath", at, _part(), 0.0, 0.8 if z.k == ZombieKinds.FAT else rate)
 			elif z.kind.voice:
 				_say("z_idle_f" if z.k == 0 and z.body and z.body.family == "fem" else z.kind.voice, at, rate)
 	# the steps: by the way, not by the time
@@ -84,8 +93,8 @@ func step(z: Zombie, delta: float, speed: float) -> void:
 				giant.step(z.draw, d)
 			if d < 25.0:
 				_effects.quake(z.draw, 0.2 if z.mode == Mode.CHARGE else 0.08)
-		elif d < 18.0 and not low and horde.nearest.has(z.id):
-			_effects.sound("z_step", z.draw, _part())
+		elif d < 18.0 + 8.0 * calm and not low and horde.nearest.has(z.id):
+			_effects.sound("z_step", z.draw, _part() * (1.0 + 0.8 * calm))
 	if z.k == ZombieKinds.SIREN:
 		_weeping(z, d)
 
@@ -136,7 +145,31 @@ func ambience(delta: float, all: Dictionary[int, Zombie], st: String, left: floa
 		_stop(_eating, 0.4)
 		_eating = null
 	horde.step(delta, all)
-	music(delta, levels(st, left, near))
+	_groan(delta, all, ears)
+	var want := levels(st, left, near)
+	_accent_in -= delta
+	if want.y > 0.4 and _level.y < 0.15 and _accent_in <= 0.0:      # the dead are upon him at once
+		_accent_in = ACCENT
+		_effects.sound("music_accent")
+	music(delta, want * (1.0 - 0.7 * calm))
+
+
+## Now and then one of the far ones groans: the ear counts them before the eye does.
+func _groan(delta: float, all: Dictionary[int, Zombie], ears: Vector3) -> void:
+	_far_in -= delta
+	if _far_in > 0.0:
+		return
+	_far_in = randf_range(FAR_EVERY[0], FAR_EVERY[1])
+	var far: Array[Zombie] = []
+	for id in all:
+		var z := all[id]
+		if z.mode in [Mode.HIDDEN, Mode.DEAD] or z.boss():
+			continue
+		var d := z.draw.distance_squared_to(ears)
+		if d > FAR[0] * FAR[0] and d < FAR[1] * FAR[1]:
+			far.append(z)
+	if far:
+		_effects.sound("z_far", (far.pick_random() as Zombie).draw + Vector3(0, 1.5, 0), _part(), 0.0, randf_range(0.9, 1.1))
 
 
 ## Each page mixes its music by what its player meets. `st` = the state of the fight that he is in, `left` = s to the first hand of an

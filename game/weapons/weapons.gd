@@ -14,6 +14,7 @@ const LEGS_WAIT := 0.25           ## s without a move before the bipod opens
 const KIT_WAIT := 0.3             ## s: the kit goes to the server this long after its last change
 const LAMP_REACH := 60.0
 const ARC_DOTS := 40
+const THROWN: Array[int] = [0, 1, 2, Grenades.BOTTLE]      ## what the key of the grenades throws, in the order of the next key
 const HP := 100
 ## The factors of a stance: view climb, spread from the hip, in the sights, heat of a burst, breath sway.
 const STAND := {"kick": 1.0, "hip": 1.0, "ads": 1.0, "heat": 1.0, "sway": -1.0}
@@ -48,6 +49,7 @@ var money := 0
 var own := Arsenal.free_guns()
 var grenade_count: Array[int] = [2, 2, 0]
 var bag := {}                         ## charge, claymore, travel, strike: how many; {} = this server does not know them
+var bottles := -1                     ## of the quiet mode; -1 = this server does not know them
 var flares := -1                      ## hand flares; -1 = this server does not know them
 var kit: Dictionary = Arsenal.load_kit()
 var carried: Array[int] = Arsenal.carried(kit, own)
@@ -128,6 +130,7 @@ var _charge: Node3D
 var _remote: Node3D
 var _kick := 0.0
 var _arc: MeshInstance3D
+var _arc_end := Vector3.INF
 var _items: Dictionary[int, Dictionary] = {}
 var _welcomed := false
 var _look_id := -1
@@ -447,7 +450,7 @@ func gun_state() -> Dictionary:
 
 
 func nades_state() -> Dictionary:
-	return {"counts": grenade_count, "k": _nade, "flares": flares, "lit": _flare_at < INF, "mines": int(bag.get("claymore", -1))} if alive and seat().is_empty() else {}
+	return {"counts": grenade_count, "k": _nade, "flares": flares, "lit": _flare_at < INF, "mines": int(bag.get("claymore", -1)), "bottles": bottles} if alive and seat().is_empty() else {}
 
 
 func breath_state() -> float:
@@ -1481,6 +1484,7 @@ func _set_purse(ev: Dictionary) -> void:
 	own = int(ev.own)
 	grenade_count.assign(ev.gren)
 	flares = int(ev.get("flares", -1))
+	bottles = int(ev.get("bottles", -1))
 	bag = ev.get("bag", {})
 	if Arsenal.sanitize(kit, own).k != kit.k:         # a gun that is not his leaves the kit
 		set_kit(kit, false)
@@ -1619,12 +1623,12 @@ func grip(down: bool) -> void:
 	var player := world.player
 	if not alive or not _is_active() or page_open or throw_view.active or lent or binoculars.busy or wheel.open or seat() or not models.has("gr_f1") or player.on_ladder or world.player.swims or world.player.mounted:
 		return
-	if grenade_count[_nade] == 0:
-		var other := grenade_count.find_custom(func(n: int) -> bool: return n > 0)
+	if _nades_left(_nade) == 0:
+		var other := THROWN.find_custom(func(k: int) -> bool: return _nades_left(k) > 0)
 		if other < 0:
-			note([{"icon": "gr%d" % _nade, "cls": "ban"}, {"icon": "shop"}], text("hud.noNades"))
+			note([{"icon": nade_icon(_nade), "cls": "ban"}, {"icon": "shop"}], text("hud.noNades"))
 			return
-		_nade = other
+		_nade = THROWN[other]
 	if _reload:
 		_reload = {}
 		hands.stop_reload()
@@ -1710,32 +1714,48 @@ func hand_of(id: int, last: Vector3) -> Vector3:
 	return p.position + Vector3(0, 1.7, 0) if p else last
 
 
+## How many of grenade `k` he has; a bottle is one of them.
+func _nades_left(k: int) -> int:
+	return maxi(0, bottles) if k == Grenades.BOTTLE else grenade_count[k]
+
+
+static func nade_icon(k: int) -> String:
+	return "bottle" if k == Grenades.BOTTLE else "gr%d" % k
+
+
+## Where the bottle in the waiting hand would break, INF = there is none.
+func bottle_end() -> Vector3:
+	return _arc_end if _arc.visible and _nade == Grenades.BOTTLE and _flare_at == INF else Vector3.INF
+
+
 func next_grenade() -> void:
 	if throw_view.active or not alive or seat():
 		return
-	for i in range(1, 4):
-		var k := (_nade + i) % 3
-		if grenade_count[k] > 0:
+	for i in range(1, THROWN.size() + 1):
+		var k := THROWN[(THROWN.find(_nade) + i) % THROWN.size()]
+		if _nades_left(k) > 0:
 			if k != _nade:
 				sound(&"play", ["ui_click"])
 			_nade = k
 			break
-	note([{"icon": "gr%d" % _nade}, str(grenade_count[_nade])], "%s %d" % [text("name.%s" % Grenades.KINDS[_nade].id), grenade_count[_nade]])
+	note([{"icon": nade_icon(_nade)}, str(_nades_left(_nade))], "%s %d" % [text("name.%s" % Grenades.KINDS[_nade].id), _nades_left(_nade)])
 
 
 ## The start and the velocity of a throw from the hand at `p`: higher than the view, and not through a wall before the hand.
 func _throw_line(p: Vector3, under: bool) -> Array[Vector3]:
+	var bottle := _nade == Grenades.BOTTLE and _flare_at == INF
+	var speed: float = (Ballistics.BOTTLE_UNDER if under else Ballistics.BOTTLE_OVER) if bottle else Ballistics.THROW_UNDER if under else Ballistics.THROW_OVER
 	var way := -view.basis.z
 	var flat := maxf(Vector2(way.x, way.z).length(), 1e-6)
 	var pitch := atan2(way.y, flat)
 	var up := minf(1.45, pitch + (Ballistics.LIFT_UNDER if under else Ballistics.LIFT_OVER) * cos(pitch))
-	var v := Vector3(way.x / flat * cos(up), sin(up), way.z / flat * cos(up)) * (Ballistics.THROW_UNDER if under else Ballistics.THROW_OVER)
+	var v := Vector3(way.x / flat * cos(up), sin(up), way.z / flat * cos(up)) * speed
 	var to := p - view.origin
 	if to.length() > 1e-3:
 		var wall := trace.reach(view.origin, to.normalized(), to.length() + 0.05)
 		if wall:
 			p = view.origin + to.normalized() * maxf(0.0, wall.dist - 0.08)
-	return [p, v + world.player.velocity * 0.6]      # the throw has a part of the way of the thrower
+	return [p, v if bottle else v + world.player.velocity * 0.6]      # the throw has a part of the way of the thrower
 
 
 func _launch() -> void:
@@ -1745,6 +1765,10 @@ func _launch() -> void:
 		_flare_leaves(line[0], line[1])
 		return
 	grenades.launch(_nade, line[0], line[1])
+	if _nade == Grenades.BOTTLE:
+		bottles = maxi(0, bottles - 1)
+		tell({"t": "bottle", "o": point(line[0]), "v": point(line[1])})
+		return
 	grenade_count[_nade] = maxi(0, grenade_count[_nade] - 1)
 	tell({"t": "throw", "k": _nade, "o": point(line[0]), "v": point(line[1])})
 
@@ -1768,6 +1792,7 @@ func _move_throw(dt: float) -> void:
 		mesh.surface_add_vertex(points[i])
 	mesh.surface_add_vertex(points[-1])
 	mesh.surface_end()
+	_arc_end = points[-1]
 
 
 # the dots of the way while the hand waits
@@ -2109,6 +2134,10 @@ func _on_event(ev: Dictionary) -> void:
 			grenades.add(ev, int(ev.by) == my_id())
 		"gmove":
 			grenades.move(ev)
+		"bottle":
+			grenades.add(ev.merged({"k": Grenades.BOTTLE, "fuse": INF}), int(ev.by) == my_id())
+		"clink":
+			grenades.clink(ev)
 		"gblast":
 			_on_grenade_end(ev)
 

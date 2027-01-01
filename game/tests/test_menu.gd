@@ -252,9 +252,9 @@ func test_the_combinations_fit_on_the_page() -> bool:
 func test_a_number_key_shows_its_gun() -> bool:
 	var page := ControlsPage.new()
 	for row: Array in [
-		[Arsenal.START + [Arsenal.NONE, Arsenal.C4, Arsenal.NONE], [1, 2, 0, 3, 4], [3, 4]],
-		[[5, 2, 6, Arsenal.NONE, Arsenal.C4, Arsenal.KATANA], [5, 2, 6, 3, 4, 15], [4]],
-		[[1, 2, 0, 3, 4, Arsenal.NONE], [1, 2, 0, 3, 4], []],
+		[Arsenal.START + [Arsenal.NONE, Arsenal.C4, Arsenal.NONE], [1, 2, 0, 3, 4, "book"], [3, 4]],
+		[[5, 2, 6, Arsenal.NONE, Arsenal.C4, Arsenal.KATANA], [5, 2, 6, 3, 4, 15, "book"], [4]],
+		[[1, 2, 0, 3, 4, Arsenal.NONE], [1, 2, 0, 3, 4, "book"], []],
 	]:
 		page.guns = PackedInt32Array(row[0])
 		var keys := range(1, 10).filter(func(n: int) -> bool: return page.slots().has("Digit%d" % n))

@@ -23,6 +23,9 @@ const CHARGE := {"hole": 4.5, "reach": 2.5, "fuse_min": 3.0, "fuse_max": 60.0, "
 
 const THROW_OVER := 18.0
 const THROW_UNDER := 8.5
+## The bottle (#311): at most 12 m far over level ground, as `quiet.bottle.far` of the server.
+const BOTTLE_OVER := 9.8
+const BOTTLE_UNDER := 6.0
 const LIFT_OVER := 0.13
 const LIFT_UNDER := 0.3
 const NADE_DRAG := 0.012

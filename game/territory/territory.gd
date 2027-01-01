@@ -125,6 +125,7 @@ func setup(world: World) -> void:
 	_time("parts")
 	var fixtures := Glb.open(await Files.fetch("models/lights.glb", Files.FLAT))
 	houses.setup(world, _files, materials, _parts, _house_of, fixtures, breathe)
+	houses.circuits = world.module(&"lamps")
 	_time("lights")
 	await _make_far(await _files.fetch("far"))
 	_time("far")
@@ -711,6 +712,22 @@ func _add_lamps(key: String, tile: TownTile, pack: Pack) -> void:
 		_lamps[key] = list
 
 
+## The head of the lamp whose post stands within `reach` of `p` in the plan, INF = none.
+func lamp_post(p: Vector3, reach: float) -> Vector3:
+	for key in _lamps:
+		for l: Array in _lamps[key]:
+			if Vector2(l[0].x - p.x, l[0].z - p.z).length() <= reach and absf(l[0].y - p.y) < 12.0 and not things.is_down(l[2]):
+				return l[0]
+	return Vector3.INF
+
+
+## The lamps of the roads burn at this hour, and nobody took the light from `p`.
+func road_lit(p: Vector3) -> bool:
+	var lamps := _world.module(&"lamps")
+	var hour := fposmod(clock(), 24.0)
+	return (hour >= 16.6667 or hour < 7.3333) and night() > 0.02 and (lamps == null or lamps.cut_at(p) >= 0)
+
+
 ## The nearest street lamps give light; a lamp comes in over the last metres, not at once.
 func _light_lamps(delta: float, eye: Vector3) -> void:
 	_lamp_time -= delta      # a dip of the lamps (`lamps.dipped`) sets it to 0
@@ -737,10 +754,17 @@ func _light_lamps(delta: float, eye: Vector3) -> void:
 		if light.visible:
 			light.position = near[i][1][0]
 			light.light_color = near[i][1][1]
-			light.light_energy = 30.0 / PI * on * clampf((end - near[i][0]) / LAMP_FADE, 0.0, 1.0) * (lamps.dim(light.position) if lamps else 1.0)
+			light.light_energy = 30.0 / PI * on * clampf((end - near[i][0]) / LAMP_FADE, 0.0, 1.0) * (lamps.dim(light.position) * (0.0 if lamps.cut_at(light.position) < 0 else 1.0) if lamps else 1.0)
 
 
 # ---------------------------------------------------------------- what the other modules ask
+
+## A lamp of a road that burns is at most `r` m from `at`, on the plan.
+func street_lamp_near(at: Vector3, r: float) -> bool:
+	if _lamp_lights.is_empty() or not _lamp_lights[0].visible:      # the nearest ones are the lights that shine now
+		return false
+	return _lamp_lights.any(func(l: OmniLight3D) -> bool: return l.visible and l.light_energy > 0.5 and Vector2(l.position.x - at.x, l.position.z - at.z).length() < r)
+
 
 ## A tile exists there (loaded or not).
 func built(x: float, z: float) -> bool:
