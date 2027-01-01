@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- Round the houses where you start: a camp, a watch post with a lookout, gardens of the siege with a greenhouse, graves at the park, a place to play, containers and carpets behind house 16. [Details](changelog/2027-01-01-home-yard.md)
 - The houses of the town show their age: damp and mud at the foot, streaks under eaves and windows, fallen plaster, peeled paint, moss and rust on the roofs. [Details](changelog/2027-01-01-town-age.md)
 - The whole map is built again: scenes from four flights over it, the real trees of the open land, two places to fight, eight blocks of flats with the typical project, no invisible walls on roads. [Details](changelog/2027-01-01-whole-map.md)
 - Eight blocks of flats of Lower Kalkūni (Ķieģeļu iela 6, 8, 10, 12, 16, 17, 18, 19) have the flats, the stairs and the basement of Kalkūnes iela 16 behind their own walls. A player goes in from the street. [Details](changelog/2027-01-01-typical-houses.md)
