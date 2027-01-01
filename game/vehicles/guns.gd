@@ -351,7 +351,7 @@ func _find(id: int, s: int) -> Bullet:
 ## The end of a bullet of another crew.
 func on_land(ev: Dictionary) -> void:
 	var k := int(ev.w) - FIRST
-	if k < 0 or k > 1:
+	if k < 0 or k >= GUNS.size():
 		return
 	flying.erase(_find(int(ev.id), int(ev.s)))
 	var from := VehicleKind.vec(ev.o)

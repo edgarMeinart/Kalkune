@@ -201,7 +201,7 @@ func _start() -> void:
 	combat._show_hands()
 	select(shown)
 	_at = _place()
-	combat.sound(&"play", ["ui_click"])
+	combat.sound(&"play", ["ui_open"])
 
 
 func close() -> void:
@@ -211,6 +211,7 @@ func close() -> void:
 	visible = false
 	Stage.cover(combat.world, self, _covered, false)
 	_drag = false
+	combat.sound(&"play", ["ui_close"])
 	if _gun:
 		_gun.queue_free()
 		_gun = null

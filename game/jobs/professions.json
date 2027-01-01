@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "charges": 2,
+  "back": 90.0,
+  "supply": 6.0,
+  "reach": 2.5,
+  "still": 0.8,
+  "jobs": [
+    { "id": "walker", "tool": "detonator", "specs": ["signalman", "night"] },
+    { "id": "electrician", "tool": "fuse", "specs": ["line", "power"] },
+    { "id": "poacher", "tool": "snare", "specs": ["hide", "tracker"] },
+    { "id": "feldsher", "tool": "bag", "specs": ["ambulance", "morgue"] }
+  ],
+  "work": { "detonator": 1.0, "fuse": 2.0, "lamp": 1.0, "snare": 1.0, "bag": 3.0, "lift": 2.0, "bait": 1.0 },
+  "detonator": { "fuse": 6.0, "heard": 85.0, "sector": 2, "radio": 90.0, "knocks": 3, "knock": 25.0, "gap": 0.8 },
+  "fuse": { "time": 20.0, "long": 35.0, "street": 45.0, "stair": 12.0 },
+  "lamp": { "time": 12.0, "range": 20.0, "angle": 30.0 },
+  "snare": { "trap": 0.75, "hold": 8.0, "long": 12.0, "attack": 4.0, "free": 20.0, "apart": 3.0 },
+  "bag": { "heal": 0.25, "gap": 30.0 },
+  "bait": { "range": 20.0, "most": 3, "time": 20.0, "sight": 0.5, "sector": 1 },
+  "track": { "range": 40.0, "time": 8.0 }
+}

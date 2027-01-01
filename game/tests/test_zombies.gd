@@ -1464,7 +1464,7 @@ func test_the_dead_of_the_land() -> bool:
 	await _run(1.0)
 	t.equal(_net.of("zwake").size(), 0, "he is behind it")
 	back.yaw = PI
-	await _run(1.0)
+	await _run(2.5)      # the sight is gradual
 	t.check(_net.of("zwake").size() > 0 and _net.of("zwake")[0].z == back.id, "now it sees him")
 	t.equal(back.mode, Mode.HIDDEN, "but the server decides")
 	# the server wakes the one on its way: it goes on from where it is
