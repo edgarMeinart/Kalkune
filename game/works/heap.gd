@@ -130,7 +130,13 @@ static func _rope(sacks: Sacks, k: int) -> ArrayMesh:
 		var row: Array[Vector3] = [WorksLayout.on_line(kind, -half) * Vector3(0, 0, side), WorksLayout.on_line(kind, half) * Vector3(0, 0, side)]
 		for p in row:
 			_stick(points, p + Vector3.DOWN * 0.1, p + Vector3.UP * 0.3, 0.018)
-		if kind.legs.size() > 1:
+		if WorksLayout.is_round(kind):
+			row = []
+			for i in 9:
+				row.append(WorksLayout.on_line(kind, lerpf(-half, half, i / 8.0)) * Vector3(0, 0, side))
+				if i % 4 == 2:
+					_stick(points, row[-1] + Vector3.DOWN * 0.1, row[-1] + Vector3.UP * 0.3, 0.018)
+		elif kind.legs.size() > 1:
 			row.insert(1, Vector3(0, 0, side * 1.4))
 		if side > 0.0:
 			row.reverse()

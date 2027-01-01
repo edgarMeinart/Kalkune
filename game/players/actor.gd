@@ -39,6 +39,7 @@ class State:
 	var task_t := 0.0                   ## s since its start, for one that runs once
 	var face := Vector3.INF             ## the place that his head turns to
 	var pace := 1.0                     ## of the clips of a person who stands or kneels
+	var grips: Array[Transform3D] = []  ## his hands are at the grips of a mounted gun (`NestGun.grips`): left, right, −z = along the barrel
 	var ride := {}                      ## on the way into the seat: {k: 0 = beside the door .. 1 = sits, at, right}
 
 ## The eye of this frame: what it does not see is not animated.
@@ -216,6 +217,7 @@ var phase := 0.0                        ## 0..1: where his quiet loops begin, so
 var far_sight := FAR                    ## m: farther away he is not drawn
 var _cover := 0.0                       ## 0 = upright .. 1 = hidden
 var _slung := false                     ## the gun is on his back
+var _grips: Array[Transform3D] = []     ## of a mounted gun in his hands
 var _face := Quaternion.IDENTITY        ## the turn of the head to `State.face`
 var _dropped: RigidBody3D
 var _dropped_t := 0.0
@@ -912,7 +914,8 @@ func _update_walking(delta: float, st: State, far: float) -> void:
 	var slung := _slung
 	var looked := _glass_on
 	_glass_on = _glass != null
-	_slung = full and st.task or st.calm and clip in ["Idle", "Walk", "Jog", "TurnL", "TurnR"] or _glass_on
+	_grips = st.grips if not full else [] as Array[Transform3D]
+	_slung = full and st.task or not _grips.is_empty() or st.calm and clip in ["Idle", "Walk", "Jog", "TurnL", "TurnR"] or _glass_on
 	full = full or _slung
 	_free = 0.0 if full or st.thrown else 1.0
 	_bent = move_toward(_bent, 1.0 if clip == "CoverRun" else 0.0, delta / 0.2)
@@ -920,7 +923,7 @@ func _update_walking(delta: float, st: State, far: float) -> void:
 		_melt(GLASS_TIME if looked != _glass_on else 0.25)
 		_base_key = ""
 	if _gun_node:
-		_gun_node.visible = not full or _slung and not (_glass_on and _stock == Vector3.INF)      # a pistol goes into its holster
+		_gun_node.visible = not full or _slung and not ((_glass_on or _grips) and _stock == Vector3.INF)      # a pistol goes into its holster
 	if clip == "Idle":
 		rate = st.pace
 	_swim_tilt(delta, st, full and st.swims, speed)
@@ -1369,6 +1372,8 @@ func _post_pose(delta: float) -> void:
 		_shoulder(hand)
 	if _glass_on and _glass:
 		_look_through()
+	elif _grips and not _seated:
+		_hold_grips()
 	if _seated and _feet_k > 0.0 and _ankles.size() == 2:
 		var into := skeleton.global_transform.affine_inverse()
 		_leg_to("l", bone_pose(bones.foot_l).origin.lerp(into * _ankles[0], _feet_k))
@@ -1476,6 +1481,29 @@ func _look_through() -> void:
 		_arm_to(side, to, look * h[3])
 		if side == "r":
 			_glass_rest = to.affine_inverse() * middle
+	var bent := _bent_fingers()
+	for finger in bent:
+		skeleton.set_bone_pose_rotation(finger, bent[finger])
+
+
+## Both hands round the grips of a mounted gun, the head to the look.
+func _hold_grips() -> void:
+	var into := skeleton.global_transform.affine_inverse()
+	var look := into.basis.orthonormalized() * Basis.from_euler(Vector3(pitch, yaw, 0))
+	var face := look * Basis(Vector3.UP, PI) * skeleton.get_bone_global_rest(bones.head).basis
+	turn(bones.spine_02, Quaternion(look.x, -0.16))
+	for share: Array in [["neck_01", 0.5], ["head", 1.0]]:
+		var by := (face * bone_pose(bones.head).basis.inverse()).get_rotation_quaternion()
+		turn(bones[share[0]], Quaternion.IDENTITY.slerp(by, share[1]))
+	var frames: Dictionary = _bodies.more.throw[body.key].frame
+	for i in 2:
+		var side: String = ["l", "r"][i]
+		var k := -1.0 if i == 0 else 1.0
+		var grip := into * _grips[i]
+		var axes := grip.basis.orthonormalized()
+		var way := (axes * Vector3(-k * 0.12, 0.28, -0.95)).normalized()
+		var palm := (axes * Vector3(-k * 0.92, 0.0, -0.38)).normalized()
+		_arm_to(side, Transform3D(ThrowView._frame(way, palm) * Basis(ThrowView._quat(frames[side])), grip.origin - way * 0.085 - palm * 0.03), look * Vector3(k * 0.8, -0.75, 0.2))
 	var bent := _bent_fingers()
 	for finger in bent:
 		skeleton.set_bone_pose_rotation(finger, bent[finger])

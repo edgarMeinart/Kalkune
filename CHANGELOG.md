@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- A new wall in the wheel (Y): the machine gun nest, a half round of sandbags with a 12.7 mm machine gun behind a steel shield. Build it, press the use key and fire; a friend can take the gun after you. [Details](changelog/2027-01-01-nest.md)
+
 ## 2026-12-31
 
 - Eleven new enemies come in the great siege, for all players: from a sprinter and a bog frog to a giant and a swamp witch. [Details](changelog/2026-12-31-specialists-live.md)

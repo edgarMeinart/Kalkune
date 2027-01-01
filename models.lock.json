@@ -101,6 +101,10 @@
    "sha256": "ca01c67bd0b4f64a415c1f844756e5cfb35f0b6c86f3d213de8c07a954e9ff31",
    "size": 2533960
   },
+  "nest.glb": {
+   "sha256": "0265dafca37b0a03ad56cef98413c667d500c1036eef266d521841560ad48fd0",
+   "size": 3700916
+  },
   "sacks.glb": {
    "sha256": "ffa0944b89de69b903f9e2803160ba966c0a44f75fa13b8d9084b43757b099f9",
    "size": 580356
