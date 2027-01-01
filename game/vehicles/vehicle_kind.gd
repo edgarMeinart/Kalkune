@@ -334,20 +334,21 @@ const ROWS: Dictionary[int, Dictionary] = {
 	},
 	# Audi 80 B3: 1.8 l, 66 kW, the front wheels, 180 km/h
 	10: {
-		"hp": 580, "half": Vector3(0.85, 0.64, 2.2), "box_y": 0.75, "box_z": 0.11, "mass": 1050, "inertia": Vector3(1837, 1947, 396),
+		"hp": 580, "half": Vector3(0.85, 0.7, 2.2), "box_y": 0.7, "box_z": 0.12, "mass": 1030, "inertia": Vector3(1837, 1947, 396),
 		"wheels": [Vector2(-0.7055, -1.273), Vector2(0.7055, -1.273), Vector2(-0.7155, 1.273), Vector2(0.7155, 1.273)], "radius": 0.3, "flat_radius": 0.24, "connect_y": 0.41, "cd_a": 0.5 * 1.2 * 0.31 * 1.95, "roll_n": 154, "most_force": 11400,
 		"com": Vector3(0, 0.32, -0.25), "drives": [0.5, 0.5, 0, 0], "driven": [0, 1], "clips": -1, "hull_cuts": Vector2(-0.95, 1.35),
-		"engine": {"torque": [Vector2(850, 105), Vector2(1500, 128), Vector2(2500, 145), Vector2(3300, 150), Vector2(4200, 143), Vector2(5200, 124), Vector2(5800, 108), Vector2(6200, 90)], "idle": 850, "cutoff": 6300, "gears": [3.50, 3.55, 2.11, 1.30, 0.94, 0.79], "names": ["R", "1", "2", "3", "4", "5"], "final": 4.11,
+		"engine": {"torque": [Vector2(850, 105), Vector2(1500, 128), Vector2(2500, 138), Vector2(3350, 142), Vector2(4200, 137), Vector2(5200, 124), Vector2(5800, 108), Vector2(6200, 90)], "idle": 850, "cutoff": 6300, "gears": [3.50, 3.55, 2.11, 1.30, 0.94, 0.79], "names": ["R", "1", "2", "3", "4", "5"], "final": 4.11,
 			"up": [Vector2.ZERO, Vector2(2600, 5400), Vector2(2500, 5200), Vector2(2500, 5000), Vector2(2600, 4800)], "down": [Vector2.ZERO, Vector2.ZERO, Vector2(1200, 2000), Vector2(1350, 2300), Vector2(1400, 2500), Vector2(1500, 2600)], "radius": 0.3, "wheelbase": 2.546},
 		"things": Vector4(0.89, 2.35, 0.1, 1.35),
 	},
 	# VW Golf II: 1.6 l, 51 kW, the front wheels, 160 km/h
 	11: {
-		"hp": 540, "half": Vector3(0.84, 0.65, 2.0), "box_y": 0.76, "box_z": 0.05, "mass": 920, "inertia": Vector3(1356, 1443, 346),
-		"wheels": [Vector2(-0.7065, -1.2375), Vector2(0.7065, -1.2375), Vector2(-0.704, 1.2375), Vector2(0.704, 1.2375)], "radius": 0.288, "flat_radius": 0.228, "connect_y": 0.398, "cd_a": 0.5 * 1.2 * 0.35 * 1.9, "roll_n": 135, "most_force": 10000,
+		"hp": 540, "half": Vector3(0.84, 0.71, 2.0), "box_y": 0.71, "box_z": -0.06, "mass": 890, "inertia": Vector3(1356, 1443, 346),
+		"wheels": [Vector2(-0.7135, -1.2375), Vector2(0.7135, -1.2375), Vector2(-0.711, 1.2375), Vector2(0.711, 1.2375)], "radius": 0.288, "flat_radius": 0.228, "connect_y": 0.398, "cd_a": 0.5 * 1.2 * 0.35 * 1.9, "roll_n": 135, "most_force": 10000,
 		"com": Vector3(0, 0.33, -0.2), "drives": [0.5, 0.5, 0, 0], "driven": [0, 1], "clips": -1, "hull_cuts": Vector2(-0.85, 1.35),
-		"engine": {"torque": [Vector2(850, 86), Vector2(1500, 106), Vector2(2700, 118), Vector2(3600, 114), Vector2(4500, 105), Vector2(5200, 94), Vector2(5800, 80), Vector2(6200, 68)], "idle": 850, "cutoff": 6300, "gears": [3.17, 3.46, 1.96, 1.29, 0.91], "final": 3.94, "radius": 0.288, "wheelbase": 2.475},
-		"things": Vector4(0.88, 2.09, 0.1, 1.37),
+		"engine": {"torque": [Vector2(850, 86), Vector2(1500, 106), Vector2(2700, 118), Vector2(3600, 114), Vector2(4500, 105), Vector2(5200, 94), Vector2(5800, 80), Vector2(6200, 68)], "idle": 850, "cutoff": 6300, "gears": [3.17, 3.455, 1.944, 1.286, 0.909, 0.745], "names": ["R", "1", "2", "3", "4", "5"], "final": 3.667,
+			"up": [Vector2.ZERO, Vector2(2600, 5300), Vector2(2500, 5000), Vector2(2500, 4700), Vector2(2600, 4600)], "down": [Vector2.ZERO, Vector2.ZERO, Vector2(1200, 2000), Vector2(1350, 2300), Vector2(1400, 2500), Vector2(1500, 2600)], "radius": 0.288, "wheelbase": 2.475},
+		"things": Vector4(0.88, 2.1, 0.1, 1.37),
 	},
 }
 

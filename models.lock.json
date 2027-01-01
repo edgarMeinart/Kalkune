@@ -133,13 +133,29 @@
    "sha256": "3a21c261c866a3fb3df9d2c983e0cbb3479566b2b376077d8e3fce7fbaf12ee2",
    "size": 1436836
   },
+  "veh_audi80.glb": {
+   "sha256": "78092c34f72ea52fafaa0082585a81cbb53928a8147e4bbaa75f5d02bf2046af",
+   "size": 1588732
+  },
+  "veh_gaz24.glb": {
+   "sha256": "3f4753b73e1e841ecb9ecf9804508929016e290b7e79e09e7fa3a247512ce6e9",
+   "size": 1431560
+  },
   "veh_gaz53.glb": {
    "sha256": "0a1de17d5faa7cae3064e67e250111c071d635d5828e7bf4f3292c46b0181611",
    "size": 2923064
   },
+  "veh_golf2.glb": {
+   "sha256": "d49c7d8da0cbdc992851e0965dc628db811594f32c1ced12de597355d3a52543",
+   "size": 1615344
+  },
   "veh_mtz80.glb": {
    "sha256": "af6ba5990599e7e90abaedc2a1b8e913f25a414296fe1810b87ca1fb3294c906",
    "size": 2601172
+  },
+  "veh_raf2203.glb": {
+   "sha256": "bfe963ecb7fc93cc563423e438d8ac0d79e7967c69121e5fbb12b9f548c02159",
+   "size": 1491548
   },
   "veh_uaz452.glb": {
    "sha256": "3a1405788333e28f3cf573dc01a6bb9552ae1acaded76493d02c07c570247831",
@@ -148,6 +164,14 @@
   "veh_vaz2106.glb": {
    "sha256": "ce86bd764e455a6383684792a315176f49ffe4469484058bb9e0fb3bfbb46a98",
    "size": 2466116
+  },
+  "veh_vaz2107.glb": {
+   "sha256": "e9e75443b755c707fd8d88eee796f5ade9b1720d6e6c5503f313c1bcee2ece52",
+   "size": 1547480
+  },
+  "veh_vaz2121.glb": {
+   "sha256": "02b9f8db880361590d4e80e510b0f8b48dbf41ad725b845fd6a5b53fe429873f",
+   "size": 1533616
   },
   "weapons.glb": {
    "sha256": "06d2c49b586db88fb1a3cb2d1b868ff3cccfe015523f0cace62f6e9e31e83ed8",
