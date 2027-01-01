@@ -59,8 +59,8 @@ vec3 env_meadow(vec2 p, vec3 color) {
 	float much = smoothstep(0.0, 60.0, max(abs(p.x - 32.0) - 272.0, abs(p.y) - 240.0));
 	if (much == 0.0) return color;
 	float rank = 0.60 * env_value(p * 0.016 + vec2(7.3, 2.1)) + 0.40 * env_value(p.yx * 0.055 + 19.0), low = env_value(p * 0.0085 + 31.0);
-	color = mix(color, vec3(0.290, 0.215, 0.095), much * 0.60 * smoothstep(0.48, 0.70, rank));
-	return color * (1.0 - much * vec3(0.38, 0.26, 0.32) * smoothstep(0.52, 0.82, low));
+	color = mix(color, vec3(0.375, 0.285, 0.125), much * 0.64 * smoothstep(0.46, 0.64, rank));
+	return color * (1.0 - much * vec3(0.52, 0.34, 0.44) * smoothstep(0.50, 0.76, low));
 }
 
 bool env_is_dry(vec3 p) {
