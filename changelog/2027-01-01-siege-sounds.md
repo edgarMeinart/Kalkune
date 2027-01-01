@@ -89,6 +89,10 @@ LUFS of the loudest 0.4 s; the number in brackets is the difference between the 
 
 The recipes are `tools/world_sounds/siege.py`, `bosses.py` and `flats.py`. The music is made from nothing: strings, horns, drums and iron. The voices and the doors are recordings with CC0 and CC BY from Freesound on a made body. The old sounds of a television and of a bent door had a licence without commercial use; the television has a new source.
 
+## The limit of the app
+
+The test of the assault failed on GitHub in some runs: 1 or 2 of 490000 samples were at the hard limit. 1 dB less volume was not enough: the compressor of the engine lets the first sample of a near shot pass with a third of what it has too much. Now a second fast compressor follows it. 16 own rifles at one time: the highest sample is 0.84, before it was 0.966 with 13 samples cut. The assault in three runs: 0.83 to 0.84, none cut.
+
 ## Checks
 
 - All suites and the web build pass on GitHub. New tests: `web/test/audio.test.mjs` (the length of a file before it is decoded; only takes that play are decoded, and the oldest ones go over the limit).
