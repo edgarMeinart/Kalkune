@@ -1,6 +1,6 @@
 # Eight new guns: shotguns, a bolt, rounds one by one and a launcher
 
-[Server](https://github.com/edgarMeinart/kalkune-16-server/pull/SERVERPR) · Requirements 60, 88
+[Server](https://github.com/edgarMeinart/kalkune-16-server/pull/84) · Requirements 60, 88
 
 On 2027-01-01 the owner asked for more weapons. The dealer sells eight new guns. A player carries them in the main places 1 and 2 of his kit.
 
