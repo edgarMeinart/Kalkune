@@ -1039,7 +1039,7 @@ func _ride(z: Zombie, delta: float, pose: Dictionary) -> void:
 func _climb_on(z: Zombie) -> void:
 	var v := brain.ring.car
 	var slot := riders.slot_of(z.id)
-	for row: Dictionary in CarRing.starts(v.kind.id):
+	for row: Dictionary in CarRing.starts(v.kind.clips):
 		if row.has("from") and slot in row.from and riders.on(v.c, row.slot) == 0:
 			z.asked = brain.clock
 			_say({"t": "mount", "z": z.id, "c": v.c, "s": row.slot, "f": row.f})

@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- The tractors in the fields, the old cars in the yards and the lorries of Selhoztekhnika drive: about 200 places with an MTZ-80, a VAZ-2106, a UAZ-452, a GAZ-53 or an old Moskvich. Some need your hands at the engine or a canister of fuel first. [Details](changelog/2027-01-01-fleet.md)
+
 ## 2026-12-31
 
 - Eleven new enemies come in the great siege, for all players: from a sprinter and a bog frog to a giant and a swamp witch. [Details](changelog/2026-12-31-specialists-live.md)

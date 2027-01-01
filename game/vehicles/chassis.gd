@@ -403,7 +403,7 @@ func _drive(dt: float) -> void:
 	if wreck:                                 # it rolls and stops
 		engine_on = false
 		for i in n:
-			_cast(i, k.radius, 0.0, _v.length() > ROUND_FROM)
+			_cast(i, k.wheel_radius(i), 0.0, _v.length() > ROUND_FROM)
 		var parked: Array[float] = []
 		parked.resize(n)
 		parked.fill(k.parked * dt)
@@ -430,7 +430,7 @@ func _drive(dt: float) -> void:
 	var pedal_foot := only_brake if driven else 0.0
 	var held := driven and hand_key
 	# (the soft hull of the BTR lifts its nose under load: its way tells the slope)
-	var rise := _v.y / vf if k.id == 1 and absf(vf) > 2.0 else ahead.y
+	var rise := _v.y / vf if k.armour and absf(vf) > 2.0 else ahead.y
 	var load := k.cd_a * vf * vf + _roll + k.mass * G * rise
 	var grips := 0
 	for i in k.driven:
@@ -509,7 +509,7 @@ var _normal: PackedVector3Array
 
 
 func _radius(i: int) -> float:
-	return kind.flat_radius if (flat >> i) & 1 else kind.radius
+	return kind.wheel_radius(i, (flat >> i) & 1 == 1)
 
 
 ## The ground under wheel `i`, for a round tyre: a ray falls into a pothole and hits its steep wall, a tyre rolls over the edge.
@@ -521,7 +521,7 @@ func _cast(i: int, radius: float, angle: float, is_round: bool) -> void:
 		_hard.resize(k.wheels.size())
 		_touch.resize(k.wheels.size())
 		_normal.resize(k.wheels.size())
-	var hard := global_position + _turn * Vector3(k.wheels[i].x, k.connect_y, k.wheels[i].y)
+	var hard := global_position + _turn * Vector3(k.wheels[i].x, k.connect_of(i), k.wheels[i].y)
 	var up := _turn.y
 	var ahead := -_turn.z if angle == 0.0 else -_turn.z.rotated(up, angle)
 	var space := get_world_3d().direct_space_state

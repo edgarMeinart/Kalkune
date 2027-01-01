@@ -686,6 +686,7 @@ func car(h: Dictionary, seat := 0, ids: Array = [], lights := false, id := 0, lo
 	_car_plan.flat = int(h.flat)
 	_car_plan.engine = h.engine
 	_car_plan.taken = ids
+	_car_plan.places.assign(h.get("plan", []))
 	_car_plan.queue_redraw()
 	_show_boom(boom, [{"key": &"use"}, {"icon": "closed", "cls": "bad ban"} if locked else {"icon": "exit"}])
 

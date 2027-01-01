@@ -9,6 +9,7 @@ import { createPack } from './pack.js';
 import { IDENTITY, matrixOf, multiply, place, readFlat, turn } from './readFlat.js';
 import { CLASSES, surfaceOf } from './surfaces.js';
 import { laySiteRoads } from './territory/siteRoads.js';
+import { isFloor, withoutParked } from './parkedCars.js';
 import { thin } from './territory/solid.js';
 import { flattenWay, reliefOf, yardCurbs } from './yardGround.js';
 import { createHouses, cutKind, floorCode, houseOf } from './destruction/houses.js';
@@ -427,11 +428,12 @@ export async function buildSite(site, quarter, meta, kv, roads = null, keep = nu
     return batches.get(key).batch;
   };
 
+  const withoutMachines = (p, m) => ({ ...p, idx: withoutParked(p.idx, (v) => place(m, p.pos[3 * v], p.pos[3 * v + 1], p.pos[3 * v + 2])) });
   for (const [f, file] of files.entries()) {
     const { doc } = file;
     const visit = (i, up, fn) => {
       const n = doc.nodes[i], m = multiply(up, matrixOf(n));
-      if (n.mesh !== undefined) for (const p of doc.meshes[n.mesh].primitives) fn(file.primitive(p), m, indexOf[f][p.material], n.name);
+      if (n.mesh !== undefined) for (const p of doc.meshes[n.mesh].primitives) fn(f === 1 && !isFloor(doc.materials[p.material]?.name ?? '') ? withoutMachines(file.primitive(p), m) : file.primitive(p), m, indexOf[f][p.material], n.name);
       for (const c of n.children ?? []) visit(c, m, fn);
     };
     for (const root of doc.scenes[doc.scene ?? 0].nodes) {

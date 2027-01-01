@@ -300,7 +300,7 @@ func _physics_process(_delta: float) -> void:
 		_cars.sort_custom(func(a: Array, b: Array) -> bool: return eye.distance_squared_to(a[0]) < eye.distance_squared_to(b[0]))
 	for car: Array in _cars:
 		if near.size() < 4 and eye.distance_to(car[0]) < REACH[2]:
-			var nose := Vector2(car[1].x, car[1].z).normalized() * (0.6 if int(car[2]) == 1 else 1.0)      # a shorter axis: a larger vehicle
+			var nose := Vector2(car[1].x, car[1].z).normalized() * (0.6 if TreeFall.push_of(int(car[2])).half.y > 3.0 else 1.0)      # a shorter axis: a larger vehicle
 			near.append(Vector4(car[0].x, car[0].z, nose.x, nose.y))
 	while near.size() < 4:
 		near.append(Vector4(1e6, 1e6, 1, 0))

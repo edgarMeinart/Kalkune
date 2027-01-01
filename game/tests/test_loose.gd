@@ -194,3 +194,22 @@ func test_the_small_things_of_a_yard_throw_no_vehicle_up() -> bool:
 			t.equal(land.things.loose.poses.size() + land.things.fell.size(), 1, "%s, vehicle %d: it met it" % [title, c])
 			t.check(run.arrived and run.top < 0.05 and run.up > 0.99, "%s, vehicle %d: z %.1f, %.2f m up, upright %.3f" % [title, c, run.at.z, run.top, run.up])
 	return true
+
+
+func test_a_parked_vehicle_hides_its_thing() -> bool:
+	# the place of the vehicle is between its axles, 0.7 m before the foot of the tractor
+	var at := Vector2(HOME.x + 0.7 * sin(0.3), HOME.z + 0.7 * cos(0.3))
+	await course(0, _one("tractor_wreck"), 0.0, 23.0, 0.0, 0.1)
+	var things: TownThings = land.things
+	var l: TownThings.Layer = things.layers.values()[0]
+	var space: PhysicsDirectSpaceState3D = _world.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(HOME.x, 5, HOME.z), Vector3(HOME.x, 0.2, HOME.z), TownTile.LAYER_THINGS)
+	t.check(not space.intersect_ray(ray).is_empty(), "the tractor of the map is solid")
+	things.hide_at(at, true)
+	await _pass(0.1)
+	t.check(space.intersect_ray(ray).is_empty(), "its vehicle is there: it is no more solid")
+	t.equal(things.near(HOME.x, HOME.z, 2.0).filter(func(e: Array) -> bool: return not things._down(e[0], e[1])).size(), 0, "nothing pushes it")
+	things.hide_at(at, false)
+	await _pass(0.1)
+	t.check(not space.intersect_ray(ray).is_empty(), "the vehicle went home: the thing stands there again")
+	return true

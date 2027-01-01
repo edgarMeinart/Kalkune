@@ -983,7 +983,7 @@ func brutes() -> Array:
 
 ## A Brute at the vehicle of the own player: he goes to its side and asks the server for his blow.
 func _heave(z: Zombie, h: float, d: float) -> bool:
-	if wagon == null or d > HEAVE_FROM or wagon.st != 0 or wagon.velocity.length() > 3.5 or wagon.basis.y.y < 0.6 or z.lost & ZombieKinds.ARMS or clock < z.asked:
+	if wagon == null or wagon.kind.clips < 0 or d > HEAVE_FROM or wagon.st != 0 or wagon.velocity.length() > 3.5 or wagon.basis.y.y < 0.6 or z.lost & ZombieKinds.ARMS or clock < z.asked:
 		z.plan = {}
 		return false
 	if z.plan.is_empty():
