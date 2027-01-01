@@ -476,6 +476,42 @@ func test_the_left_hand_lies_on_a_fence() -> bool:
 	return true
 
 
+## The shovel of the quiet mode (#311): the right fist is round its handle, raised and in the cut.
+func test_the_fist_holds_the_shovel() -> bool:
+	await _start()
+	await _stand()
+	var players: Node = load("res://players/players.gd").new()
+	_world.add_child(players)
+	await players.setup(_world)
+	_world.modules[&"players"] = players
+	_guns._look_id = -1
+	_take(0)
+	await _wait(1.0)
+	var hands := ShovelView.new(_guns.hands, _guns._throw_data)
+	hands.begin(false)
+	_guns.lend(hands)
+	await _wait(0.45)
+	for part: String in ["raised", "cut"]:
+		if part == "cut":
+			hands.strike()
+			await _wait(0.25)
+		t.check(_guns.hands.arms != null and hands._shovel != null and hands.active, "%s: the shovel is in the hand" % part)
+		var to: Transform3D = hands._shovel.transform.affine_inverse()
+		var sides: Array[Vector2] = []
+		for bone: String in ["middle_01_r", "middle_02_r", "middle_03_r", "ring_02_r", "thumb_02_r"]:
+			var p: Vector3 = to * _guns.hands.bone_at(bone).origin
+			var far := Vector2(p.x, p.z).length()
+			sides.append(Vector2(p.x, p.z).normalized())
+			t.check(far > 0.012 and far < (0.07 if bone.contains("01") or bone.contains("thumb") else 0.045) and absf(p.y) < 0.08, "%s: %s is %.3f m from the axis of the handle, %.3f m along it" % [part, bone, far, p.y])
+		t.check(sides[0].dot(sides[2]) < 0.6, "%s: the finger goes round it: %s" % [part, sides])
+	hands.cancel(true)
+	_guns.lent = null
+	_guns.hands.set_arms(null, "m")
+	_world.modules.erase(&"players")
+	players.free()
+	return true
+
+
 func test_a_flare_burns_in_the_hand_and_on_the_ground() -> bool:
 	await _start()
 	await _stand(0.0, 0.2)
