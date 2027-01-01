@@ -1,0 +1,479 @@
+tools/world_sounds.py made these files from the sources below (cut, mixed, other speed, filters, distortion, level).
+A file that is not in the list is made by the script alone, without a recording: CC0 1.0.
+
+ak_1.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ak_1.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ak_2.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ak_2.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ak_3.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ak_3.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ak_4.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ak_4.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ak_5.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ak_5.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ak_6.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ak_6.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ak_mid_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_31P.wav)
+ak_mid_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_31P.wav)
+ak_mid_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+ak_mid_4.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+ak_mid_5.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+akm_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_2.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+akm_2.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_3.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+akm_3.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_4.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+akm_4.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_5.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+akm_5.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_6.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+akm_6.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_mid_1.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_31P.wav)
+akm_mid_2.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_31P.wav)
+akm_mid_3.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_mid_4.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+akm_mid_5.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+ar_1.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ar_1.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ar_2.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ar_2.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ar_3.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ar_3.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ar_4.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ar_4.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ar_5.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+ar_5.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_32P.wav)
+ar_mid_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_24P.wav)
+ar_mid_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_24P.wav)
+ar_mid_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (D_24P.wav)
+broom_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
+broom_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
+broom_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_17P.wav)
+broom_4.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_17P.wav)
+broom_5.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_17P.wav)
+broom_mid_1.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_30P.wav)
+broom_mid_2.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_21P.wav)
+broom_mid_3.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_22P.wav)
+cellar_tone_loop.ogg      CC0 1.0       mario1298, "wind, basement, dripping water", https://freesound.org/s/181249/
+clip_in_1.ogg             CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+clip_in_2.ogg             CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+dirt_rain_1.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dirt_rain_2.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dirt_rain_3.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dirt_rain_4.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dp27_1.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+dp27_1.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+dp27_2.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+dp27_2.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+dp27_3.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+dp27_3.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+dp27_4.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+dp27_4.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+dp27_5.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+dp27_5.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+dp27_6.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+dp27_6.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+drum_in_1.ogg             CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+drum_in_1.ogg             CC0 1.0       serøutōnin--deprivəd, "AK-47 Assault Rifle being unloaded and reloaded", https://freesound.org/s/674742/
+drum_in_2.ogg             CC0 1.0       serøutōnin--deprivəd, "AK-47 Assault Rifle being unloaded and reloaded", https://freesound.org/s/674742/
+drum_out.ogg              CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+drum_out.ogg              CC0 1.0       serøutōnin--deprivəd, "AK-47 Assault Rifle being unloaded and reloaded", https://freesound.org/s/674742/
+explosion_1.ogg           CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+explosion_1.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+explosion_1.ogg           CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+explosion_2.ogg           CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+explosion_2.ogg           CC0 1.0       bevibeldesign, "Huge Explosion Part 3 - Long Crash", https://freesound.org/s/366086/
+explosion_2.ogg           CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+explosion_2.ogg           CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+explosion_3.ogg           CC BY 4.0     juskiddink, "Nearby explosion with debris.wav", https://freesound.org/s/108641/
+explosion_3.ogg           CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+explosion_3.ogg           CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+explosion_4.ogg           CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+explosion_4.ogg           CC0 1.0       wyskoj, "Heavy explosion in forest debris tree falling.flac", https://freesound.org/s/530163/
+explosion_4.ogg           CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+explosion_4.ogg           CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+explosion_5.ogg           CC0 1.0       deleted_user_1887925, "Explosion and Rubble/Debris", https://freesound.org/s/132929/
+explosion_5.ogg           CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+explosion_5.ogg           CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+explosion_5.ogg           CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+explosion_far_1.ogg       CC0 1.0       felix.blume, "Dynamite explosion in the mountain", https://freesound.org/s/251401/
+explosion_far_2.ogg       CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+explosion_far_3.ogg       CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+explosion_far_4.ogg       CC0 1.0       Kostrava, "distant explosions", https://freesound.org/s/320788/
+explosion_far_5.ogg       CC0 1.0       wyskoj, "Heavy explosion in forest debris tree falling.flac", https://freesound.org/s/530163/
+gaz_door_close.ogg        CC0 1.0       kyles, "truck pickup door open close real nice slam.flac", https://freesound.org/s/450225/
+gaz_door_open.ogg         CC0 1.0       kyles, "truck pickup door open close real nice slam.flac", https://freesound.org/s/450225/
+gaz_high.ogg              CC0 1.0       holderall, "Open header V8 cars idling and revving", https://freesound.org/s/432508/
+gaz_idle.ogg              CC BY 4.0     jerry.berumen, "vehicle truck land rover v8 engin startup idle running", https://freesound.org/s/772826/
+gaz_low.ogg               CC0 1.0       holderall, "Open header V8 cars idling and revving", https://freesound.org/s/432508/
+gaz_start.ogg             CC BY 4.0     jerry.berumen, "vehicle truck land rover v8 engin startup idle running", https://freesound.org/s/772826/
+gaz_stop.ogg              CC BY 4.0     jerry.berumen, "vehicle truck land rover v8 engin startup idle running", https://freesound.org/s/772826/
+gear_run_1.ogg            CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_run_2.ogg            CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_run_3.ogg            CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_run_4.ogg            CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_run_5.ogg            CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_run_6.ogg            CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_walk_1.ogg           CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_walk_2.ogg           CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_walk_3.ogg           CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_walk_4.ogg           CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gear_walk_5.ogg           CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+gl_blast_1.ogg            CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+gl_blast_1.ogg            CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+gl_blast_1.ogg            CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+gl_blast_1.ogg            CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+gl_blast_2.ogg            CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+gl_blast_2.ogg            CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+gl_blast_2.ogg            CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+gl_blast_3.ogg            CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+gl_blast_3.ogg            CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+gl_blast_3.ogg            CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+gl_blast_3.ogg            CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+gl_mid_1.ogg              CC0 1.0       qubodup, "Mk 19 Auto Grenade Launcher.flac", https://freesound.org/s/182792/
+gl_mid_2.ogg              CC0 1.0       qubodup, "Mk 19 Auto Grenade Launcher.flac", https://freesound.org/s/182792/
+gl_round_in_1.ogg         CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+gl_round_in_2.ogg         CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+gl_round_in_3.ogg         CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+gl_shot_1.ogg             CC0 1.0       qubodup, "Mk 19 Auto Grenade Launcher.flac", https://freesound.org/s/182792/
+gl_shot_2.ogg             CC0 1.0       qubodup, "Mk 19 Auto Grenade Launcher.flac", https://freesound.org/s/182792/
+gl_shot_3.ogg             CC0 1.0       qubodup, "Mk 19 Auto Grenade Launcher.flac", https://freesound.org/s/182792/
+gl_shot_4.ogg             CC0 1.0       qubodup, "Mk 19 Auto Grenade Launcher.flac", https://freesound.org/s/182792/
+gl_turn_1.ogg             CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+gl_turn_2.ogg             CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+gun_break_close_1.ogg     CC0 1.0       CeebFrack, "shotgun close.flac", https://freesound.org/s/108794/
+gun_break_close_1.ogg     CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+gun_break_close_2.ogg     CC0 1.0       CeebFrack, "shotgun close.flac", https://freesound.org/s/108794/
+gun_break_close_2.ogg     CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+gun_break_open_1.ogg      CC0 1.0       CeebFrack, "shotgun close.flac", https://freesound.org/s/108794/
+gun_break_open_1.ogg      CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+gun_break_open_2.ogg      CC0 1.0       CeebFrack, "shotgun close.flac", https://freesound.org/s/108794/
+gun_break_open_2.ogg      CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+gutter_loop.ogg           CC0 1.0       cocaine, "Gutter Drip", https://freesound.org/s/611425/
+hmg_grab.ogg              CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+hmg_leave.ogg             CC0 1.0       WasabiWielder, "Clothes Rustling 1", https://freesound.org/s/334219/
+house_creak_5.ogg         CC0 1.0       SholeColtis, "House_Creak_2.wav", https://freesound.org/s/683416/
+house_creak_6.ogg         CC0 1.0       olliehahn12, "Floor Creak 3.wav", https://freesound.org/s/264308/
+hull_in_1.ogg             CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+hull_in_2.ogg             CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+hull_in_3.ogg             CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+hull_out_1.ogg            CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+hull_out_2.ogg            CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+kpvt_1.ogg                CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_1.ogg                CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_2.ogg                CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_2.ogg                CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_3.ogg                CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_3.ogg                CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_4.ogg                CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_4.ogg                CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_5.ogg                CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_5.ogg                CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_far_1.ogg            CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_far_2.ogg            CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_far_3.ogg            CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_mid_1.ogg            CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_mid_2.ogg            CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_mid_3.ogg            CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+life_bark_1.ogg           CC0 1.0       v23, "Angry big dog barking - Close [d15].wav", https://freesound.org/s/440866/
+life_bark_2.ogg           CC0 1.0       v23, "Angry big dog barking - Close [d15].wav", https://freesound.org/s/440866/
+life_bark_3.ogg           CC0 1.0       v23, "Angry big dog barking - Close [d15].wav", https://freesound.org/s/440866/
+life_bark_4.ogg           CC0 1.0       v23, "Angry big dog barking - Close [d15].wav", https://freesound.org/s/440866/
+life_cloth_flap_1.ogg     CC BY 4.0     Benboncan, "Cotton Flapping.wav", https://freesound.org/s/80079/
+life_cloth_flap_2.ogg     CC BY 4.0     Benboncan, "Cotton Flapping.wav", https://freesound.org/s/80079/
+life_cloth_flap_3.ogg     CC BY 4.0     Benboncan, "Cotton Flapping.wav", https://freesound.org/s/80079/
+life_crow_wings.ogg       CC0 1.0       deleted_user_2104797, "Bird Flap B 05.wav", https://freesound.org/s/330967/
+life_crows_up_1.ogg       CC0 1.0       ken788, "Crows.wav", https://freesound.org/s/386768/
+life_crows_up_1.ogg       CC0 1.0       straget, "Hooded crow.wav", https://freesound.org/s/404687/
+life_crows_up_1.ogg       CC0 1.0       Kinoton, "Pigeon, Flies Away, Flapping Wings", https://freesound.org/s/689998/
+life_crows_up_1.ogg       CC0 1.0       nigelcoop, "crow.wav", https://freesound.org/s/75162/
+life_crows_up_2.ogg       CC0 1.0       ken788, "Crows.wav", https://freesound.org/s/386768/
+life_crows_up_2.ogg       CC0 1.0       straget, "Hooded crow.wav", https://freesound.org/s/404687/
+life_crows_up_2.ogg       CC0 1.0       Kinoton, "Pigeon, Flies Away, Flapping Wings", https://freesound.org/s/689998/
+life_crows_up_2.ogg       CC0 1.0       nigelcoop, "crow.wav", https://freesound.org/s/75162/
+life_crows_up_3.ogg       CC0 1.0       ken788, "Crows.wav", https://freesound.org/s/386768/
+life_crows_up_3.ogg       CC0 1.0       straget, "Hooded crow.wav", https://freesound.org/s/404687/
+life_crows_up_3.ogg       CC0 1.0       Kinoton, "Pigeon, Flies Away, Flapping Wings", https://freesound.org/s/689998/
+life_crows_up_3.ogg       CC0 1.0       nigelcoop, "crow.wav", https://freesound.org/s/75162/
+life_gas_blast_1.ogg      CC0 1.0       felix.blume, "Dynamite explosion in the mountain", https://freesound.org/s/251401/
+life_gas_blast_2.ogg      CC0 1.0       felix.blume, "Dynamite explosion in the mountain", https://freesound.org/s/251401/
+life_meow_1.ogg           CC0 1.0       Zabuhailo, "catHisses1.wav", https://freesound.org/s/146963/
+life_meow_2.ogg           CC0 1.0       Wrenasmir, "Cat Growl into Hiss.aif", https://freesound.org/s/455495/
+life_meow_3.ogg           CC0 1.0       jbierfeldt, "Cat Annoyed Meow / Wail", https://freesound.org/s/440735/
+life_paper.ogg            CC0 1.0       usamah, "Picking up one paper.wav", https://freesound.org/s/463689/
+life_swing_loop.ogg       CC0 1.0       bajko, "sfx_swing_hojdacka.wav", https://freesound.org/s/387896/
+life_well.ogg             CC BY 4.0     Motion_S, "Water Wading.wav", https://freesound.org/s/221764/
+life_well.ogg             CC0 1.0       kyles, "water trickle drips drops small splash onto concrete floor low ceiling unfinished basement.flac", https://freesound.org/s/454335/
+life_well.ogg             CC0 1.0       aUREa, "Wooden Crank, Handle with rope, winding.wav", https://freesound.org/s/491705/
+life_whine.ogg            CC0 1.0       15GPanskaBokstefflova_Nicola, "dog_whining 1.wav", https://freesound.org/s/461527/
+magnum_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (A_42P.wav)
+magnum_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+magnum_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (A_42P.wav)
+magnum_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+magnum_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (A_42P.wav)
+magnum_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+magnum_4.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (A_42P.wav)
+magnum_4.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+magnum_mid_1.ogg          CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (A_34P.wav)
+magnum_mid_2.ogg          CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (A_34P.wav)
+mech_heavy_1.ogg          CC0 1.0       qubodup, "Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1", https://freesound.org/s/855598/
+mech_heavy_2.ogg          CC0 1.0       qubodup, "Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1", https://freesound.org/s/855598/
+mech_heavy_3.ogg          CC0 1.0       qubodup, "Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1", https://freesound.org/s/855598/
+mech_light_1.ogg          CC0 1.0       serøutōnin--deprivəd, "A small pistol's slide being released \\ bright sounding", https://freesound.org/s/854486/
+mech_light_2.ogg          CC0 1.0       serøutōnin--deprivəd, "A small pistol's slide being released \\ bright sounding", https://freesound.org/s/854486/
+mech_light_3.ogg          CC0 1.0       serøutōnin--deprivəd, "A small pistol's slide being released \\ bright sounding", https://freesound.org/s/854486/
+mech_rifle_1.ogg          CC0 1.0       serøutōnin--deprivəd, "AK-47 assault rifle being cocked 3x", https://freesound.org/s/675008/
+mech_rifle_2.ogg          CC0 1.0       serøutōnin--deprivəd, "AK-47 assault rifle being cocked 3x", https://freesound.org/s/675008/
+mech_rifle_3.ogg          CC0 1.0       serøutōnin--deprivəd, "AK-47 assault rifle being cocked 3x", https://freesound.org/s/675008/
+mech_rifle_4.ogg          CC0 1.0       serøutōnin--deprivəd, "AK-47 assault rifle being cocked 3x", https://freesound.org/s/675008/
+mosin_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+mosin_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+mosin_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+mosin_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+mosin_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+mosin_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+mosin_4.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+mosin_4.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+mosin_5.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+mosin_5.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+mosin_bolt_close_1.ogg    CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+mosin_bolt_close_2.ogg    CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+mosin_bolt_close_3.ogg    CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+mosin_bolt_open_1.ogg     CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+mosin_bolt_open_2.ogg     CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+mosin_bolt_open_3.ogg     CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+nade_blast_1.ogg          CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+nade_blast_1.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+nade_blast_1.ogg          CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+nade_blast_2.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+nade_blast_2.ogg          CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+nade_blast_2.ogg          CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+nade_blast_3.ogg          CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+nade_blast_3.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+nade_blast_3.ogg          CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+nade_blast_4.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+nade_blast_4.ogg          CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+nade_blast_4.ogg          CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+nade_blast_far_1.ogg      CC0 1.0       felix.blume, "Dynamite explosion in the mountain", https://freesound.org/s/251401/
+nade_blast_far_2.ogg      CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+nade_blast_far_3.ogg      CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+nsv_1.ogg                 CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+nsv_1.ogg                 CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+nsv_2.ogg                 CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+nsv_2.ogg                 CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+nsv_3.ogg                 CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+nsv_3.ogg                 CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+nsv_4.ogg                 CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+nsv_4.ogg                 CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+nsv_5.ogg                 CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+nsv_5.ogg                 CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+nsv_6.ogg                 CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+nsv_6.ogg                 CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+pan_in.ogg                CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+pan_out.ogg               CC0 1.0       Zott820, "Mosin Nagant Bolt Action Cycle", https://freesound.org/s/370345/
+pistol_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (X_39P.wav)
+pistol_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (X_39P.wav)
+pistol_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (X_39P.wav)
+pistol_4.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (F_47P.wav)
+pistol_5.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (F_47P.wav)
+pistol_mid_1.ogg          CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (X_31P.wav)
+pistol_mid_2.ogg          CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (X_31P.wav)
+pistol_mid_3.ogg          CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (F_41P.wav)
+pistol_mid_4.ogg          CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (F_41P.wav)
+ppsh_1.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+ppsh_2.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+ppsh_3.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+ppsh_4.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+ppsh_5.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+ppsh_6.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+rain_pane_loop.ogg        CC0 1.0       xkeril, "Rain on window (interior)", https://freesound.org/s/669486/
+rain_roof_loop.ogg        CC0 1.0       cocaine, "Rain On Metal Roof", https://freesound.org/s/611424/
+rifle_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+rifle_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+rifle_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+rifle_4.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+rifle_5.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+rifle_mid_1.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+rifle_mid_2.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+rifle_mid_3.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+rifle_mid_4.ogg           CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+rooster_far_1.ogg         CC0 1.0       gokalp_gonen, "Morning_Sunrise_Rooster_Bird_Dogs_v2.wav", https://freesound.org/s/640561/
+rooster_far_2.ogg         CC0 1.0       gokalp_gonen, "Morning_Sunrise_Rooster_Bird_Dogs_v2.wav", https://freesound.org/s/640561/
+round_in_1.ogg            CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+round_in_2.ogg            CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+round_in_3.ogg            CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+round_in_4.ogg            CC0 1.0       shelbyshark, "Russian Mosin-Nagant Loaded Singley.wav", https://freesound.org/s/508249/
+rubble_rain_1.ogg         CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+rubble_rain_1.ogg         CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+rubble_rain_2.ogg         CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+rubble_rain_2.ogg         CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+rubble_rain_3.ogg         CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+rubble_rain_3.ogg         CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+rubble_rain_4.ogg         CC0 1.0       iwanPlays, "Bricks/Stones/Rocks/Gravel Falling", https://freesound.org/s/567249/
+rubble_rain_4.ogg         CC BY 4.0     Benboncan, "Bricks Falling 2.wav", https://freesound.org/s/77086/
+saiga12_1.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+saiga12_1.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_17P.wav)
+saiga12_2.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+saiga12_2.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_17P.wav)
+saiga12_3.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+saiga12_3.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
+saiga12_4.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+saiga12_4.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_17P.wav)
+saiga12_5.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+saiga12_5.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_17P.wav)
+shot_far_1.ogg            CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+shot_far_2.ogg            CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+shot_far_3.ogg            CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_31P.wav)
+shot_far_4.ogg            CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+shot_far_5.ogg            CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+shot_far_6.ogg            CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_26P.wav)
+shotgun_mid_1.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_30P.wav)
+shotgun_mid_2.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_22P.wav)
+shotgun_mid_3.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (O_21P.wav)
+shotgun_mid_4.ogg         CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_22P.wav)
+sks_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+sks_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+sks_2.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+sks_2.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+sks_3.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+sks_3.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+sks_4.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+sks_4.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+sks_5.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
+sks_5.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (U_19P.wav)
+smg_1.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_31P.wav)
+smg_2.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_31P.wav)
+smg_3.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_31P.wav)
+smg_4.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_31P.wav)
+smg_5.ogg                 CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_31P.wav)
+smg_mid_1.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_20P.wav)
+smg_mid_2.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_20P.wav)
+smg_mid_3.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (G_20P.wav)
+step_dirt_1.ogg           CC0 1.0       Ismode, "Footsteps on the Dirt", https://freesound.org/s/853198/
+step_dirt_2.ogg           CC0 1.0       Ismode, "Footsteps on the Dirt", https://freesound.org/s/853198/
+step_dirt_3.ogg           CC0 1.0       Ismode, "Footsteps on the Dirt", https://freesound.org/s/853198/
+step_dirt_4.ogg           CC0 1.0       Ismode, "Footsteps on the Dirt", https://freesound.org/s/853198/
+step_dirt_5.ogg           CC0 1.0       Ismode, "Footsteps on the Dirt", https://freesound.org/s/853198/
+step_dirt_6.ogg           CC0 1.0       Ismode, "Footsteps on the Dirt", https://freesound.org/s/853198/
+step_gravel_1.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_gravel_2.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_gravel_3.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_gravel_4.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_gravel_5.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_gravel_6.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_gravel_7.ogg         CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Gravel_Mono.wav", https://freesound.org/s/556002/
+step_leaves_1.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_leaves_2.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_leaves_3.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_leaves_4.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_leaves_5.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_leaves_6.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_leaves_7.ogg         CC0 1.0       mrh4hn, "Footsteps in Crunchy Fall Leaves_1.wav", https://freesound.org/s/426616/
+step_mud_1.ogg            CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Mud_Mono.wav", https://freesound.org/s/548384/
+step_mud_2.ogg            CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Mud_Mono.wav", https://freesound.org/s/548384/
+step_mud_3.ogg            CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Mud_Mono.wav", https://freesound.org/s/548384/
+step_mud_4.ogg            CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Mud_Mono.wav", https://freesound.org/s/548384/
+step_mud_5.ogg            CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Mud_Mono.wav", https://freesound.org/s/548384/
+step_mud_6.ogg            CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Mud_Mono.wav", https://freesound.org/s/548384/
+step_soft_1.ogg           CC0 1.0       MindlessTrails, "FootstepsCarpet.wav", https://freesound.org/s/509534/
+step_soft_2.ogg           CC0 1.0       MindlessTrails, "FootstepsCarpet.wav", https://freesound.org/s/509534/
+step_soft_3.ogg           CC0 1.0       MindlessTrails, "FootstepsCarpet.wav", https://freesound.org/s/509534/
+step_soft_4.ogg           CC0 1.0       MindlessTrails, "FootstepsCarpet.wav", https://freesound.org/s/509534/
+step_soft_5.ogg           CC0 1.0       MindlessTrails, "FootstepsCarpet.wav", https://freesound.org/s/509534/
+step_soft_6.ogg           CC0 1.0       MindlessTrails, "FootstepsCarpet.wav", https://freesound.org/s/509534/
+step_tile_1.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+step_tile_2.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+step_tile_3.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+step_tile_4.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+step_tile_5.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+step_tile_6.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+step_tile_7.ogg           CC0 1.0       Nox_Sound, "Footsteps_Mountain_Boots_Tile_Mono.wav", https://freesound.org/s/555868/
+tail_field_1.ogg          CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_field_1.ogg          CC0 1.0       modusmogulus, "Gunshot 400m Forest High Quality", https://freesound.org/s/734098/
+tail_field_2.ogg          CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_field_2.ogg          CC0 1.0       modusmogulus, "Gunshot 400m Forest High Quality", https://freesound.org/s/734098/
+tail_field_3.ogg          CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_field_3.ogg          CC0 1.0       modusmogulus, "Gunshot 400m Forest High Quality", https://freesound.org/s/734098/
+tail_field_4.ogg          CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_field_4.ogg          CC0 1.0       modusmogulus, "Gunshot 400m Forest High Quality", https://freesound.org/s/734098/
+tail_room_1.ogg           CC0 1.0       mahecic, "Kalashnikov 1 (indoor)", https://freesound.org/s/812210/
+tail_room_2.ogg           CC0 1.0       mahecic, "Kalashnikov 2 (indoor)", https://freesound.org/s/812211/
+tail_room_3.ogg           CC0 1.0       modusmogulus, "AR15 Indoors (open windows)", https://freesound.org/s/815698/
+tail_room_4.ogg           CC0 1.0       mahecic, "Kalashnikov 1 (indoor)", https://freesound.org/s/812210/
+tail_yard_1.ogg           CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_yard_2.ogg           CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_yard_3.ogg           CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+tail_yard_4.ogg           CC0 1.0       modusmogulus, "Gunshot Forest 2m Harsh", https://freesound.org/s/734097/
+toz34_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_17P.wav)
+toz34_1.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+toz34_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (K_17P.wav)
+toz34_2.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+toz34_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+toz34_3.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
+toz34_4.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
+toz34_4.ogg               CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (N_26P.wav)
+tractor_door_close.ogg    CC BY 4.0     rambler52, "Pickup_Ford_62__DoorClose.wav", https://freesound.org/s/332498/
+tractor_door_open.ogg     CC0 1.0       kyles, "school bus truck int back door open, close metal creak groan1.flac", https://freesound.org/s/451707/
+tractor_high.ogg          CC BY 4.0     ozvuk, "MS traktor zetor stary start odjezd.wav", https://freesound.org/s/621062/
+tractor_idle.ogg          CC BY 4.0     ozvuk, "MS traktor zetor stary start odjezd.wav", https://freesound.org/s/621062/
+tractor_low.ogg           CC BY 4.0     ozvuk, "MS traktor zetor stary start odjezd.wav", https://freesound.org/s/621062/
+tractor_start.ogg         CC BY 4.0     ozvuk, "MS traktor zetor stary start odjezd.wav", https://freesound.org/s/621062/
+tractor_stop.ogg          CC BY 4.0     ozvuk, "MS traktor zetor stary start odjezd.wav", https://freesound.org/s/621062/
+train_far_1.ogg           CC0 1.0       themanitou, "three_diesel_locomotives_idling_loop1.wav", https://freesound.org/s/146326/
+train_far_1.ogg           CC BY 4.0     lonemonk, "Freight Train from a distance", https://freesound.org/s/239547/
+train_far_2.ogg           CC0 1.0       themanitou, "three_diesel_locomotives_idling_loop1.wav", https://freesound.org/s/146326/
+train_far_2.ogg           CC BY 4.0     lonemonk, "Freight Train from a distance", https://freesound.org/s/239547/
+tree_creak_1.ogg          CC0 1.0       HMTSCCSound, "tree wind creaking.wav", https://freesound.org/s/554651/
+tree_creak_2.ogg          CC0 1.0       HMTSCCSound, "tree wind creaking.wav", https://freesound.org/s/554651/
+tree_creak_3.ogg          CC0 1.0       HMTSCCSound, "tree wind creaking.wav", https://freesound.org/s/554651/
+tree_creak_4.ogg          CC0 1.0       HMTSCCSound, "tree wind creaking.wav", https://freesound.org/s/554651/
+tree_creak_5.ogg          CC0 1.0       HMTSCCSound, "tree wind creaking.wav", https://freesound.org/s/554651/
+tree_creak_6.ogg          CC0 1.0       itinerantmonk108, "Trees rubbing in wind.wav", https://freesound.org/s/683956/
+tt_1.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+tt_2.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+tt_3.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+tt_4.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+tt_5.ogg                  CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_30P.wav)
+tt_mid_1.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_16P.wav)
+tt_mid_2.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_16P.wav)
+tt_mid_3.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_16P.wav)
+tt_mid_4.ogg              CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (P_16P.wav)
+uaz_door_close.ogg        CC BY 4.0     rambler52, "Pickup_Ford_62__DoorClose.wav", https://freesound.org/s/332498/
+uaz_door_open.ogg         CC0 1.0       kyles, "school bus truck int back door open, close metal creak groan1.flac", https://freesound.org/s/451707/
+uaz_high.ogg              CC BY 4.0     savvah, "uaz469_inside_061015.wav", https://freesound.org/s/324131/
+uaz_high.ogg              CC BY 4.0     softwalls, "Russian military car UAZ patriot arrives", https://freesound.org/s/464646/
+uaz_idle.ogg              CC BY 4.0     savvah, "uaz469_inside_061015.wav", https://freesound.org/s/324131/
+uaz_idle.ogg              CC BY 4.0     softwalls, "Russian military car UAZ patriot arrives", https://freesound.org/s/464646/
+uaz_low.ogg               CC BY 4.0     savvah, "uaz469_inside_061015.wav", https://freesound.org/s/324131/
+uaz_low.ogg               CC BY 4.0     softwalls, "Russian military car UAZ patriot arrives", https://freesound.org/s/464646/
+uaz_start.ogg             CC BY 4.0     savvah, "uaz469_inside_061015.wav", https://freesound.org/s/324131/
+vaz_door_close.ogg        CC0 1.0       AardsReal, "Car Door Close 1", https://freesound.org/s/842579/
+vaz_door_open.ogg         CC0 1.0       Jofae, "Truck Door Open and Close", https://freesound.org/s/361823/
+vaz_high.ogg              CC0 1.0       Yin_Yang_Jake007, "Car Starting & Revving.mp3", https://freesound.org/s/411881/
+vaz_idle.ogg              CC BY 4.0     Sempoo, "old mercedes engine.wav", https://freesound.org/s/380759/
+vaz_low.ogg               CC0 1.0       Yin_Yang_Jake007, "Car Starting & Revving.mp3", https://freesound.org/s/411881/
+vaz_start.ogg             CC BY 4.0     Sempoo, "old mercedes engine.wav", https://freesound.org/s/380759/
+wind_bare_loop.ogg        CC0 1.0       kyles, "forest light wind through bare trees winter GREAT FOR FALLING SNOW.flac", https://freesound.org/s/637566/
+wind_bare_loop.ogg        CC0 1.0       lakewoodsound, "High Winds Through Bare Trees", https://freesound.org/s/719095/
+z_breath_1.ogg            CC0 1.0       derjuli, "zombie breath", https://freesound.org/s/426229/
+z_breath_2.ogg            CC0 1.0       derjuli, "zombie breath", https://freesound.org/s/426229/
+z_breath_3.ogg            CC0 1.0       derjuli, "zombie breath", https://freesound.org/s/426229/
+z_breath_4.ogg            CC BY 4.0     Cell31_Sound_Productions, "Monster_Breathing_Slowly_1.wav", https://freesound.org/s/323655/
+z_breath_5.ogg            CC BY 4.0     Cell31_Sound_Productions, "Monster_Breathing_Slowly_1.wav", https://freesound.org/s/323655/
+z_breath_6.ogg            CC BY 4.0     Cell31_Sound_Productions, "Monster_Breathing_Slowly_1.wav", https://freesound.org/s/323655/
+z_breath_7.ogg            CC0 1.0       perspektywa_tn, "heavy_breathing_beast", https://freesound.org/s/844096/
+z_far_1.ogg               CC0 1.0       Thanra, "zombie sounds", https://freesound.org/s/245466/
+z_far_2.ogg               CC0 1.0       Thanra, "zombie sounds", https://freesound.org/s/245466/
+z_far_3.ogg               CC BY 4.0     Slave2theLight, "Solo Zombie 9", https://freesound.org/s/157131/
+z_far_4.ogg               CC BY 4.0     Slave2theLight, "Solo Zombie 9", https://freesound.org/s/157131/
+z_far_5.ogg               CC BY 4.0     Slave2theLight, "Solo Zombie 9", https://freesound.org/s/157131/
+z_far_6.ogg               CC0 1.0       Mr_Maple2678, "Zombie idle sounds", https://freesound.org/s/847400/
+z_far_7.ogg               CC0 1.0       Mr_Maple2678, "Zombie idle sounds", https://freesound.org/s/847400/
+z_far_8.ogg               CC BY 4.0     Slave2theLight, "Solo Zombie 9", https://freesound.org/s/157131/
+z_maimed_1.ogg            CC BY 4.0     Slave2theLight, "Solo Zombie 9", https://freesound.org/s/157131/
+z_maimed_2.ogg            CC BY 4.0     Slave2theLight, "Solo Zombie 9", https://freesound.org/s/157131/
+z_maimed_3.ogg            CC0 1.0       Mr_Maple2678, "Zombie idle sounds", https://freesound.org/s/847400/
+z_maimed_4.ogg            CC0 1.0       Thanra, "zombie sounds", https://freesound.org/s/245466/
+z_maimed_5.ogg            CC0 1.0       Mr_Maple2678, "Zombie idle sounds", https://freesound.org/s/847400/

@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
+- The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
 - The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
