@@ -281,7 +281,7 @@ func _load_gear() -> void:
 ## The other guns. The server tells which of them are his, and the page joins it when they are here.
 func _load_more() -> void:
 	await Files.turn(&"guns")
-	for file: String in ["weapons_more", "arsenal"] if Files.waits else ["arsenal"]:      # without a page weapons.glb is whole (tools/later.mjs)
+	for file: String in ["weapons_more", "arsenal", "arsenal2"] if Files.waits else ["arsenal", "arsenal2"]:      # without a page weapons.glb is whole (tools/later.mjs)
 		if not models.add_file(file, await Files.fetch("models/%s.glb" % file, Files.FLAT)):
 			push_error("weapons: no %s.glb" % file)
 	Files.over(&"guns")
