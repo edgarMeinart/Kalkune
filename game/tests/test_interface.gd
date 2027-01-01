@@ -683,7 +683,7 @@ func test_a_gun_gets_the_pixels_of_the_icons() -> bool:
 	t.equal([image.get_pixel(19, 25), image.get_pixel(18, 25).a], [GunIcons.outline, 0.0], "one px of outline")
 	t.check(image.get_pixel(30, 25) in Glyphs._palette and image.get_pixel(80, 27) in Glyphs._palette, "colours of the palette")
 	for w in Arsenal.guns.size():
-		t.check(Glyphs.SQUARE.has(w) or Glyphs.has("gun.%d" % Glyphs.drawn(w)), "a picture of %s" % Arsenal.guns[w].id)
+		t.check(Glyphs.SQUARE.has(w) or Glyphs.has("gun.%d" % w), "a picture of %s" % Arsenal.guns[w].id)
 	return true
 
 
