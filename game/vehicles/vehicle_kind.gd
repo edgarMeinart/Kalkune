@@ -247,7 +247,7 @@ const ROWS: Dictionary[int, Dictionary] = {
 	},
 	# VAZ-2106: 1.6 l, 55 kW, 150 km/h
 	3: {
-		"hp": 560, "half": Vector3(0.81, 0.72, 2.08), "box_y": 0.74, "mass": 1045, "inertia": Vector3(1700, 1715, 405), "wheels": [Vector2(-0.68, -1.212), Vector2(0.68, -1.212), Vector2(-0.66, 1.212), Vector2(0.66, 1.212)],
+		"hp": 560, "half": Vector3(0.81, 0.72, 2.08), "box_y": 0.74, "box_z": 0.19, "mass": 1045, "inertia": Vector3(1700, 1715, 405), "wheels": [Vector2(-0.68, -1.212), Vector2(0.68, -1.212), Vector2(-0.66, 1.212), Vector2(0.66, 1.212)],
 		"radius": 0.295, "flat_radius": 0.235, "connect_y": 0.405, "cd_a": 0.5 * 1.2 * 0.54 * 1.9, "roll_n": 155, "most_force": 11500,
 		"engine": {"torque": [Vector2(800, 78), Vector2(1500, 100), Vector2(2500, 113), Vector2(3000, 116), Vector2(4000, 112), Vector2(5000, 104), Vector2(5500, 96), Vector2(6200, 82)], "idle": 850, "cutoff": 6400,
 			"gears": [3.34, 3.24, 1.98, 1.29, 1.00], "final": 4.1, "radius": 0.295, "wheelbase": 2.424},
@@ -257,7 +257,7 @@ const ROWS: Dictionary[int, Dictionary] = {
 	},
 	# UAZ-452: 2.4 l, 55 kW, 167 N m, all 4 wheels, 95 km/h
 	4: {
-		"hp": 750, "half": Vector3(0.97, 1.03, 2.18), "box_y": 1.05, "box_z": 0.05, "mass": 1760, "com": Vector3(0, 0.55, -0.1), "inertia": Vector3(2910, 3000, 755), "anti_roll": 42000,
+		"hp": 750, "half": Vector3(0.97, 1.03, 2.18), "box_y": 1.05, "mass": 1760, "com": Vector3(0, 0.55, -0.1), "inertia": Vector3(2910, 3000, 755), "anti_roll": 42000,
 		"wheels": [Vector2(-0.7225, -1.15), Vector2(0.7225, -1.15), Vector2(-0.7225, 1.15), Vector2(0.7225, 1.15)], "radius": 0.385, "flat_radius": 0.31, "wheel_w": 0.21, "connect_y": 0.495, "most_force": 19000, "stops_at_steps": false,
 		"drives": [0.25, 0.25, 0.25, 0.25], "driven": [0, 1, 2, 3], "brakes": [5200, 5200, 3600, 3600], "handbrake": 4800, "parked": 4200, "flat_drag": 1400, "flat_slip": 0.5, "flat_side": 0.6, "cd_a": 1.25, "roll_n": 300,
 		"slip": 1.1, "wet": 0.85, "grip": {"asphalt": 1.0, "tile": 0.9, "plaster": 0.9, "brick": 0.9, "metal": 0.7, "wood": 0.7, "soft": 0.82, "grass": 0.84},
@@ -273,7 +273,7 @@ const ROWS: Dictionary[int, Dictionary] = {
 	},
 	# GAZ-53: the V8 ZMZ-53 (85 kW, 284 N m), 85 km/h, people on the platform
 	5: {
-		"hp": 950, "half": Vector3(1.19, 1.1, 3.2), "box_y": 1.1, "box_z": 0.45, "mass": 3200, "com": Vector3(0, 0.68, 0.2), "inertia": Vector3(10100, 10660, 2100), "anti_roll": 70000,
+		"hp": 950, "half": Vector3(1.17, 1.1, 3.28), "box_y": 1.1, "box_z": 0.55, "mass": 3200, "com": Vector3(0, 0.68, 0.2), "inertia": Vector3(10100, 10660, 2100), "anti_roll": 70000,
 		"wheels": [Vector2(-0.815, -1.85), Vector2(0.815, -1.85), Vector2(-0.845, 1.85), Vector2(0.845, 1.85)], "radius": 0.47, "flat_radius": 0.38, "wheel_w": 0.30, "connect_y": 0.58, "most_force": 34000, "stops_at_steps": false,
 		"brakes": [9000, 9000, 7500, 7500], "handbrake": 8000, "parked": 7500, "flat_drag": 1700, "flat_slip": 0.6, "flat_side": 0.7, "cd_a": 2.6, "roll_n": 560,
 		"slip": 1.05, "wet": 0.85, "grip": {"asphalt": 1.0, "tile": 0.9, "plaster": 0.9, "brick": 0.9, "metal": 0.7, "wood": 0.7, "soft": 0.7, "grass": 0.7},
