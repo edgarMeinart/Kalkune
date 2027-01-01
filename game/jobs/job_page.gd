@@ -138,7 +138,12 @@ func _left() -> void:
 	Stage.rect(photo, Color(0, 0, 0, 0.25), 6, 8, 276, 364)
 	Stage.rect(photo, Color("efe4c6"), 0, 0, 276, 364)
 	Stage.put(photo, Stage.picture(load("res://jobs/art/%s.webp" % job)), 10, 10, 256, 342)
-	var title := _head("job.%s" % job, 590, 122, 32)
+	var words := Array(I18n.text("job.%s" % job).split(" "))
+	var font := Glyphs.pixel_font()
+	var px := 32
+	while px > 20 and words.any(func(w: String) -> bool: return font.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 340.0):
+		px -= 2
+	var title := _head("job.%s" % job, 590, 122, px)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_constant_override("line_spacing", 12)
 	title.custom_minimum_size.x = 350
@@ -238,8 +243,8 @@ func _stamp_button() -> void:
 	for part: Control in [Glyphs.keycap("Q", 26), Glyphs.keycap("E", 26), PeopleUi.label(I18n.text("job.pages"), 28), Glyphs.keycap("Esc", 26), PeopleUi.label(I18n.text("menu.back"), 28)]:
 		keys.add_child(part)
 	Stage.put(_sheet, keys, 560, 1014)
-	if running:
-		_lines(I18n.text("job.later"), 24, 1120, 868, 520, RUST)
+	if running and not is_stamped():
+		_lines(I18n.text("job.later"), 24, 1010, 872, 480, RUST)
 
 
 ## The stamp of the chosen profession on the paper.
@@ -256,11 +261,11 @@ func _mark() -> void:
 		box.draw_rect(Rect2(0, 0, wide, 62), Color.WHITE, false, 5.0)
 		box.draw_rect(Rect2(9, 9, wide - 18, 44), Color.WHITE, false, 2.0)
 		box.draw_string(font, Vector2(20, 43), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE))
-	Stage.put(_sheet, box, 1620 - wide, 830)
+	Stage.put(_sheet, box, 1620 - wide, 872)
 	if _falls > 0.0:
 		_pict = Stage.picture(Glyphs.texture("move.stamp", 0))
 		_pict.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		Stage.put(_sheet, _pict, 1620 - wide / 2.0 - 130, 640, 260, 260)
+		Stage.put(_sheet, _pict, 1620 - wide / 2.0 - 130, 680, 260, 260)
 
 
 func _process(delta: float) -> void:

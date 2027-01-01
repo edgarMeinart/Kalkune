@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
-// The professions (#311) with real keys: two games without a page on a private server of this computer. Anna takes each profession and uses its tool, Boris sees it.
+// The professions (#311) with real keys: a game without a page (Anna) on a private server of this computer takes each profession and uses its tool. A second player (Boris), only a link
+// without a picture, hears all of it, and uses his own tools before Anna: her pictures show what the others see.
 //   jobs_play.mjs --binary <k16-server> [--out /var/tmp/jobs-play] [--port 8951]
 // It writes what each side says and the pictures of both: LOOK at them. Exit 1 when something of the list at the end is missing.
 import { spawn } from 'node:child_process';
@@ -30,6 +31,7 @@ function player(name, options) {
   let rest = '';
   const take = (d) => {
     me.text += d; rest += d;
+    writeFileSync(join(o.out, `${name}.log`), me.text);
     for (let cut; (cut = rest.indexOf('\n')) >= 0; rest = rest.slice(cut + 1)) {
       if (!rest.startsWith('play: ')) continue;
       const line = rest.slice(6, cut);
@@ -43,21 +45,73 @@ function player(name, options) {
   return me;
 }
 
+/** The second player. He stands where `at` says and keeps each event. */
+function friend(name, { v, n }) {
+  const p = { at: [0, 0, 0], yaw: 0, heard: {}, last: {} };
+  p.ws = new WebSocket(`ws://127.0.0.1:${o.port}/ws`, { headers: { Origin: 'http://127.0.0.1:5173' } });
+  p.send = (v) => p.ws.send(JSON.stringify(v));
+  p.pose = () => {
+    const b = new DataView(new ArrayBuffer(18));
+    b.setUint8(0, 1);
+    p.at.forEach((v, i) => b.setInt32(1 + 4 * i, Math.round(v * 100), true));
+    b.setInt16(13, Math.round(p.yaw * 10000), true);
+    b.setUint8(17, 1);
+    p.ws.send(b.buffer);
+  };
+  p.ready = new Promise((done) => {
+    p.ws.onopen = () => p.ws.send(JSON.stringify({ t: 'join', name, look: 3, v, n }));
+    p.ws.onmessage = ({ data }) => {
+      if (typeof data !== 'string') return;
+      const ev = JSON.parse(data);
+      (p.heard[ev.t] ??= []).push(ev);
+      if (ev.t === 'welcome') p.id = ev.id;
+      if (ev.t === 'spawn' && ev.id === p.id) { p.timer ??= setInterval(p.pose, 100); done(); }
+    };
+  });
+  p.take = async (j, s, at) => {
+    p.at = at;
+    await Bun.sleep(700);
+    p.send({ t: 'job', j, s });
+    await Bun.sleep(300);
+  };
+  p.use = async (k, at, s, more = {}) => {
+    p.send({ t: 'tool', k, p: at, yaw: p.yaw, ...more });
+    await Bun.sleep(s * 1000 + 300);
+  };
+  return p;
+}
+
 let bad = 0;
 try {
-  const boris = player('Boris', ['look=3']);
-  for (let i = 0; i < 2400 && !boris.lines.length; i++) await Bun.sleep(500);
-  const anna = player('Anna', ['act=1', 'look=6']);
+  const anna = player('Anna', ['look=6']);
+  const said = async (key) => {
+    for (let i = 0; i < 3600 && !anna.done; i++, await Bun.sleep(200)) {
+      const l = anna.lines.find((x) => key in x);
+      if (l) return l[key];
+    }
+    throw new Error(`Anna did not say ${key}`);
+  };
+  const boris = friend('Boris', await said('join'));
+  await boris.ready;
+  // before her: a signalman works, then his detonator goes off; a feldsher of the morgue lays bait
+  const stage = await said('stage'), shop = await said('shop');
+  await boris.take('walker', 'signalman', shop);
+  Object.assign(boris, { at: stage.at, yaw: stage.yaw });
+  await Bun.sleep(1500);
+  await boris.use('detonator', stage.thing, 1);
+  await said('sawPut');
+  boris.send({ t: 'toolfire' });
   for (let i = 0; i < 3600 && !anna.done; i++) await Bun.sleep(500);
-  for (let i = 0; i < 60 && !boris.done; i++) await Bun.sleep(500);
   const check = (ok, what) => { console.log(ok ? 'ok   ' : 'WRONG', what); bad += ok ? 0 : 1; };
-  const a = (key) => anna.lines.find((l) => key in l), saw = boris.lines.find((l) => l.saw)?.saw ?? {};
+  const a = (key) => anna.lines.find((l) => key in l), ofAnna = (t) => (boris.heard[t] ?? []).length;
   check(a('bangs')?.bangs === 1, 'the detonator of the signalman goes off by the key');
   check(a('electrician')?.electrician[0] && !a('electrician')?.electrician[1], 'the stair hall gets dark');
   check(a('held')?.held >= 1, 'a resident hangs in the snare');
   check(a('guests')?.guests >= 1, 'residents come to the bait');
-  check(saw.toolwork >= 4 && saw.jobput >= 4 && saw.jobbang >= 1 && saw.zheld >= 1, `Boris saw all of it: ${JSON.stringify(Object.fromEntries(Object.entries(saw).filter(([k]) => /job|tool|zheld/.test(k))))}`);
-  for (const p of [anna, boris]) {
+  check(a('sawBang')?.sawBang >= 1, 'Anna sees the detonator of Boris');
+  const counts = Object.fromEntries(['toolwork', 'toolend', 'jobput', 'jobgone', 'jobbang', 'zheld'].map((t) => [t, ofAnna(t)]));
+  check(counts.toolwork >= 5 && counts.jobput >= 5 && counts.jobbang >= 2 && counts.zheld >= 1, `Boris hears all of it: ${JSON.stringify(counts)}`);
+  for (const p of [anna]) {
     const faults = p.text.split('\n').filter((l) => /^\s*(SCRIPT ERROR|ERROR):/.test(l));
     check(!faults.length, `${p.name} has no fault ${[...new Set(faults)].slice(0, 5).join(' | ')}`);
   }

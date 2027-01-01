@@ -132,7 +132,8 @@ func take(ev: Dictionary) -> void:
 		"notool":
 			_asked = {}
 			_stop_hands()
-			_combat.note([{"icon": JobBook.icon(job) if job else "warning", "cls": "ban"}, I18n.text("job.no.%s" % ev.why)], I18n.text("job.no.%s" % ev.why))
+			if I18n.has("job.no.%s" % ev.why):      # a newer server can have another reason
+				_combat.note([{"icon": JobBook.icon(job) if job else "warning", "cls": "ban"}, I18n.text("job.no.%s" % ev.why)], I18n.text("job.no.%s" % ev.why))
 		"toolwork":
 			var w := Work.new()
 			w.k = ev.k

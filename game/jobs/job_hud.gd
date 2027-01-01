@@ -5,6 +5,7 @@ extends RefCounted
 
 const FRIENDS := 30.0              ## m
 const SIDE := 34.0                 ## px of a picture over a head
+const THINGS := 12.0               ## m: what stands in the grass shows its picture so near
 
 var _world: World
 var _jobs: Node3D
@@ -22,7 +23,7 @@ func open(world: World, jobs: Node3D, hud: Node) -> void:
 	_jobs = jobs
 	_hud = hud
 	_row.visible = false
-	hud._dock(_row, Vector2(1, 1), Vector2(-50, -352), Vector2(1, 1), 10)
+	hud._dock(_row, Vector2(1, 1), Vector2(-490, -238), Vector2(1, 1), 10)      # beside the grenades: the hints stand over them
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_marks.draw.connect(_draw)
@@ -56,6 +57,8 @@ func step(aim: Dictionary) -> void:
 			_lamps(view)
 	elif view:
 		_friends(view)
+	if view:
+		_things(view)
 	_marks.queue_redraw()
 
 
@@ -134,13 +137,20 @@ func _friends(camera: Camera3D) -> void:
 		var p: RemotePlayer = players.get_player(id) if players else null
 		if p == null or not p.alive or p.position.distance_to(eye) > FRIENDS:
 			continue
-		var head := p.position + Vector3(0, 2.25 if not p.crouched else 1.75, 0)
+		var w: Object = _jobs.works.get(id)
+		var head := p.position + Vector3(0, 1.45 if w else 1.75 if p.crouched else 2.2, 0)
 		if _world.touch(eye, head):
 			continue
-		var w: Object = _jobs.works.get(id)
 		_put(camera, JobBook.icon(_jobs.jobs[id][0]), head, SIDE)
 		if w:
 			_put(camera, JobBook.tool_icon(w.k), head + Vector3(0, 0.3, 0), SIDE * 1.3, (Time.get_ticks_msec() - w.from) / (w.seconds * 1000.0))
+
+
+func _things(camera: Camera3D) -> void:
+	for id: int in _jobs.things.all:
+		var n: Object = _jobs.things.all[id]
+		if n.k != "fuse" and n.at.distance_to(camera.global_position) < THINGS:
+			_put(camera, JobBook.tool_icon(n.k), n.at + Vector3(0, 0.35, 0), SIDE * 0.8)
 
 
 func _wounds(camera: Camera3D) -> void:
