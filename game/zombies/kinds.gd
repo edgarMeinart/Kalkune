@@ -10,7 +10,7 @@ const KINDS: Array[Dictionary] = [
 	{"id": "runner", "kg": 62, "speed": 5.0, "reach": 1.5, "cd": 1.0, "attacks": ["AttackR", "AttackL"], "walk": ["Run1", "Run2"], "run": true, "r": 0.27, "h": 1.7, "voice": "z_thin", "cry": "z_run"},
 	{"id": "fat", "kg": 165, "speed": 1.0, "reach": 1.7, "cd": 2.2, "attacks": ["AttackBoth", "AttackR"], "walk": ["BellyWalk"], "r": 0.42, "h": 1.75, "voice": "z_fat", "cry": "z_attack", "rate": 0.8},
 	{"id": "crawler", "kg": 55, "speed": 1.0, "reach": 1.3, "cd": 1.4, "attacks": ["CrawlAttack"], "walk": ["Crawl"], "low": true, "r": 0.3, "h": 0.7, "voice": "z_crawl", "cry": "z_bite"},
-	{"id": "maimed", "kg": 65, "speed": 1.9, "reach": 1.5, "cd": 1.5, "attacks": ["AttackR", "Bite"], "walk": ["Walk2"], "r": 0.3, "h": 1.7, "voice": "z_idle", "cry": "z_attack"},
+	{"id": "maimed", "kg": 65, "speed": 1.9, "reach": 1.5, "cd": 1.5, "attacks": ["AttackR", "Bite"], "walk": ["Walk2"], "r": 0.3, "h": 1.7, "voice": "z_maimed", "cry": "z_attack"},
 	{"id": "lurker", "kg": 65, "speed": 5.4, "reach": 1.6, "cd": 1.6, "attacks": ["AttackBoth", "AttackR"], "walk": ["Run2"], "run": true, "r": 0.27, "h": 1.7, "voice": "z_thin", "cry": "z_leap", "leap": true},
 	{"id": "screamer", "kg": 58, "speed": 2.6, "reach": 1.5, "cd": 1.6, "attacks": ["AttackR", "Bite"], "walk": ["Walk3"], "r": 0.28, "h": 1.6, "voice": "z_idle_f", "cry": "z_attack_f", "scream": 15.0},
 	{"id": "brute", "kg": 420, "boss": true, "speed": 2.2, "charge": 8.0, "reach": 2.6, "cd": 2.6, "attacks": ["Slam", "AttackR"], "walk": ["BruteWalk"], "r": 0.5, "h": 2.3, "voice": "boss_brute_hurt", "cry": "boss_brute_roar", "hurt": "boss_brute_hurt", "die": "boss_brute_death"},

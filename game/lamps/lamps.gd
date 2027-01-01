@@ -44,6 +44,10 @@ const FLASHES := {
 	"aks74u": {"color": 0xffc27a, "power": 8.0, "range": 9.0, "life": 0.06}, "rpk74m": {"color": 0xffc27a, "power": 8.0, "range": 9.0, "life": 0.06},
 	"m249": {"color": 0xffc27a, "power": 8.0, "range": 9.0, "life": 0.06}, "svd": {"color": 0xffc27a, "power": 11.0, "range": 10.0, "life": 0.07},
 	"pkp": {"color": 0xffc27a, "power": 11.0, "range": 10.0, "life": 0.07}, "rpg7": {"color": 0xffb060, "power": 70.0, "range": 16.0, "life": 0.16},
+	"akm": {"color": 0xffc27a, "power": 9.0, "range": 9.0, "life": 0.06}, "sks": {"color": 0xffc27a, "power": 9.0, "range": 9.0, "life": 0.06},
+	"mosin": {"color": 0xffc27a, "power": 12.0, "range": 10.0, "life": 0.07}, "toz34": {"color": 0xffc27a, "power": 14.0, "range": 11.0, "life": 0.07},
+	"saiga12": {"color": 0xffc27a, "power": 13.0, "range": 10.0, "life": 0.07}, "ppsh": {"color": 0xffc98a, "power": 6.0, "range": 7.0, "life": 0.06},
+	"dp27": {"color": 0xffc27a, "power": 11.0, "range": 10.0, "life": 0.07}, "gl6": {"color": 0xffb060, "power": 6.0, "range": 7.0, "life": 0.07},
 	"rocket": {"color": 0xffa050, "power": 60.0, "range": 14.0, "flicker": 0.3, "hold": true},
 	"heat": {"color": 0xfff2dc, "power": 320.0, "range": 24.0, "life": 0.09, "tail": {"color": 0xff8a3a, "power": 45.0, "life": 0.5}},
 	"c4": {"color": 0xffe2b0, "power": 900.0, "range": 40.0, "life": 0.14, "tail": {"color": 0xff7a2a, "power": 160.0, "life": 0.9}},
@@ -195,6 +199,7 @@ var _texture: ImageTexture
 var _rows := 0
 var _dirty := true
 var _dip := {}
+var _cuts: Dictionary[int, Dictionary] = {}      ## what an electrician switched (`cut`)
 var _outs: Array[Lamp] = []
 var _road: Array = []
 var _anim: Dictionary[Lamp, bool] = {}
@@ -445,6 +450,52 @@ func dip(at: Vector3, radius: float, level: float, seconds: float) -> void:
 ## The part of its light that a lamp at `at` gives now.
 func dim(at: Vector3) -> float:
 	return _dip.level if _dip and Vector2(at.x - _dip.at.x, at.z - _dip.at.z).length() < _dip.radius else 1.0
+
+
+## The circuit `id` with all lamps within `radius` of `at` goes off, or on, until `uncut` (#311). `storey` = only those of the same floor: the panel of a
+## stair hall. The lamps of the houses of the territory and of its roads ask `cut_at` too.
+func cut(id: int, at: Vector3, radius: float, on: bool, storey := false) -> void:
+	_cuts[id] = {"at": at, "radius": radius, "on": on, "storey": storey}
+	_cut_shows(_cuts[id])
+
+
+func uncut(id: int) -> void:
+	if _cuts.has(id):
+		var c := _cuts[id]
+		_cuts.erase(id)
+		_cut_shows(c)
+
+
+static func _in_circuit(c: Dictionary, p: Vector3) -> bool:
+	return p.distance_squared_to(c.at) <= c.radius * c.radius and (not c.storey or absf(p.y - c.at.y) < 2.2)
+
+
+## −1 = an electrician took the light from `p`, 1 = he gave it, 0 = all as usual.
+func cut_at(p: Vector3) -> int:
+	for c: Dictionary in _cuts.values():
+		if _in_circuit(c, p):
+			return 1 if c.on else -1
+	return 0
+
+
+func _cut_shows(c: Dictionary) -> void:
+	for l in lamps:
+		if _in_circuit(c, l.pos):
+			_relight(l)
+	dipped.emit()
+	var territory := _world.module(&"territory")
+	if territory and territory.get("houses"):
+		territory.houses.relight_near(c.at, c.radius)
+
+
+## The lamps that the panel at `at` switches.
+func circuit(at: Vector3, radius: float, storey: bool) -> Array[Lamp]:
+	var c := {"at": at, "radius": radius, "storey": storey}
+	return lamps.filter(func(l: Lamp) -> bool: return not l.broken and not l.dead and not l.gone and _in_circuit(c, l.pos))
+
+
+func circuit_lit(at: Vector3, radius: float, storey: bool) -> bool:
+	return circuit(at, radius, storey).any(func(l: Lamp) -> bool: return l.lit)
 
 
 func _show_dip() -> void:
@@ -703,6 +754,9 @@ func _schedule(h: int, silent := false, all := false) -> void:
 
 func _relight(l: Lamp, silent := false) -> void:
 	var on := l.on and not l.broken and not l.dead and not l.gone and not (l.meter and (l.meter.off or l.meter.broken))
+	if _cuts:
+		var cut := cut_at(l.pos)
+		on = false if cut < 0 else not (l.broken or l.dead or l.gone) if cut > 0 else on
 	if on != l.lit:
 		var calm := silent or _away(l.h) > 60.0
 		l.lit = on

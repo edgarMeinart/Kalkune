@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pixel pictures of the HUD and the menus, from the sheets of the image generator.
 
-  uv run --no-project --with pillow --with numpy --with scipy python tools/icons.py <directory of the sheets>
+  uv run --no-project --with pillow --with numpy --with scipy python tools/icons.py <directory of the sheets> <icons/ of the branch issue-assets/professions>
 
 The sheets (`gen_*.png`), the renders of our own models (`own_*.png`, and `gun_*.png` of tools/guns.mjs) and the prompts lie on the branch `issue-assets/icon-art`, in `sheets/`.
 game/hud/art/icons.webp  all frames in real pixels, one palette of 48 colours for the icons
@@ -37,6 +37,7 @@ MOVES = {
 INK = "skull bones flag warning check shop btr car radio tur_mg roadblock march bullet1 flare post nest stronger exit eye feint people hole gate panel".split()
 # the vest in the second row of gen_B, px of the sheet
 VESTS = {"stand": [(180, 98), (254, 98), (254, 200), (180, 200)], "crouch": [(584, 162), (628, 168), (664, 182), (660, 214), (632, 220), (626, 254), (590, 254)], "prone": [(1030, 210), (1108, 204), (1134, 222), (1110, 224), (1084, 246), (1084, 274), (1032, 276)]}
+ONCE = ("move.detonator", "move.snare", "move.stamp")
 CLEAN = ("plate.", "ink.", "gun.")      # (the game gives their colour: they stay out of the palette)
 
 frames: dict[str, list[np.ndarray]] = {}
@@ -270,6 +271,16 @@ for name, source in (("claymore", "own_claymore"), ("glass", "own_binoculars"), 
         add(f"ink.{name}", [np.kron(pic, np.ones((2, 2, 1), np.float32))], 24, 24)
         white = frames[f"ink.{name}"][0]
         white[white[..., 3] > 0] = 255
+
+# the quiet mode and the professions (#311): 48 x 48 px in the finished palette already; `move/` has 6 frames side by side
+for path in sorted(Path(sys.argv[2]).rglob("*.png")):
+    pic = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32)
+    many = pic.shape[1] // SIDE
+    frames[path.stem] = [pic[:, i * SIDE:(i + 1) * SIDE] for i in range(many)]
+    info[path.stem] = {"fps": 6, **({"once": True} if path.stem in ONCE else {})} if many > 1 else {}
+add("ink.tag", [np.kron(frames["tag"][0], np.ones((2, 2, 1), np.float32))], 24, 24)
+white = frames["ink.tag"][0]
+white[white[..., 3] > 0] = 255
 
 # the atlas: rows of equal height, 1 px free round each frame
 out, x, y, row = {}, 0, 0, 0
