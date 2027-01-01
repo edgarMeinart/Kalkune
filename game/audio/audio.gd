@@ -36,6 +36,7 @@ const DEEP_DIRT: Array[int] = [6, 7]    ## kinds of the ground (destruction.gd) 
 const GRAVEL := 5
 const LEAVES := 7.0                     ## m: this near to trees the leaves lie (late October)
 const GEAR_FAR := 12.0                  ## m: the load of another man is heard up to here
+const OTHERS := 0.8                     ## the near shots of others leave room for the own gun
 const CASE_FAR := 7.0                   ## m
 const LOW_HP := 25
 const IMPACTS: Dictionary[String, String] = {"flesh": "hit_flesh", "armor": "hit_armor", "wood": "hit_wood", "glass": "hit_glass", "metal": "hit_metal"}
@@ -341,7 +342,7 @@ func shot(w: int, at: Variant = null, quiet := false) -> void:
 		var near := 1.0 - smoothstep(NEAR_END[0], NEAR_END[1], d)
 		var distant := smoothstep(FAR_START[0], FAR_START[1], d)
 		if near > 0.0:
-			play(layers.near, at, near, 0.0, null, layers.rate)
+			play(layers.near, at, near * OTHERS, 0.0, null, layers.rate)
 			_answer(at, near * layers.get("tail", 0.7))
 			if layers.get("case") and d < CASE_FAR:
 				_case(layers.case, at - Vector3(0, 1.3, 0))
