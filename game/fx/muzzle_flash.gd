@@ -6,7 +6,8 @@ extends MultiMeshInstance3D
 enum Form { PLAIN, SLOTS, BRAKE, CONE, PORTS, TORCH }
 ## The muzzle of a gun: its form, and the length of its flash for 1 m of `flashSize`.
 const FORMS: Dictionary[String, Form] = {"pm": Form.PLAIN, "tt": Form.PLAIN, "deagle": Form.PLAIN, "mp5": Form.PLAIN, "ak74m": Form.BRAKE, "rpk74m": Form.SLOTS, "m16": Form.SLOTS,
-	"m249": Form.SLOTS, "svd": Form.SLOTS, "pkp": Form.SLOTS, "aks74u": Form.CONE, "rpg7": Form.CONE}
+	"m249": Form.SLOTS, "svd": Form.SLOTS, "pkp": Form.SLOTS, "aks74u": Form.CONE, "rpg7": Form.CONE,
+	"akm": Form.BRAKE, "sks": Form.PLAIN, "mosin": Form.PLAIN, "toz34": Form.PLAIN, "saiga12": Form.PLAIN, "ppsh": Form.SLOTS, "dp27": Form.CONE, "gl6": Form.PLAIN}
 const SCALE: Array[float] = [2.1, 1.5, 1.5, 1.6, 1.6]
 const TORCH_CLOCK := 40.0         ## s: the instance data has 16 bits a number
 const LIFE := 0.045              ## s: at least one frame, and the longest that a photo of 1/30 s shows

@@ -214,7 +214,7 @@ func hit(from: Vector3, to: Vector3, seen: Array[Dictionary] = []) -> Dictionary
 
 
 ## The own bullet of the gun `gun` hit `target` (of `hit`): the wound at once; the server answers with `zhurt`. Returns `land.z`.
-func shot(target: Dictionary, way: Vector3, gun := "") -> Array:
+func shot(target: Dictionary, way: Vector3, gun := "", flinches := true) -> Array:
 	var z := all[target.id]
 	if BossEntrance.shut(z, _now()):       # the ground takes the bullet
 		_effects.particles({"n": 6, "p": target.position, "jitter": 0.05, "dir": -way, "cone": 0.7, "speed": [1.0, 3.0], "tile": ZombieEffects.Tile.CHIP, "color": BossEntrance.EARTH, "size": 0.03, "life": 0.8, "gravity": 1.0, "drag": 0.4})
@@ -223,9 +223,10 @@ func shot(target: Dictionary, way: Vector3, gun := "") -> Array:
 	var k := minf(1.8, float(Guns.list[w].get("flinch", 1.0)) if w >= 0 else 1.0)
 	if not Options.opts.lessGore:
 		horde.wound(z.body, target.get("mark", target.position), target.part, 0.045 if target.part == "head" else 0.055)
-	z.body.flinch(target.part, way, k)
-	if target.part == "head":
-		_effects.sound("z_gore", target.position, 0.7)
+	if flinches:            # not for each pellet of a shot
+		z.body.flinch(target.part, way, k)
+		if target.part == "head":
+			_effects.sound("z_gore", target.position, 0.7)
 	_last_hits[z.id] = {"part": target.part, "way": way, "point": target.position, "w": w, "t": _clock}
 	return [z.id, ZombieKinds.wire(target.part)]
 

@@ -720,7 +720,10 @@ func test_shop() -> bool:
 	_welcome()
 	# prices and rules of the server (data/arsenal.json, src/game/shop.rs)
 	t.equal([Shops.item("deagle").price, Shops.item("val").price, Shops.item("pkp").price, Shops.item("vest").price, Shops.item("f1").max], [800, 1900, 2600, 500, 4], "the prices")
-	t.equal(Shops.goods("pistol") + Shops.goods("rifle"), ["pm", "tt", "deagle", "val", "m16", "aks74u", "mp5"] as Array[String], "only guns with a price are for sale")
+	t.equal(Shops.goods("pistol") + Shops.goods("rifle"), ["pm", "tt", "deagle", "val", "m16", "aks74u", "mp5", "akm", "sks", "mosin", "toz34", "saiga12", "ppsh"] as Array[String], "only guns with a price are for sale")
+	Arsenal.known = 17
+	t.equal(Shops.goods("heavy"), ["rpk74m", "pkp", "m249", "flamer", "chainsaw"] as Array[String], "an older server sells only what it knows")
+	Arsenal.known = Arsenal.guns.size()
 	var rich := {"money": 1000, "own": 0, "gren": [4, 1, 0]}
 	t.equal([Shops.stop("deagle", rich, 0), Shops.stop("val", rich, 0), Shops.stop("f1", rich, 0), Shops.stop("rgd5", rich, 0), Shops.stop("vest", rich, 100), Shops.stop("vest", rich, 40)], ["", "money", "full", "", "full", ""], "what stops a purchase")
 	t.equal(Shops.stop("deagle", {"money": 9999, "own": 1 << Guns.number("deagle"), "gren": [0, 0, 0]}, 0), "full", "a gun is bought once")
