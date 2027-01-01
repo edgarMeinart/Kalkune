@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- Six more cars stand beside the streets, at 165 places: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - The meadows are no green carpet any more: stands of dead straw, darker damp hollows. Ploughed fields are brown, not black. [Details](changelog/2027-01-01-meadows.md)
 - In the inventory the prices of the guns no longer lie over their names: 25 guns have room. [Details](changelog/2027-01-01-eight-guns.md)
 - The map lives: crows fly up before who comes and betray him, a cat and a dog run away, a radio draws the dead, a bottle of gas burns and bursts, a well heals. Laundry, leaves and newspapers move in the wind, chimneys smoke, and 23 letters and photographs tell who lived there. [Details](changelog/2027-01-01-life-of-the-map.md)

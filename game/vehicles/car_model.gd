@@ -4,7 +4,8 @@ extends RefCounted
 ## nodes of car.glb (blender/build_car.py): a door, a pane, a seat or a needle that a kind does not have is not in its file. A part has its vertices in the
 ## frame of the vehicle, because its dents are there; its node turns about the hinge.
 
-const FILES: Dictionary[int, String] = {0: "car.glb", 2: "veh_mtz80.glb", 3: "veh_vaz2106.glb", 4: "veh_uaz452.glb", 5: "veh_gaz53.glb"}
+const FILES: Dictionary[int, String] = {0: "car.glb", 2: "veh_mtz80.glb", 3: "veh_vaz2106.glb", 4: "veh_uaz452.glb", 5: "veh_gaz53.glb",
+	6: "veh_vaz2107.glb", 7: "veh_vaz2121.glb", 8: "veh_gaz24.glb", 9: "veh_raf2203.glb", 10: "veh_audi80.glb", 11: "veh_golf2.glb"}
 const PANES := 6                            ## 0 windshield, 1 rear window, 2..5 the doors FL FR RL RR, or the fixed panes behind the doors
 
 var kind: VehicleKind
