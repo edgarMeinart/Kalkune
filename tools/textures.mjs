@@ -15,7 +15,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url))), DIR = join(ROOT, 
 /** The largest side of a texture in px. trees.glb, the zombies and the BTR are as their makers made them, as in the old game. */
 export const CAPS = {
   'k16.glb': 256, 'kvartal.glb': 256, 'chars_m.glb': 256, 'chars_f.glb': 256, 'lights.glb': 256, 'town_parts.glb': 256, 'detail_parts.glb': 256,
-  'weapons.glb': 512, 'arsenal.glb': 512, 'attachments.glb': 512, 'c4.glb': 512, 'sacks.glb': 512, 'turrets.glb': 1024, 'nest.glb': 1024, 'car.glb': 1024,
+  'weapons.glb': 512, 'arsenal.glb': 512, 'arsenal2.glb': 512, 'attachments.glb': 512, 'c4.glb': 512, 'sacks.glb': 512, 'life_props.glb': 1024, 'turrets.glb': 1024, 'nest.glb': 1024, 'car.glb': 1024,
 };
 const capOf = (name) => CAPS[name] ?? (VEHICLE.test(name) ? 1024 : 0);
 const VEHICLE = /^(car|veh_\w+)\.glb$/;                  // the cars keep their smooth look (requirement 74)

@@ -106,6 +106,154 @@
 "ar_mid_3.ogg": [
 "Prepared SFX Library/AR-15/D_24P.wav"
 ],
+"boss_brute_charge_1.ogg": [
+"620563"
+],
+"boss_brute_charge_2.ogg": [
+"479380"
+],
+"boss_brute_death.ogg": [
+"222521",
+"391552",
+"504626",
+"620563"
+],
+"boss_brute_hurt_1.ogg": [
+"391552"
+],
+"boss_brute_hurt_2.ogg": [
+"620563"
+],
+"boss_brute_hurt_3.ogg": [
+"620563"
+],
+"boss_brute_hurt_4.ogg": [
+"391552"
+],
+"boss_brute_roar_1.ogg": [
+"391552",
+"620563"
+],
+"boss_brute_roar_2.ogg": [
+"391552",
+"439280"
+],
+"boss_brute_roar_3.ogg": [
+"391552",
+"487513"
+],
+"boss_brute_slam_1.ogg": [
+"222521",
+"504626",
+"569745",
+"721601"
+],
+"boss_brute_slam_2.ogg": [
+"222521",
+"504626",
+"721601"
+],
+"boss_brute_slam_3.ogg": [
+"222521",
+"504626",
+"569745",
+"721601"
+],
+"boss_brute_step_1.ogg": [
+"339439",
+"569745"
+],
+"boss_brute_step_2.ogg": [
+"339439",
+"569745"
+],
+"boss_brute_step_3.ogg": [
+"569745",
+"721601"
+],
+"boss_brute_step_4.ogg": [
+"504626",
+"569745"
+],
+"boss_glutton_death.ogg": [
+"338116",
+"345985",
+"370710",
+"449820",
+"494688",
+"547026",
+"696405"
+],
+"boss_glutton_hurt_1.ogg": [
+"445983"
+],
+"boss_glutton_hurt_2.ogg": [
+"142932",
+"463721"
+],
+"boss_glutton_hurt_3.ogg": [
+"452377",
+"77637"
+],
+"boss_glutton_idle_1.ogg": [
+"476437",
+"547026",
+"696405"
+],
+"boss_glutton_idle_2.ogg": [
+"142932",
+"452377"
+],
+"boss_glutton_idle_3.ogg": [
+"696405",
+"734900"
+],
+"boss_glutton_idle_4.ogg": [
+"672941",
+"868793"
+],
+"boss_glutton_spit_1.ogg": [
+"672378",
+"676316"
+],
+"boss_glutton_spit_2.ogg": [
+"370710",
+"672378"
+],
+"boss_glutton_spit_3.ogg": [
+"232540",
+"338116"
+],
+"boss_siren_death.ogg": [
+"172738",
+"218193",
+"618111"
+],
+"boss_siren_hurt_1.ogg": [
+"439518"
+],
+"boss_siren_hurt_2.ogg": [
+"699909"
+],
+"boss_siren_hurt_3.ogg": [
+"439518"
+],
+"boss_siren_scream_1.ogg": [
+"618111",
+"699908"
+],
+"boss_siren_scream_2.ogg": [
+"234046",
+"618111"
+],
+"boss_siren_scream_3.ogg": [
+"439518",
+"673427"
+],
+"boss_siren_weep_loop.ogg": [
+"172738",
+"449439"
+],
 "broom_1.ogg": [
 "Prepared SFX Library/Mossberg/N_26P.wav"
 ],
@@ -155,6 +303,69 @@
 ],
 "dirt_rain_4.ogg": [
 "569745"
+],
+"door_close_1.ogg": [
+"873019"
+],
+"door_close_2.ogg": [
+"873020"
+],
+"door_close_3.ogg": [
+"873021"
+],
+"door_close_4.ogg": [
+"451815"
+],
+"door_creak_1.ogg": [
+"460542"
+],
+"door_creak_2.ogg": [
+"475485"
+],
+"door_creak_3.ogg": [
+"813653"
+],
+"door_flat_close_1.ogg": [
+"873019"
+],
+"door_flat_close_2.ogg": [
+"451815"
+],
+"door_flat_open_1.ogg": [
+"475485",
+"784468"
+],
+"door_flat_open_2.ogg": [
+"451815",
+"460542"
+],
+"door_open_1.ogg": [
+"813653",
+"872999"
+],
+"door_open_2.ogg": [
+"451815"
+],
+"door_open_3.ogg": [
+"451815"
+],
+"door_open_4.ogg": [
+"475485",
+"872999"
+],
+"door_steel_close_1.ogg": [
+"368565"
+],
+"door_steel_close_2.ogg": [
+"434770"
+],
+"door_steel_open_1.ogg": [
+"434770",
+"475485"
+],
+"door_steel_open_2.ogg": [
+"368565",
+"460542"
 ],
 "dp27_1.ogg": [
 "Prepared SFX Library/AK-47/C_28P.wav",
@@ -233,6 +444,149 @@
 ],
 "explosion_far_5.ogg": [
 "530163"
+],
+"flat_argue_1.ogg": [
+"740207"
+],
+"flat_argue_2.ogg": [
+"740207"
+],
+"flat_baby_1.ogg": [
+"803535"
+],
+"flat_baby_2.ogg": [
+"803535"
+],
+"flat_baby_3.ogg": [
+"442655"
+],
+"flat_cough_1.ogg": [
+"266019"
+],
+"flat_cough_2.ogg": [
+"743360"
+],
+"flat_dishes_1.ogg": [
+"33986"
+],
+"flat_dishes_2.ogg": [
+"33986"
+],
+"flat_dishes_3.ogg": [
+"33986"
+],
+"flat_dishes_4.ogg": [
+"209009"
+],
+"flat_dog_1.ogg": [
+"105088"
+],
+"flat_dog_2.ogg": [
+"105088"
+],
+"flat_dog_3.ogg": [
+"105088"
+],
+"flat_door_1.ogg": [
+"784468",
+"873019"
+],
+"flat_door_2.ogg": [
+"451815",
+"784468"
+],
+"flat_door_3.ogg": [
+"451815",
+"784468"
+],
+"flat_flush.ogg": [
+"404329"
+],
+"flat_kids_1.ogg": [
+"376394"
+],
+"flat_kids_2.ogg": [
+"376394"
+],
+"flat_kids_3.ogg": [
+"376394"
+],
+"flat_laugh_1.ogg": [
+"15294"
+],
+"flat_laugh_2.ogg": [
+"337001"
+],
+"flat_laugh_3.ogg": [
+"319492"
+],
+"flat_music_loop.ogg": [],
+"flat_stairs_1.ogg": [
+"888342"
+],
+"flat_stairs_2.ogg": [
+"368565",
+"888342"
+],
+"flat_stairs_3.ogg": [
+"888342"
+],
+"flat_steps_1.ogg": [
+"210592",
+"264308"
+],
+"flat_steps_2.ogg": [
+"210592",
+"264308"
+],
+"flat_steps_3.ogg": [
+"210592",
+"264308"
+],
+"flat_talk_1.ogg": [
+"688038"
+],
+"flat_talk_2.ogg": [
+"688038"
+],
+"flat_talk_3.ogg": [
+"179776"
+],
+"flat_talk_4.ogg": [
+"177411"
+],
+"flat_tap_1.ogg": [
+"472753",
+"613664"
+],
+"flat_tap_2.ogg": [
+"472753",
+"613664"
+],
+"flat_tap_3.ogg": [
+"472753",
+"613664"
+],
+"flat_thump_1.ogg": [
+"451241"
+],
+"flat_thump_2.ogg": [
+"451241"
+],
+"flat_thump_3.ogg": [
+"210592",
+"264308"
+],
+"flat_tv_loop.ogg": [
+"177411",
+"179776",
+"688038"
+],
+"flat_vacuum_loop.ogg": [
+"637928"
+],
+"flat_wash_loop.ogg": [
+"27166"
 ],
 "gaz_door_close.ogg": [
 "450225"
@@ -842,6 +1196,28 @@
 "shotgun_mid_4.ogg": [
 "Prepared SFX Library/Model 12/K_22P.wav"
 ],
+"siege_battle_loop.ogg": [],
+"siege_boss.ogg": [],
+"siege_first.ogg": [],
+"siege_heart_1.ogg": [
+"688735"
+],
+"siege_heart_2.ogg": [
+"688735"
+],
+"siege_lose.ogg": [],
+"siege_start.ogg": [
+"607382"
+],
+"siege_tension_loop.ogg": [],
+"siege_warn.ogg": [
+"203255",
+"239498"
+],
+"siege_wave_1.ogg": [],
+"siege_wave_2.ogg": [],
+"siege_wave_3.ogg": [],
+"siege_win.ogg": [],
 "sks_1.ogg": [
 "Prepared SFX Library/AK-47/C_28P.wav",
 "Prepared SFX Library/SKS/U_19P.wav"
@@ -1003,6 +1379,18 @@
 ],
 "step_tile_7.ogg": [
 "555868"
+],
+"switch_1.ogg": [
+"163500"
+],
+"switch_2.ogg": [
+"163500"
+],
+"switch_3.ogg": [
+"163500"
+],
+"switch_4.ogg": [
+"701289"
 ],
 "tail_field_1.ogg": [
 "734097",

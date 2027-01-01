@@ -5,7 +5,22 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - Six more cars stand beside the streets, at 165 places: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
+- The meadows are no green carpet any more: stands of dead straw, darker damp hollows. Ploughed fields are brown, not black. [Details](changelog/2027-01-01-meadows.md)
+- In the inventory the prices of the guns no longer lie over their names: 25 guns have room. [Details](changelog/2027-01-01-eight-guns.md)
+- The map lives: crows fly up before who comes and betray him, a cat and a dog run away, a radio draws the dead, a bottle of gas burns and bursts, a well heals. Laundry, leaves and newspapers move in the wind, chimneys smoke, and 23 letters and photographs tell who lived there. [Details](changelog/2027-01-01-life-of-the-map.md)
+- The eight new guns have their own models, hands and reloads: the bolt and the single rounds of the Mosin rifle, the clip of the СКС, the open barrels of the ТОЗ-34, the drum, the pan, six grenades. [Details](changelog/2027-01-01-gun-models.md)
+- For developers: `tools/views.mjs` takes pictures without the gun and the HUD, and it shows own tiles on the published page. [Details](changelog/2027-01-01-views-tool.md)
+- When the dead come, a rifleman of a squad goes to the machine gun of a nest at his strongpoint and fires it. Press the use key to take it from him. From far a nest is one light mesh. [Details](changelog/2027-01-01-squad-at-the-nest.md)
+- In the first seconds after you join, each zombie moves its legs, and it gets its own body when the models arrive. [Details](changelog/2027-01-01-stand-in-zombies.md)
+- The walls and fences round the player are there before he walks, also on a slow computer; the rest of the town comes sooner. [Details](changelog/2027-01-01-walls-first.md)
+- Leaves fall also at the pond and in rain, more roof edges drip, and dust shines only where the sun comes in. [Details](changelog/2027-01-01-air.md)
+- The map lives: crows fly up before who comes and betray him, a cat and a dog run away, a radio draws the dead, a bottle of gas burns and bursts, a well heals. Laundry, leaves and newspapers move in the wind, chimneys smoke, and 24 letters and photographs tell who lived there. [Details](changelog/2027-01-01-life-of-the-map.md)
+- The others see a profession from far away by the clothes. Each profession has its own way with the bottle, the torch, the shovel and the tag, and a signalman deceives the commander of the horde. [Details](changelog/2027-01-01-professions-2.md)
+- A player has a profession: track walker, electrician, poacher or feldsher. Each one has a tool with charges, two specializations and a page in the record book of the menu. [Details](changelog/2027-01-01-professions.md)
+- The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)
+- Other players who stand still no longer kneel: a name in the code had two meanings after two parts came together.
 - The tractors in the fields, the old cars in the yards and the lorries of Selhoztekhnika drive: 245 places with an MTZ-80, a VAZ-2106, a UAZ-452, a GAZ-53 or an old Moskvich. Some need your hands at the engine or a canister of fuel first. [Details](changelog/2027-01-01-fleet.md)
+- The siege, the bosses, the doors, the light switches and the neighbours behind the walls have new sounds. The page decodes a sound only when it plays: at most 64 MB, not 450. [Details](changelog/2027-01-01-siege-sounds.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 - The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
 - The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)

@@ -14,13 +14,14 @@ const LOAD_R := 45.0
 const UNLOAD_R := 65.0
 const INFLIGHT := 2
 const PANES_R := 60.0
+const NEXT_TO := Vector3(2, 0, 2)      ## m: what stands so near can stop the player in his next steps
 const PANES_NOW := 10.0      ## m: so near a house does not wait for its turn
 const DOOR_FAR := 60.0
 const LAMP_FAR := 40.0
 const HOLE_FAR := 150.0
 const HOLE_MAX := 32
 const HOLE_PAD := 80.0            ## m: a house stands so far over the border of its tile at most
-const HIT_R := 0.3                ## m round the middle of a hole: what was hit
+const HIT_R: Array[float] = [0.3, 0.02]      ## m round the middle of a hole: what is beside the place that was hit, and what was hit
 const SLAB_CUT := 0.35            ## a floor is cut only so far inside the sphere
 const REACH := 14.0               ## m: a real light
 const REAL := 1                   ## with a shadow: without one its light goes through the walls. The other lamps shine in the shader
@@ -115,6 +116,7 @@ class Interior:
 
 class House:
 	var id: int
+	var key: String               ## of its tile
 	var kind: String
 	var room_base: int
 	var pane_base: int
@@ -308,6 +310,7 @@ func add(key: String, made: Array[House], doc: Dictionary, pack: Pack, pause := 
 	_of_tile[key] = made
 	_rect_of.erase(key)
 	for house in made:
+		house.key = key
 		if pause.is_valid():
 			await pause.call("houses")
 			if not is_same(_of_tile.get(key), made):
@@ -625,7 +628,7 @@ func _drop(c: Interior) -> void:
 
 ## All interiors that the point needs are there.
 func ready_at(at: Vector3) -> bool:
-	for house: House in houses.values():
+	for house in _houses_on(at - NEXT_TO, at + NEXT_TO):
 		if house.box.grow(1.0).has_point(at):
 			for c in house.interiors:
 				if not c.ready and c.fails == 0 and c.box.grow(1.0).has_point(at):
@@ -941,16 +944,17 @@ func _holes_changed(changed: Array[Vector4]) -> void:
 ## What was hit opens before the other bodies in the reach of the hole: each one needs a frame, and the player sees the hole at once.
 func _cut_first(at: Vector3) -> void:
 	var ball := SphereShape3D.new()
-	ball.radius = HIT_R
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = ball
 	query.transform.origin = at
 	query.collision_mask = Site.LAYER_WORLD
-	for hit in _world.get_world_3d().direct_space_state.intersect_shape(query, 128):      # one for each face
-		var body := hit.collider as StaticBody3D
-		if body and body.has_meta("house_cut") and _uncut.find(body) != 0:
-			_uncut.erase(body)
-			_uncut.push_front(body)
+	for r: float in HIT_R:      # the smallest last: the physics tells the bodies of one ball in any order, and the lining of a wall is one too
+		ball.radius = r
+		for hit in _world.get_world_3d().direct_space_state.intersect_shape(query, 128):      # one for each face
+			var body := hit.collider as StaticBody3D
+			if body and body.has_meta("house_cut") and _uncut.find(body) != 0:
+				_uncut.erase(body)
+				_uncut.push_front(body)
 
 
 static func _reached(box: AABB, by: Array[Vector4]) -> bool:
@@ -958,6 +962,16 @@ static func _reached(box: AABB, by: Array[Vector4]) -> bool:
 		if _far(box, Vector3(h.x, h.y, h.z)) < h.w:
 			return true
 	return false
+
+
+## The walls of the houses beside the point are there. A house can stand over the border of its tile, so the tile under the feet does not know it.
+## `old` = the tiles that stand until their better load is there.
+func walls_at(at: Vector3, tiles: Dictionary[String, TownTile], old: Dictionary[String, TownTile]) -> bool:
+	for house in _houses_on(at - NEXT_TO, at + NEXT_TO):
+		var plan := Rect2(house.box.position.x, house.box.position.z, house.box.size.x, house.box.size.z)
+		if plan.grow(NEXT_TO.x).has_point(Vector2(at.x, at.z)) and tiles.has(house.key) and not old.has(house.key) and not tiles[house.key].solid_in(plan):
+			return false
+	return true
 
 
 ## The bodies of the detailed houses without what the holes took.

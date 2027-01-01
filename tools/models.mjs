@@ -28,7 +28,7 @@ import { weatherNoise } from '../web/src/weatherNoise.js';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DIR = join(ROOT, 'models'), LOCK = join(ROOT, 'models.lock.json'), REPO = 'edgarMeinart/Kalkune';
 const STREAMED = ['detail', 'water', 'town'];                        // the host serves them
-const SKELETON = /^(chars|anims)_/, OWN = /\.glb$|^clips_\w+\.bin$/;      // OWN: a file of the release, not of the archive
+const SKELETON = /^(chars|anims)_|^job_outfits/, OWN = /\.glb$|^clips_\w+\.bin$/;      // OWN: a file of the release, not of the archive
 const digest = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
 const lock = () => JSON.parse(readFileSync(LOCK, 'utf8'));
 const remote = (name, sha) => name.replace(/(\.tar\.gz|\.glb|\.bin)$/, `.${sha.slice(0, 16)}$1`);

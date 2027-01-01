@@ -8,7 +8,7 @@ const AIM := 1.45                  ## m: his gun over his feet, while he has no 
 const SIGHT := 32.0                ## m: the server lets him shoot so far …
 const SIGHT_Y := 9.0               ## … and so high
 const TURN := 24.0                 ## 1/s: a turn takes 0.2 s; the server waits 0.25 s before the first round
-enum Pose { STANDS, HIDDEN, RESTS, CARRIES, BUILDS, LIFTS, CORNER, LEANS }      ## of `fpose`; at a corner `post` is the side: 0 left, 1 right
+enum Pose { STANDS, HIDDEN, RESTS, CARRIES, BUILDS, LIFTS, CORNER, LEANS, MANS }      ## of `fpose`; MANS = at the gun of a nest; at a corner `post` is the side: 0 left, 1 right
 const FIGHT := 20.0                ## s after a fight in which the gun stays in the hands
 const NEAR := 6.0                  ## m: a player this near gets a look
 const PEEK := 0.6                  ## s of a short look over the wall …
@@ -172,7 +172,7 @@ func _find(zombies: Dictionary) -> void:
 ## The event `fpose`. A number of a newer server is a person who stands.
 func pose_to(to: int, at: int) -> void:
 	var was := pose
-	pose = to as Pose if to >= 0 and to <= Pose.LEANS else Pose.STANDS
+	pose = to as Pose if to >= 0 and to <= Pose.MANS else Pose.STANDS
 	post = at
 	if pose != was:
 		_pose_at = 0.0
@@ -191,9 +191,14 @@ func _load(part: float) -> void:
 			actor.reload(false)
 
 
-## He fires a round.
-func fires() -> void:
-	if Guns.held(weapon):
+## His look: yaw and pitch.
+func view() -> Vector2:
+	return Vector2(_yaw, _st.pitch)
+
+
+## He fires a round; `own` = of the gun in his hands.
+func fires(own := true) -> void:
+	if own and Guns.held(weapon):
 		_rounds = maxi(0, (_rounds if _rounds >= 0 else int(Guns.list[weapon].mag)) - 1)
 	_quick = 0.4
 	_fight_at = 0.0
@@ -313,7 +318,7 @@ func _walk(delta: float, world: World) -> void:
 	_find_in -= delta
 	if aim_for <= 0.0:
 		aim = null
-	if (aim == null or aim_for <= 0.2 or aim.mode == ZombieKinds.Mode.DEAD) and _find_in <= 0.0 and Guns.held(weapon) and (state == "shoot" or state == "follow" or pose >= Pose.CORNER) and pose in [Pose.STANDS, Pose.RESTS, Pose.CORNER, Pose.LEANS]:
+	if (aim == null or aim_for <= 0.2 or aim.mode == ZombieKinds.Mode.DEAD) and _find_in <= 0.0 and Guns.held(weapon) and (state == "shoot" or state == "follow" or pose >= Pose.CORNER) and pose in [Pose.STANDS, Pose.RESTS, Pose.CORNER, Pose.LEANS, Pose.MANS]:
 		_find_in = 0.05 if aim == null else 0.2
 		var zombies := world.module(&"zombies")
 		if zombies:
@@ -395,6 +400,11 @@ func _act(delta: float, world: World, view: Actor.View) -> void:
 	_st.calm = up and _fight_at >= FIGHT and not guard
 	_st.wall = _front() if at_wall else NAN
 	_st.mounted = false
+	_st.grips.clear()
+	if pose == Pose.MANS and up and not moves:
+		var works := world.module(&"works")
+		if works and works.nests:
+			_st.grips = works.nests.grips_of(id)
 	_st.task = _task(moves) if up and _clips else &""
 	if at_wall and _clips and pose == Pose.HIDDEN and _quick <= 0.0:
 		_st.cover = 1.0
