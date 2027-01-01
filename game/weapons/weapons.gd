@@ -84,7 +84,8 @@ var _now := 0.0
 var _firing := false
 var _aim_held := false
 var _burst := 0
-var _reload := {}                   ## {w, from, until}
+var _reload := {}                   ## {w, from, until, load (Arsenal.Load), missing, rounds (those that are in), shot (a shot waits for its end)}
+var _wants_load := false            ## a reload waits for the bolt
 var _seq := 0
 var _ads := 0.0
 var _eased := 0.0
@@ -664,6 +665,7 @@ func trigger(down: bool) -> void:
 	_firing = down
 	if not down or _burst > 0 or not alive or current == Arsenal.NONE:         # a burst runs to its end
 		return
+	_cut_reload()
 	if fire_mode() == "burst":
 		_burst = BURST
 	if ammo[current] == 0 and _reload.is_empty():
@@ -881,7 +883,7 @@ func aim_way(w: int, exact := false) -> Vector3:
 		var phi := randf() * TAU
 		out += right * r * cos(phi) + up * r * sin(phi) + up * hands.aim_off.y - right * hands.aim_off.x
 		out = out.normalized()
-	return out.rotated(right, gun_stats(w).angle) if Arsenal.is_bullet(w) else out.normalized()
+	return out.rotated(right, gun_stats(w).angle) if Arsenal.is_bullet(w) or Arsenal.is_lobber(w) else out.normalized()
 
 
 func _seat_allows(s: Dictionary) -> bool:
@@ -892,11 +894,12 @@ func _seat_allows(s: Dictionary) -> bool:
 	if s.view == "drone":
 		note([{"icon": "cam"}, {"icon": "fire", "cls": "ban"}], text("car.droneFire"))
 		return false
-	if current == Arsenal.RPG and s.get("port", false):
-		note([{"icon": "port"}, {"gun": Arsenal.RPG, "cls": "ban"}], text("car.rpgPort"))
+	var big := current == Arsenal.RPG or Arsenal.is_lobber(current)
+	if big and s.get("port", false):
+		note([{"icon": "port"}, {"gun": current, "cls": "ban"}], text("car.rpgPort"))
 		return false
-	if current == Arsenal.RPG and not s.get("lean", false):
-		note([{"gun": Arsenal.RPG}, {"icon": "lean"}], text("car.rpg"))
+	if big and not s.get("lean", false):
+		note([{"gun": current}, {"icon": "lean"}], text("car.rpg"))
 		return false
 	if current == Arsenal.C4:
 		note([{"icon": "car"}, {"icon": "c4", "cls": "ban"}], text("car.noC4"))
@@ -962,10 +965,19 @@ func _try_fire() -> void:
 	hands.fire(look)
 	if current == Arsenal.RPG:
 		tell({"t": "fire", "w": current, "o": point(from), "d": unit(way)})
+	elif e.lob > 0.0:
+		grenades.launch(Grenades.LOB, from, way * e.lob)
+		tell({"t": "fire", "w": current, "o": point(from), "d": unit(way)})
+		if s.is_empty() or s.view == "fp":
+			fx_call(&"gas", [hands.muzzle_at(view), way, look])
+		flash(Arsenal.guns[current].id, hands.muzzle_at(view) + way * 0.25, look.light(), [from])
 	else:
 		var muzzle := hands.muzzle_at(view) if s.is_empty() or s.view == "fp" else from
 		_seq += 1
-		shots.add(true, _seq, my_id(), current, from, way, muzzle, e)      # a passenger breaks the panes of his own car too
+		if e.pellets:
+			shots.add_fan(true, _seq, my_id(), current, from, way, muzzle, e)
+		else:
+			shots.add(true, _seq, my_id(), current, from, way, muzzle, e)      # a passenger breaks the panes of his own car too
 		tell({"t": "fire", "w": current, "o": point(from), "d": unit(way), "s": _seq})
 		if s.is_empty() or s.view == "fp":
 			fx_call(&"gas", [muzzle, way, look])
@@ -1085,8 +1097,63 @@ func _glass_sound(at: Vector3) -> void:
 	sound(&"play", ["glass_shards", at, 1.0, 0.25])
 
 
+## The hit of bullet `b` makes a sound of its own: of the pellets of a shot only the first two.
+func heard(b: Shots.Bullet) -> bool:
+	if b.volley == null:
+		return b.pellet <= 1
+	b.volley.sounds += 1
+	return b.volley.sounds <= 2
+
+
+## The end of an own pellet; after the last one the server gets the shot.
+func _pellet_landed(b: Shots.Bullet, end: Dictionary) -> void:
+	var v := b.volley
+	var target: Dictionary = end.target if end.car.is_empty() else {}
+	var row := {"i": b.pellet, "p": point(b.p)}
+	if end.car:
+		row.merge({"car": end.car.c, "part": end.car.part})
+	if b.broken.b:
+		row.b = b.broken.b
+	if b.broken.th:
+		row.th = b.broken.th.slice(-3)
+	if b.broken.tr:
+		row.tr = b.broken.tr.slice(0, 3)
+	var territory := world.module(&"territory")
+	if end.hit and target.is_empty() and end.hit.thing >= 0:
+		var strength: float = territory.thing_strength(end.hit.thing)
+		if strength > 0.0 and not row.has("th"):
+			row.th = [[end.hit.thing, strength]]
+	if target:
+		# one body flinches once
+		var key := "%s%d" % ["z" if target.zombie else "p", int(target.id)]
+		var first: bool = not v.struck.has(key)
+		v.struck[key] = true
+		if target.zombie:
+			row.z = world.module(&"zombies").shot(target, end.way, Arsenal.guns[b.w].id, first)
+		else:
+			row.hit = int(target.id)
+		if first:
+			_struck(target, end.way, b.w)
+		else:
+			fx_call(&"blood", [target.position, end.way, 0.6 * Arsenal.blood(b.w)])
+	elif end.car.is_empty():
+		_mark(end.hit, b.p, end.from, end.way, b.w, heard(b))
+	v.rows.append(row)
+	for key: String in v.broken:
+		v.broken[key].append_array(b.broken[key])
+	for key: String in v.town:
+		v.town[key].append_array(b.town[key])
+	v.left -= 1
+	if v.left == 0:
+		tell({"t": "pelt", "s": b.s, "r": v.rows}.merged(v.broken))
+		_send_broken(v.town)
+
+
 ## The end of an own bullet: the server, then the mark.
 func landed(b: Shots.Bullet, end: Dictionary) -> void:
+	if b.volley:
+		_pellet_landed(b, end)
+		return
 	var target: Dictionary = end.target if end.car.is_empty() else {}
 	var ev := {"t": "land", "s": b.s, "p": point(b.p), "hit": int(target.id) if target and not target.zombie else null, "g": b.broken.g, "l": b.broken.l, "m": b.broken.m}
 	if end.car:
@@ -1134,15 +1201,15 @@ static func _is_armour(node: Node) -> bool:
 
 
 ## The mark of a bullet on the surface `hit`, or the splash where it went into water.
-func _mark(hit: Dictionary, at: Vector3, from: Vector3, way: Vector3, w: int) -> void:
+func _mark(hit: Dictionary, at: Vector3, from: Vector3, way: Vector3, w: int, loud := true) -> void:
 	var territory := world.module(&"territory")
 	var deep: float = territory.water_depth(at) if territory else 0.0
-	if deep > 0.1:
+	if deep > 0.1 and loud:
 		sound(&"play", ["bullet_water", at - way * minf(from.distance_to(at), deep / maxf(0.05, -way.y))])
 	if hit.is_empty():
 		return
 	fx_call(&"impact", [hit.position, hit.normal, hit.surface, w, way, hit.node])
-	if deep <= 0.1:
+	if deep <= 0.1 and loud:
 		if _is_armour(hit.node):
 			sound(&"armor_hit", [hit.position])
 		else:
@@ -1185,30 +1252,63 @@ func start_reload(w: int) -> void:
 		return
 	if not alive or w == Arsenal.NONE or w == Arsenal.C4 or Arsenal.is_blade(w) or _reload or throw_view.active or binoculars.up or _in_hull(seat()) or ammo[w] < 0 or ammo[w] >= gun_stats(w).mag:
 		return
-	var time := gun_stats(w).reload
+	if gun_stats(w).bolt and Time.get_ticks_usec() / 1e6 - _last_fire[w] < gun_stats(w).cd:
+		_wants_load = true             # the hand is at the bolt
+		return
+	_wants_load = false
+	var missing := gun_stats(w).mag - ammo[w]
+	var load := Arsenal.load_of(w, kit.m[w], missing)
+	var time := load.all
 	_burst = 0
 	_flush_kit()
-	_reload = {"w": w, "from": _now, "until": _now + time}
+	_reload = {"w": w, "from": _now, "until": _now + time, "load": load, "missing": missing, "rounds": 0, "shot": false}
 	tell({"t": "reload", "w": w})
-	hands.reload(ammo[w] == 0, time)
+	hands.reload(ammo[w] == 0, time, load)
 	var players := world.module(&"players")
 	if players:
 		players.reloading(ammo[w] == 0, time)
 
 
+## The trigger ends the reload of a gun that takes its rounds one by one: the hands close the gun, then it fires.
+func _cut_reload() -> void:
+	if _reload.is_empty() or ammo[_reload.w] <= 0 or _reload.load.each <= 0.0 or _reload.shot:
+		return
+	var load: Arsenal.Load = _reload.load
+	var most := gun_stats(_reload.w).mag
+	_reload.shot = true
+	if _reload.rounds < _reload.missing:
+		_reload.missing = maxi(1, _reload.rounds)       # the first one is in the hand already
+		load.stop_after(_reload.missing, most)
+	_reload.until = _reload.from + load.all
+	hands.cut_reload()
+
+
 func _end_reload() -> void:
-	if _reload.is_empty() or _now < _reload.until:
+	if _wants_load and current != Arsenal.NONE:
+		start_reload(current)
+	if _reload.is_empty():
 		return
 	var w: int = _reload.w
-	ammo[w] = gun_stats(w).mag
+	var load: Arsenal.Load = _reload.load
+	if load.each > 0.0:
+		while _reload.rounds < _reload.missing and _now - _reload.from >= load.first + load.each * _reload.rounds:
+			_reload.rounds += 1
+			ammo[w] += 1
+	if _now < _reload.until:
+		return
+	if load.each <= 0.0:
+		ammo[w] = gun_stats(w).mag
+	var shot: bool = _reload.shot
 	_reload = {}
+	if shot:
+		_try_fire()
 	if w == Arsenal.RPG:
 		hands.set_round(true)
 
 
 func _on_clip(title: String) -> void:
 	if hands.w >= 0:
-		sound(&"foley", [Arsenal.poses(hands.w), title])
+		sound(&"foley", [Arsenal.sounds(hands.w), title])
 	if title == "round_in":
 		hands.set_round(true)
 
@@ -1223,6 +1323,7 @@ func select(w: int) -> void:
 	if not alive or not w in carried or ammo[w] < 0:
 		return
 	if current != w:
+		_wants_load = false
 		blade.cancel()
 		saw.cancel()
 		_burst = 0
@@ -1890,6 +1991,7 @@ func _on_event(ev: Dictionary) -> void:
 		"welcome":
 			_clear_world()
 			_welcomed = true
+			Arsenal.known = ev.weapons.size() if ev.has("weapons") else Arsenal.guns.size()
 			blade.take(ev)
 			saw.take(ev)
 			if ev.has("rocket"):
@@ -1931,6 +2033,10 @@ func _on_event(ev: Dictionary) -> void:
 			_on_shot(ev)
 		"land":
 			_on_land(ev)
+		"pelt":
+			_on_pelt(ev)
+		"lob":
+			_on_lob(ev)
 		"rico":
 			_on_rico(ev)
 		"rocket":
@@ -2056,7 +2162,10 @@ func _on_shot(ev: Dictionary) -> void:
 	if players:
 		players.fired(id, w)
 	sound(&"shot", [w, from, e.quiet])
-	shots.add(false, int(ev.s), id, w, from, way, muzzle, e)
+	if e.pellets:
+		shots.add_fan(false, int(ev.s), id, w, from, way, muzzle, e)
+	else:
+		shots.add(false, int(ev.s), id, w, from, way, muzzle, e)
 	if not e.quiet:
 		flash(Arsenal.guns[w].id, muzzle + way * 0.25, 1.0, [from])
 
@@ -2083,6 +2192,53 @@ func _on_land(ev: Dictionary) -> void:
 	var near := minf(from.distance_to(at), 1.0)
 	var hit := trace.reach(at - way * near, way, near + 0.05)
 	_mark(hit if hit and hit.position.distance_to(at) <= 0.1 else {}, at, from, way, w)
+
+
+## The pellets of a shot of another player stopped: `r` = [the pellet, its place, the player that it hit or 0].
+func _on_pelt(ev: Dictionary) -> void:
+	var w := int(ev.w)
+	if w >= Arsenal.guns.size():
+		return
+	var from := vec(ev.o)
+	var struck := {}
+	var loud := 2
+	for r: Array in ev.r:
+		var b := shots.find(int(ev.id), int(ev.s), int(r[0]))
+		if b:
+			shots.drop(b, true)
+		var at := vec(r[1])
+		var way := from.direction_to(at)
+		var id := int(r[2])
+		if id:
+			if id != my_id() and not struck.has(id):
+				_struck({"id": id, "part": "", "position": at}, way, w)
+			struck[id] = true
+			continue
+		var near := minf(from.distance_to(at), 1.0)
+		var hit := trace.reach(at - way * near, way, near + 0.05)
+		_mark(hit if hit and hit.position.distance_to(at) <= 0.1 else {}, at, from, way, w, loud > 0)
+		loud -= 1
+	if ev.r:
+		var at := vec(ev.r[0][1])
+		var way := from.direction_to(at)
+		_break_panes(ev.get("g", []), from, at, way)
+		_break_lamps(ev, way)
+
+
+## A grenade leaves a launcher.
+func _on_lob(ev: Dictionary) -> void:
+	var id := int(ev.by)
+	var mine := id == my_id()
+	var w := int(ev.w)
+	if not mine and w < Arsenal.guns.size():
+		var at := vec(ev.o)
+		sound(&"shot", [w, at, false])
+		var players := world.module(&"players")
+		if players:
+			players.fired(id, w)
+			at = players.muzzle(id)
+		flash(Arsenal.guns[w].id, at, 1.0)
+	grenades.lob(ev, mine)
 
 
 func _on_rico(ev: Dictionary) -> void:

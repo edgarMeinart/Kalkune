@@ -9,7 +9,8 @@
   {"id": "rmr", "name": "Мини-коллиматор", "fx": {"adsTime": 0.95}},
   {"id": "acog", "name": "ACOG 4×", "fx": {"adsTime": 1.2, "hip": 1.1}, "scope": {"field": 8, "relief": 0.04}},
   {"id": "pso1", "name": "ПСО-1", "fx": {"adsTime": 1.2, "hip": 1.1}, "scope": {"field": 6, "relief": 0.068}},
-  {"id": "nspu", "name": "Ночной НСПУ", "fx": {"adsTime": 1.2, "hip": 1.1}, "scope": {"field": 7, "relief": 0.045, "night": true}}
+  {"id": "nspu", "name": "Ночной НСПУ", "fx": {"adsTime": 1.2, "hip": 1.1}, "scope": {"field": 7, "relief": 0.045, "night": true}},
+  {"id": "pu", "name": "ПУ 3,5×", "fx": {"adsTime": 1.15, "hip": 1.1}, "scope": {"field": 6.8, "relief": 0.072}}
  ],
  "muzzle": [
   {"id": "none", "name": "Нет"},
@@ -94,7 +95,31 @@
   {"id": "katana", "name": "Катана", "cls": "blade", "price": 900, "dmg": 180, "cd": 0.43, "mag": 1, "reload": 1.0, "range": 2.05, "as": "pm", "move": 1.0, "recoil": [0.0, 0.0, 0.0], "sway": 0.004, "hip": 0.0, "ads": 0.0, "fov": 72, "adsTime": 0.3, "flashSize": 0.0, "flinch": 0, "push": 0, "hitWeight": 0, "blood": 0.9},
  {"id": "chainsaw", "name": "Бензопила", "cls": "heavy", "price": 1600, "dmg": 25, "cd": 0.1, "mag": 100, "reload": 4.0, "range": 1.45, "fuel": true, "as": "pkp", "modes": ["auto"],
   "hip": 0.0, "ads": 0.0, "kick": [0.0, 0.0, 0.0], "heat": 0.0, "fov": 72, "adsTime": 0.25, "move": 0.86, "sway": 0.004,
-  "recoil": [0.0, 0.0, 0.0], "flashSize": 0.0, "flinch": 0, "push": 0, "hitWeight": 0, "blood": 0.8}
+  "recoil": [0.0, 0.0, 0.0], "flashSize": 0.0, "flinch": 0, "push": 0, "hitWeight": 0, "blood": 0.8},
+ {"id": "akm", "name": "АКМ", "cls": "rifle", "price": 1300, "dmg": 24, "cd": 0.1, "mag": 30, "ext": 40, "reload": 2.5, "range": 200, "v0": 715, "sand": 20, "sand_ap": 24, "k": 0.0011, "zero": 100, "as": "ak74m", "modes": ["auto", "semi"],
+  "hip": 0.042, "ads": 0.0019, "kick": [0.019, 0.01, 0.003], "heat": 0.0021, "fov": 55, "adsTime": 0.29, "move": 1, "sway": 0.0032,
+  "recoil": [0.028, 0.06, 0.02], "flashSize": 0.3, "light": {"color": 16761466, "power": 9, "range": 9, "life": 0.06}, "flinch": 6, "push": 34, "hitWeight": 1, "blood": 0.42, "keep": 0.84, "rail": "dovetail", "fit": {"sight": ["kobra", "okp7", "holo", "acog", "pso1", "nspu"], "muzzle": ["supp", "comp"], "under": ["vgrip", "agrip"], "side": ["laser", "light"]}},
+ {"id": "sks", "name": "СКС", "cls": "rifle", "price": 600, "dmg": 28, "cd": 0.17, "mag": 10, "reload": 3.2, "range": 280, "v0": 735, "sand": 20, "sand_ap": 24, "k": 0.001, "zero": 100, "as": "svd", "modes": ["semi"],
+  "hip": 0.045, "ads": 0.001, "kick": [0.022, 0.007, 0.002], "heat": 0.0012, "fov": 55, "adsTime": 0.3, "move": 1, "sway": 0.0032,
+  "recoil": [0.03, 0.07, 0.01], "flashSize": 0.28, "light": {"color": 16761466, "power": 9, "range": 9, "life": 0.06}, "flinch": 6, "push": 34, "hitWeight": 1, "blood": 0.42, "keep": 0.85, "rail": "dovetail", "fit": {"sight": ["kobra", "okp7", "pso1"], "muzzle": ["supp"]}},
+ {"id": "mosin", "name": "Винтовка Мосина", "cls": "rifle", "price": 900, "dmg": 95, "cd": 1.5, "mag": 5, "reload": 5.0, "first": 1.35, "each": 0.56, "bolt": true, "range": 400, "v0": 865, "sand": 24, "sand_ap": 28, "k": 0.0006, "zero": 100, "as": "svd", "modes": ["semi"],
+  "hip": 0.055, "ads": 0.0003, "kick": [0.06, 0.014, 0], "heat": 0, "fov": 55, "adsTime": 0.36, "move": 1, "sway": 0.0034,
+  "recoil": [0.07, 0.18, 0], "flashSize": 0.36, "light": {"color": 16761466, "power": 12, "range": 10, "life": 0.07}, "flinch": 10, "push": 66, "hitWeight": 1, "blood": 0.52, "keep": 0.9, "rail": "dovetail", "fit": {"sight": ["pu"], "muzzle": ["supp"]}, "def": {"sight": "pu"}},
+ {"id": "toz34", "name": "ТОЗ-34", "cls": "rifle", "price": 700, "dmg": 17, "pellets": 9, "spread": 0.026, "near": 9, "far": 0.25, "cd": 0.3, "mag": 2, "reload": 2.8, "range": 60, "v0": 390, "sand": 5, "k": 0.006, "zero": 25, "as": "ak74m", "modes": ["semi"],
+  "hip": 0.022, "ads": 0.004, "kick": [0.07, 0.02, 0], "heat": 0, "fov": 60, "adsTime": 0.25, "move": 1, "sway": 0.0035,
+  "recoil": [0.08, 0.2, 0.02], "flashSize": 0.45, "light": {"color": 16761466, "power": 14, "range": 11, "life": 0.07}, "flinch": 11, "push": 90, "hitWeight": 1, "blood": 0.4, "keep": 0.3, "rail": "dovetail", "fit": {}},
+ {"id": "saiga12", "name": "Сайга-12", "cls": "rifle", "price": 1900, "dmg": 14, "pellets": 8, "spread": 0.034, "near": 8, "far": 0.25, "cd": 0.24, "mag": 8, "ext": 12, "reload": 2.8, "range": 50, "v0": 380, "sand": 5, "k": 0.006, "zero": 25, "as": "ak74m", "modes": ["semi"],
+  "hip": 0.026, "ads": 0.005, "kick": [0.045, 0.016, 0.004], "heat": 0.001, "fov": 58, "adsTime": 0.28, "move": 0.97, "sway": 0.0035,
+  "recoil": [0.06, 0.14, 0.02], "flashSize": 0.4, "light": {"color": 16761466, "power": 13, "range": 10, "life": 0.07}, "flinch": 9, "push": 70, "hitWeight": 1, "blood": 0.4, "keep": 0.3, "rail": "dovetail", "fit": {"sight": ["kobra", "okp7", "holo"], "under": ["vgrip"], "side": ["laser", "light"]}},
+ {"id": "ppsh", "name": "ППШ-41", "cls": "rifle", "price": 950, "dmg": 13, "cd": 0.0625, "mag": 71, "reload": 3.4, "range": 100, "v0": 488, "sand": 12, "k": 0.0017, "zero": 50, "as": "ak74m", "modes": ["auto", "semi"],
+  "hip": 0.036, "ads": 0.0026, "kick": [0.0085, 0.006, 0.001], "heat": 0.0011, "fov": 57, "adsTime": 0.26, "move": 0.97, "sway": 0.0032,
+  "recoil": [0.02, 0.04, 0.015], "flashSize": 0.18, "light": {"color": 16763274, "power": 6, "range": 7, "life": 0.06}, "flinch": 3.6, "push": 19, "hitWeight": 0.8, "blood": 0.25, "keep": 0.6, "rail": "dovetail", "fit": {}},
+ {"id": "dp27", "name": "ДП-27", "cls": "heavy", "price": 2000, "dmg": 27, "cd": 0.109, "mag": 47, "reload": 4.4, "range": 400, "v0": 840, "sand": 24, "sand_ap": 28, "k": 0.0006, "zero": 100, "as": "rpk74m", "modes": ["auto"],
+  "hip": 0.07, "ads": 0.0017, "kick": [0.02, 0.01, 0.002], "heat": 0.0016, "fov": 55, "adsTime": 0.42, "move": 0.88, "sway": 0.0052,
+  "recoil": [0.03, 0.05, 0.02], "flashSize": 0.36, "light": {"color": 16761466, "power": 11, "range": 10, "life": 0.07}, "flinch": 8, "push": 50, "hitWeight": 1, "blood": 0.5, "keep": 0.9, "rail": "dovetail", "fit": {}, "built": {"under": "bipod"}},
+ {"id": "gl6", "name": "РГ-6", "cls": "heavy", "price": 4200, "dmg": 130, "lob": 76, "zero": 50, "cd": 0.7, "mag": 6, "reload": 6.5, "first": 1.2, "each": 0.85, "range": 400, "as": "ak74m", "modes": ["semi"],
+  "hip": 0.02, "ads": 0.004, "kick": [0.05, 0.012, 0], "heat": 0, "fov": 62, "adsTime": 0.34, "move": 0.88, "sway": 0.005,
+  "recoil": [0.07, 0.12, 0], "flashSize": 0.12, "light": {"color": 16756832, "power": 6, "range": 7, "life": 0.07}, "flinch": 6, "push": 40, "hitWeight": 1, "blood": 0.5, "rail": "dovetail", "fit": {}}
 ],
 "gear": [
  {"id": "f1", "name": "Ф-1", "price": 250, "max": 4},

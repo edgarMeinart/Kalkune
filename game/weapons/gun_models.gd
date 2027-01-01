@@ -225,8 +225,14 @@ func fitted(w: int, mods: Array, own := false) -> Dictionary:
 	var skin: String = Arsenal.mod(mods, Arsenal.SKIN).id
 	var e := Arsenal.effective(w, mods)
 	var gun := model("w_" + id, own, skin)
+	if gun == null and g.has("as"):          # its file is still on the way
+		gun = model("w_" + g.as, own, skin)
 	if gun == null:
 		return {}
+	for role: String in Guns.HIDDEN:          # the clips show them
+		var in_hand := part(gun, role)
+		if in_hand:
+			in_hand.visible = false
 	var sight: String = Arsenal.mod(mods, Arsenal.SIGHT).id
 	var muzzle_mod: String = Arsenal.mod(mods, Arsenal.MUZZLE).id
 	var under: String = Arsenal.mod(mods, Arsenal.UNDER).id

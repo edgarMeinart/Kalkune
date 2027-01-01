@@ -267,7 +267,7 @@ func _render_left() -> void:
 		grid.columns = 3
 		grid.add_theme_constant_override("h_separation", 5)
 		grid.add_theme_constant_override("v_separation", 5)
-		for w in Arsenal.guns.size():
+		for w in mini(Arsenal.guns.size(), Arsenal.known):
 			if Arsenal.guns[w].cls != group[0]:
 				continue
 			var mine := Arsenal.owns(combat.own, w)
@@ -421,7 +421,7 @@ func _values(s: int, can: Array[int], built: String) -> Control:
 func _numbers(m: Array) -> Array[Array]:
 	var e := Arsenal.effective(shown, m)
 	var seen := minf(1.0, (0.12 if e.quiet else 0.45 + e.flash) + [0.0, 0.08, 0.2][m[Arsenal.SIDE]] + (0.12 if e.tracer else 0.0) + (0.08 if e.v0 > 343.0 else 0.0))
-	return [[e.dmg / 90.0, str(e.dmg)], [1.0 - e.ads / 0.0036, combat.text("unit.mrad", {"n": "%.1f" % (e.ads * 1000.0)})], [1.0 - e.hip / 0.1, combat.text("unit.mrad", {"n": "%.0f" % (e.hip * 1000.0)})],
+	return [[e.dmg * maxi(1, e.pellets) / 90.0, "%d × %d" % [e.pellets, e.dmg] if e.pellets else str(e.dmg)], [1.0 - e.ads / 0.0036, combat.text("unit.mrad", {"n": "%.1f" % (e.ads * 1000.0)})], [1.0 - e.hip / 0.1, combat.text("unit.mrad", {"n": "%.0f" % (e.hip * 1000.0)})],
 		[e.kick.x / 0.062, "%.0f" % (e.kick.x * 1000.0)], [e.ads_time / 0.65, combat.text("unit.s", {"n": "%.2f" % e.ads_time})], [sqrt(e.mag / 200.0), str(e.mag)],
 		[e.reload / 7.4, combat.text("unit.s", {"n": "%.1f" % e.reload})], [seen, "%d %%" % roundi(seen * 100.0)]]
 

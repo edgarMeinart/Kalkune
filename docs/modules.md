@@ -296,6 +296,11 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
 - **Cuts** (`slice.gd`): `horde.slice(body, plane, at, way) -> pieces` divides a dead body by a plane of the world. A piece is a body of the same mesh
   with up to 4 planes (`Slice.PLANES`), in one of the 16 rows for cuts of `state`. `body.gdshader` drops what is behind a plane and draws the wet face. `[]` = the
   plane does not go through it. Any tool with an edge can use it: `Zombies.blade` for a body that lives, `b` in `zhurt` and `zdie` for what the server says.
+- **The guns 17 to 24** (`arsenal.json`): a gun with `as` takes the poses and clips of that gun, and its model too until its own file is there. The clips of `weapon_anims.json` move each node
+  with a `role` that they have a track for, and `show: {role: [from, to]}` shows a `clip` or a `round` in the hand; both are hidden at all other times. A gun with `bolt` has its work in the clip `fire`, and a reload
+  waits for it. A gun with `first` and `each` takes its rounds one by one (`Arsenal.Load`): the clip plays up to the last missing round and jumps to its end, and the trigger ends it early.
+  A shot of a gun with `pellets` is one `Shots.Volley` and one message `pelt`. Its pattern comes from the number of the shot (`Ballistics.pellet_way`, `Fan` on the server: twins). A gun with `lob`
+  throws grenades of the kind `Grenades.LOB`. `Arsenal.known` = how many guns the server knows: the dealer and the inventory show no others.
 - **The chainsaw** (`weapons/chainsaw.gd`): `look()` says what the bar is in: a body, a player, a door, a fence, a tree (also one that lies), metal, a wall. It goes
   to the server ten times a second (`saw`), and `sawst` brings the engine back. `Zombies.saw` shows one tenth of a second in a body, `zdie` with `b` divides it.
   `tree_fall.gd`: `notch`, `crack`, `lying`, `saw_part`. `Trees.bark_at` = where the crooked trunk really is. `Trees.saw_cuts` tells `bark.gdshader` what to leave out (4 trees),

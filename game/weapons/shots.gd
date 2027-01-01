@@ -32,6 +32,17 @@ class Bullet:
 	var broken := {"g": [], "l": [], "m": [], "th": [], "tr": [], "cp": [], "cg": [], "b": []}
 	var sand := 0.0            ## cm: so deep it still goes into sand
 	var town := {"g": [], "l": []}
+	var pellet := -1           ## of a shotgun: its number in the shot
+	var volley: Volley         ## … and the shot, of an own one
+
+## An own shot of a shotgun: one message when the last pellet stopped.
+class Volley:
+	var left := 0
+	var rows: Array[Dictionary] = []
+	var broken := {"g": [], "l": [], "m": [], "cg": []}
+	var town := {"g": [], "l": []}
+	var struck := {}           ## the bodies that it hit
+	var sounds := 0
 
 var combat: Combat
 var trace: ShotTrace
@@ -73,9 +84,21 @@ func add(own: bool, s: int, id: int, w: int, from: Vector3, way: Vector3, muzzle
 	return b
 
 
-func find(id: int, s: int) -> Bullet:
+## The pellets of shot `s` of a shotgun, each as a bullet.
+func add_fan(own: bool, s: int, id: int, w: int, from: Vector3, way: Vector3, muzzle: Vector3, e: Arsenal.Stats) -> void:
+	var volley := Volley.new() if own else null
+	for i in e.pellets:
+		var b := add(own, s, id, w, from, Ballistics.pellet_way(way, s, i, e.pellets, e.cone), muzzle, e)
+		b.pellet = i
+		b.volley = volley
+		b.heard = i > 1           # two of them whiz at the ears
+	if volley:
+		volley.left = e.pellets
+
+
+func find(id: int, s: int, pellet := -1) -> Bullet:
 	for b in flying:
-		if not b.own and b.id == id and b.s == s:
+		if not b.own and b.id == id and b.s == s and b.pellet == pellet:
 			return b
 	return null
 
@@ -199,7 +222,7 @@ func advance(b: Bullet, dt: float) -> Dictionary:
 			b.from = from
 			return {}
 		# a player never deflects a bullet
-		if target.is_empty() and glance(b, way, hit):
+		if target.is_empty() and b.pellet < 0 and glance(b, way, hit):
 			b.from = from
 			return {}
 		return {"hit": hit, "target": target, "car": {}, "from": from, "way": way}
@@ -216,15 +239,15 @@ func _through_car(b: Bullet, part: Dictionary, from: Vector3, way: Vector3) -> D
 	b.flown += part.dist
 	if part.get("armour", false) and part.kind == "body":
 		combat.sound(&"armor_hit", [part.position])
-		if glance(b, way, {"position": part.position, "normal": part.normal, "surface": "metal", "node": part.get("node")}):
+		if b.pellet < 0 and glance(b, way, {"position": part.position, "normal": part.normal, "surface": "metal", "node": part.get("node")}):
 			b.from = from
 			return {}
 		combat.fx_call(&"sparks", [part.position, way.bounce(part.normal), 8, [4.0, 12.0], 0.022])
 	combat.fx_call(&"impact", [part.position, part.normal, "metal", b.w, way, part.get("node")])
-	if not part.get("armour", false):
+	if not part.get("armour", false) and combat.heard(b):
 		combat.sound(&"impact", ["metal", part.position])
 	var speed := b.v.length() * b.e.keep
-	if not part.get("armour", false) and part.kind == "body" and part.part == 0 and b.broken.cp.size() < MAX_PANELS and speed >= Ballistics.MIN_RICOCHET_SPEED:
+	if b.pellet < 0 and not part.get("armour", false) and part.kind == "body" and part.part == 0 and b.broken.cp.size() < MAX_PANELS and speed >= Ballistics.MIN_RICOCHET_SPEED:
 		b.broken.cp.append(part.car)
 		# the body is closed: a panel has an outer and an inner wall, the bullet goes on behind both
 		b.p = part.position + way * 0.02
