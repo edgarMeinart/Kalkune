@@ -452,9 +452,9 @@ func gun(g: Dictionary) -> void:
 
 
 ## The grenades: `counts` of the 3 kinds, `kind` = the one that the key throws; [] = none in the hand. `flares` = the hand flares,
-## -1 = the server has none; `lit` = one burns in the hand. `mines` = the Claymores, as `flares`.
-func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1) -> void:
-	if not _fresh(&"nades", [counts, kind, flares, lit, mines, Binds.action_label(&"claymore"), Binds.action_label(&"grenade"), Binds.action_label(&"flare")]):
+## -1 = the server has none; `lit` = one burns in the hand. `mines` = the Claymores, as `flares`, `bottles` the same.
+func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1, bottles := -1) -> void:
+	if not _fresh(&"nades", [counts, kind, flares, lit, mines, bottles, Binds.action_label(&"claymore"), Binds.action_label(&"grenade"), Binds.action_label(&"flare")]):
 		return
 	_nades.visible = not counts.is_empty()
 	var row: Array = [Glyphs.keycap(Binds.action_label(&"grenade"), 20, Glyphs.CREAM, true)]
@@ -463,6 +463,10 @@ func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1) ->
 			row.append_array([Glyphs.icon("gr%d" % i, 50, "" if counts[i] else "dim"), str(int(counts[i]))])
 		elif counts[i]:
 			row.append(Glyphs.icon("gr%d" % i, 34, "dim"))
+	if kind == Grenades.BOTTLE:
+		row.append_array([Glyphs.icon("bottle", 50, "" if bottles > 0 else "dim"), str(maxi(0, bottles))])
+	elif bottles > 0:
+		row.append(Glyphs.icon("bottle", 34, "dim"))
 	if flares >= 0:
 		row.append_array([Glyphs.keycap(Binds.action_label(&"flare"), 20, Glyphs.CREAM, true), Glyphs.icon("flare", 40, "bad" if lit else "" if flares else "dim"), str(flares)])
 	if mines >= 0:
@@ -1083,7 +1087,7 @@ func _read_weapons() -> void:
 		return
 	gun(weapons.gun_state())
 	var g: Dictionary = weapons.nades_state()
-	nades(g.get("counts", []), g.get("k", 0), g.get("flares", -1), g.get("lit", false), g.get("mines", -1))
+	nades(g.get("counts", []), g.get("k", 0), g.get("flares", -1), g.get("lit", false), g.get("mines", -1), g.get("bottles", -1))
 	breath(weapons.breath_state())
 	var s: Dictionary = weapons.slots_state()
 	if s and _fresh(&"slots", s.time):

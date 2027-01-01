@@ -1643,11 +1643,17 @@ func _see_player() -> void:
 	p.eye = 0.3 if player.prone else 0.8 if player.crouched else 1.4
 
 
+## The night of the senses of the dead: the hours of the lamps in the halls, as `is_dark` of the server.
+static func is_dark(hour: float) -> bool:
+	var h := fposmod(hour, 24.0)
+	return h < 7.33 or h >= 16.67
+
+
 ## The dead see a torch from far away; the server knows the other lights.
 func _tell_torch() -> void:
 	var weapons := _world.module(&"weapons")
 	var environment := _world.module(&"environment")
-	brain.night = environment != null and environment.night > 0.5
+	brain.night = environment != null and is_dark(environment.hour)
 	var on: bool = weapons != null and weapons.has_method("torch_on") and weapons.torch_on()
 	if on != _torch and _net and _net.mode == "play":
 		_torch = on
@@ -1792,12 +1798,13 @@ func _wander(z: Zombie, delta: float, eye: Vector3) -> void:
 	z.position = z.draw
 	if z.look_in > 0.0:
 		return
-	z.look_in = 0.15 if near else randf_range(0.8, 1.2)
+	var last := ZombieBrain.look_again(z) - z.look_in
+	z.look_in = ZombieBrain.look_again(z) if near else randf_range(0.8, 1.2)
 	_stand(z)
 	if near and _feeds(z):
 		_lay_food(z)
-	if near and (z.act != Act.SLEEP or z.draw.distance_squared_to(brain.prey.feet) < 4.0):
-		brain.watch(z, 0.15)
+	if near and z.act != Act.NONE and (z.act != Act.SLEEP or z.draw.distance_squared_to(brain.prey.feet) < 4.0 or z.noticed > 0.0):
+		brain.watch(z, last)
 
 
 ## The clip of a resident that stays at its place.
@@ -1837,7 +1844,8 @@ func _on_activity(ev: Dictionary) -> void:
 		if z == null:
 			continue
 		z.does(row.slice(1))
-		z.noticed = 0.0
+		if z.act == Act.HUNT or z.act < Act.LISTEN:
+			z.noticed = 0.0
 		z.unseen = 0.0
 		z.attack = {}
 		if z.act < Act.LISTEN:              # at home again: no page moves it

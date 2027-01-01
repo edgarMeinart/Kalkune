@@ -93,7 +93,7 @@ const BODY := [
 ]
 const PART_BONE := {"chest": "spine_02"}
 ## The actions that a player tells the others (`act {a}`: the index).
-const ACTS := ["Vault", "Use", "Take", "Pin0", "Pin1", "Pin2", "Over", "Under", "Unpin", "Glass", "Unglass"]
+const ACTS := ["Vault", "Use", "Take", "Pin0", "Pin1", "Pin2", "Over", "Under", "Unpin", "Glass", "Unglass", "Pin4"]
 const THROWS := ["ThrowReady", "ThrowOver", "ThrowUnder"]
 const FLINCH := {"chest": [["spine_01", 0.3], ["spine_02", 0.4], ["spine_03", 0.3]], "head": [["neck_01", 0.64], ["head", 0.96]], "pelvis": [["pelvis", 0.5], ["spine_01", 0.3]]}
 const SPINE := ["spine_01", "spine_02", "spine_03"]

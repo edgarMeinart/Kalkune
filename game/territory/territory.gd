@@ -759,6 +759,13 @@ func _light_lamps(delta: float, eye: Vector3) -> void:
 
 # ---------------------------------------------------------------- what the other modules ask
 
+## A lamp of a road that burns is at most `r` m from `at`, on the plan.
+func street_lamp_near(at: Vector3, r: float) -> bool:
+	if _lamp_lights.is_empty() or not _lamp_lights[0].visible:      # the nearest ones are the lights that shine now
+		return false
+	return _lamp_lights.any(func(l: OmniLight3D) -> bool: return l.visible and l.light_energy > 0.5 and Vector2(l.position.x - at.x, l.position.z - at.z).length() < r)
+
+
 ## A tile exists there (loaded or not).
 func built(x: float, z: float) -> bool:
 	return _built.has(key_at(x, z))
