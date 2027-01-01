@@ -15,7 +15,7 @@ const NOTES = {
   home: [['n_mother', 'letter'], ['n_diary', 'book'], ['n_yard', 'photo', 'yard'], ['n_neighbour', 'letter'], ['n_school', 'book'], ['n_keys', 'letter']],
   jubilejas: [['n_dance', 'letter']], brick: [['n_brick', 'photo', 'brick']], manor: [['n_manor', 'photo', 'manor']], tower: [['n_tower', 'book']], lake_road: [['n_cow', 'letter']], strad: [['n_dog', 'letter']],
   darza: [['n_garden', 'book']], sidings: [['n_train', 'letter']], transporta: [['n_garage', 'letter']], birk: [['n_bus', 'letter']], mill: [['n_mill', 'photo', 'mill']], sands: [['n_sands', 'letter']],
-  michur: [['n_dacha', 'book']], lake: [['n_lake', 'photo', 'lake']], galdnieki: [['n_joiner', 'letter']], stables: [['n_horse', 'letter']], papushina: [['n_apiary', 'book']], ziedoni: [['n_wedding', 'letter']],
+  michur: [['n_dacha', 'book']], lake: [['n_lake', 'photo', 'lake']], galdnieki: [['n_joiner', 'letter']], stables: [['n_horse', 'letter']], papushina: [['n_apiary', 'book']], zemnieku: [['n_wedding', 'letter']],
 };
 const { values: o } = parseArgs({ options: { only: { type: 'string', multiple: true }, tiles: { type: 'string' }, missing: { type: 'boolean' } } });
 const sectors = JSON.parse(readFileSync(join(ROOT, 'data/sectors.json'))).sectors;
