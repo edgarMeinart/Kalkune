@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- The siege, the bosses, the doors, the light switches and the neighbours behind the walls have new sounds. The page decodes a sound only when it plays: at most 64 MB, not 450. [Details](changelog/2027-01-01-siege-sounds.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 - The guns, the steps, the dead, the vehicles and the blasts have new sounds, and a shot is no longer quieter than its bolt. The eight new guns and four vehicles have their own. Bare trees, trains, a house at night and the rain on a roof are heard. [Details](changelog/2027-01-01-world-sounds.md)
 - The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)

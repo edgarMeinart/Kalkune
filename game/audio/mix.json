@@ -124,7 +124,7 @@
   "body_fall": [0.6,2,25],
   "door_open": [0.6,2,30],
   "door_close": [0.6,2.5,35],
-  "door_creak": [0.3,2,25],
+  "door_creak": [0.55,2,25],
   "door_flat_open": [0.7,2.5,40],
   "door_flat_close": [0.75,3,55],
   "door_steel_open": [0.8,3,60],
