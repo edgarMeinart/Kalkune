@@ -3,6 +3,7 @@
 // buffers of the surfaces, the squares of the collision, the rows of the parts, the things that fall, the height field.
 import OFF from './townOff.json';            // posts of the tiles that stand on a carriageway
 import { createPack } from '../pack.js';
+import { agesOf, OUTSIDE, stains } from './age.js';
 import { borderOf, onBorder } from './border.js';
 import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 import { trisOf } from './cuts.js';
@@ -25,7 +26,7 @@ const KEEP = 1024, PART = 1023;      // `_FEATURE_ID_1` of the detail files
 export const KEEP_BIT = 1 << 19;     // the holes never cut this surface
 const GROUND = /^solid__W_\d+_\d+_ground$/;
 const WATERS = new Set(['lake', 'river', 'flow']);      // whole: they are sorted by their middle
-const GRASS = new Set(['k16_town_grass', 'k16_sands_turf']);
+const GRASS = new Set(['k16_tinhabitedgrass', 'k16_sands_turf']);
 
 
 /** The height field of the tile from the ground mesh (NaN where no ground face is: the site rectangle). */
@@ -168,7 +169,7 @@ function fenceMesh(boxes) {
     }
     for (let f = 0; f < 36; f++) idx[i * 36 + f] = i * 8 + faces[f];
   }
-  return { name: 'col__fence', material: 'k16_town_fence', pos, nor: null, uv: null, uv1: null, uv2: null, col: null, fid: null, fid1: null, idx };
+  return { name: 'col__fence', material: 'k16_tinhabitedfence', pos, nor: null, uv: null, uv1: null, uv2: null, col: null, fid: null, fid1: null, idx };
 }
 
 /** Removes the triangles for which `gone(first index of the triangle)` is true. */
@@ -272,7 +273,7 @@ function mergeWater(meshes, extras, file, size, msg) {
   for (let k = meshes.length - 1; k >= 0; k--) {
     const m = meshes[k];
     if (m.name.startsWith('water__') && m.material !== 'k16_lake_water') meshes.splice(k, 1);
-    else if (W.shore && m.material === 'k16_town_shore' && m.idx.length === W.shore.n) {
+    else if (W.shore && m.material === 'k16_tinhabitedshore' && m.idx.length === W.shore.n) {
       const tris = new Set(W.shore.t);
       dropTriangles(m, (t) => tris.has(t / 3));
     }
@@ -302,7 +303,7 @@ function leftOver(meshes) {
  * becomes a line, as in the site (siteRoads.js).
  */
 function smoothAsphalt(meshes, cuts) {
-  const of = (test) => meshes.filter(test), isNew = (m) => m.name.startsWith('solid__rd_'), material = 'k16_town_asphalt', lawn = 'k16_town_grass';
+  const of = (test) => meshes.filter(test), isNew = (m) => m.name.startsWith('solid__rd_'), material = 'k16_tinhabitedasphalt', lawn = 'k16_tinhabitedgrass';
   const old = of((m) => GROUND.test(m.name) && m.material === material);
   if (!cuts[material] || !leftOver(old)) return;
   // dark patches of it lay in the new tar of the level crossings: they become tar
@@ -350,11 +351,17 @@ function mergeDetail(meshes, extras, file, size, msg) {
   return D;
 }
 
+/** (x, z) -> the height of the ground at the nearest node of the height field. */
+const groundAt = (hf, { x0, z0, size }) => (x, z) => {
+  const at = (v, from) => Math.min(HF_N - 1, Math.max(0, Math.round((v - from) / size * (HF_N - 1))));
+  return hf[at(z, z0) * HF_N + at(x, x0)];
+};
+
 /** The rows of the fence and of the sleepers without those on the bank of the city and on the bridges. */
 const keepRows = (rows, fence) => rows.filter(([x, y, z]) => !cityOwns(x, z) && !onBridge(x, y, z) && !(fence && fenceInRiver(x, y, z)));
 
-/** The pieces of the drawn meshes for the page: one or more for each shader (materials.js). */
-export function drawn(pack, meshes) {
+/** The pieces of the drawn meshes for the page: one or more for each shader (materials.js). `ages`: house -> what its walls and roofs add to the number of their material (age.js). */
+export function drawn(pack, meshes, ages = null) {
   const by = new Map();
   for (const m of meshes) {
     if (m.name.startsWith('col__')) continue;
@@ -367,7 +374,7 @@ export function drawn(pack, meshes) {
     window: (m, v, out, at) => { out[at] = m.fid[v]; out[at + 1] = m.fid1[v]; },                       // house, window
     cable: (m, v, out, at) => { out[at] = numberOf(m.material); out[at + 1] = m.span?.[v] ?? 0; },
   };
-  const material = (m, v, out, at) => { out[at] = Math.max(0, numberOf(m.material)); out[at + 1] = m.fid1 ? m.fid1[v] : KEEP_BIT; };
+  const material = (m, v, out, at) => { out[at] = Math.max(0, numberOf(m.material)) + (ages && m.fid && OUTSIDE.test(m.material) ? ages.get(m.fid[v]) ?? 0 : 0); out[at + 1] = m.fid1 ? m.fid1[v] : KEEP_BIT; };
   return [...by].flatMap(([layer, list]) => surfaces(list, custom[layer] ?? material, { pieces: !WATERS.has(layer) }).map((p) => packed(pack, layer, p)));
 }
 
@@ -443,7 +450,9 @@ export async function buildTile(msg, get) {
     dropTriangles(m, (t) => own(m.pos, m.idx[t], m.idx[t + 1], m.idx[t + 2]));
     if (m.material === 'k16_dt_st_metal') openHedges(m, extras.trees ?? []);
   }
-  const pack = createPack(), ground = solids(pack, meshes, tile);
+  const pack = createPack(), ground = solids(pack, meshes, tile), inhabited = detail?.houses?.filter((h) => msg.detail.bases.has(h.id)) ?? [];
+  const streaks = stains(meshes, inhabited);
+  if (streaks) meshes.push(streaks);
   // The other bank of the Daugava belongs to the city: the meshes there stay solid, but are not drawn. The parts go, and so
   // does the wood outside the fence that would stand in the view.
   if (city) {
@@ -461,7 +470,7 @@ export async function buildTile(msg, get) {
   const draw = [[{ ...rows, ...extras.inst }, null], [detail?.inst, detail?.brk]];
   const { entries, numbers } = packInstances(pack, draw);
   return pack.finish({
-    i: msg.i, j: msg.j, missing, surfaces: drawn(pack, meshes), solids: ground, entries, things: packThings(pack, things, lists, numbers, spans, tile), hf: pack.add(hf), trees: pack.add(trees),
+    i: msg.i, j: msg.j, missing, surfaces: drawn(pack, meshes, agesOf(inhabited, groundAt(hf, tile))), solids: ground, entries, things: packThings(pack, things, lists, numbers, spans, tile), hf: pack.add(hf), trees: pack.add(trees),
     reeds: pack.add(Float32Array.from(extras.reeds ?? [])), falls: extras.falls ?? [], grass: grassFaces(pack, meshes),
     water: water ? { flow: water.flow, ...waterCells(pack, meshes.filter((m) => m.material === 'k16_flow_water'), tile) } : null, houses: packHouses(pack, detail?.houses ?? [], msg.detail?.bases),
   });
@@ -477,7 +486,7 @@ export async function buildChunk(msg, get) {
 
 /** What stands at the measured roads of the site (site_roads.glb) and the roads: the site itself has their collision (site.js). */
 export async function buildSiteRoads(msg, get) {
-  const relief = reliefOf(msg.ground), { meshes: raw, detail } = await readTile(await get(msg.url)), all = raw.map((m) => (ROAD_GROUND.test(m.name) ? onRelief(m, relief) : m)), meshes = all.filter((m) => m.material !== 'k16_town_grass').map((m) => (m.material === 'k16_dt_rd_tar' || m.material === 'k16_dt_rd_dirt' ? scraps(m)[0] : m));      // the site draws the lawn and the scraps (siteRoads.js)
+  const relief = reliefOf(msg.ground), { meshes: raw, detail } = await readTile(await get(msg.url)), all = raw.map((m) => (ROAD_GROUND.test(m.name) ? onRelief(m, relief) : m)), meshes = all.filter((m) => m.material !== 'k16_tinhabitedgrass').map((m) => (m.material === 'k16_dt_rd_tar' || m.material === 'k16_dt_rd_dirt' ? scraps(m)[0] : m));      // the site draws the lawn and the scraps (siteRoads.js)
   const lists = [[undefined, undefined], [detail.inst, detail.brk]], things = thingsOf(lists), own = ownWalls(lists), spans = detail.spans ?? [];
   for (const m of meshes) {
     if (m.name.startsWith('col__')) dropTriangles(m, (t) => own(m.pos, m.idx[t], m.idx[t + 1], m.idx[t + 2]));

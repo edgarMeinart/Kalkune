@@ -12,6 +12,10 @@ const PANES: Array[StringName] = [&"glass", &"window", &"lakefilm"]      ## one 
 ## Layers outside the houses. Each light with a shadow draws a thing a second time and needs 2 more programs of each shader.
 const OUTSIDE: Array[StringName] = [&"town", &"cable", &"far", &"film", &"lakefilm", &"veil", &"mesh", &"shrub", &"window", &"wire", &"treeline", &"river", &"lake", &"flow"]
 const INSIDE := 0.35
+## The walls and roofs of the houses that show their age: the number of their kind in age.gdshaderinc, below 0.
+const AGES: Dictionary[String, int] = {"dt_ex_plaster": -10, "dt_ex_plaster_worn": -10, "town_wall_plaster": -10, "dt_ex_brick_red": -11, "dt_ex_brick_old": -11, "dt_ex_brick_silicate": -11, "town_wall_brick": -11, "town_wall_silicate": -11,
+	"dt_ex_boards_h": -12, "dt_ex_boards_peel": -12, "town_wall_wood": -12, "dt_ex_boards_v": -13, "dt_ex_boards_green": -13, "dt_ex_log": -14, "dt_ex_panel": -15, "dt_ex_plinth": -15, "dt_ex_concrete": -15, "town_wall_panel": -15, "town_plinth": -15,
+	"dt_ex_roof_slate": -16, "dt_ex_roof_tile": -16, "dt_ex_roof_felt": -16, "town_roof_slate": -16, "town_roof_felt": -16, "dt_ex_roof_metal": -17, "town_roof_metal": -17}
 
 var made: Dictionary[StringName, ShaderMaterial] = {}
 var table: ImageTexture
@@ -58,7 +62,7 @@ func build(pack: Pack, site: Dictionary[String, Array], pause: Callable) -> void
 		data.set_pixel(x, 0, Color(color.r, color.g, color.b, m.rough))
 		var strength: float = m.scale
 		var flags := (1 if m.nr else 0) + (2 if String(m.name).ends_with("_lamp") else 0) + (4 if _colored(m.name) else 0)
-		var kind := -2.0 if m.name == "k16_dt_blind" else float(_ground(m.name))
+		var kind := -2.0 if m.name == "k16_dt_blind" else float(AGES.get(String(m.name).trim_prefix("k16_"), _ground(m.name)))
 		data.set_pixel(x, 1, Color(m.metal, strength, flags, kind))
 		var albedo := _place(m, false, layers)
 		var normal := _place(m, true, layers)
