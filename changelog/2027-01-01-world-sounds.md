@@ -1,6 +1,6 @@
 # The guns have a body, and the place has a voice
 
-2027-01-01. Pull request: PRLINK
+2027-01-01. Pull request: [#318](https://github.com/edgarMeinart/Kalkune/pull/318)
 
 ## What changes for the player
 
