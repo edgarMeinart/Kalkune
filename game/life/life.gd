@@ -41,7 +41,10 @@ func setup(world: World) -> void:
 	var net := world.module(&"net")
 	if net:
 		net.event.connect(take)
-	_load_models()
+	if Files.waits:
+		_load_models()
+	else:      # without a page the files are on the disk
+		await _load_models()
 
 
 func _load_models() -> void:

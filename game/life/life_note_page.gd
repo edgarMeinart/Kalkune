@@ -9,8 +9,6 @@ const PAPER := Color("e9dfc4")
 const INK := Color("27304a")
 const WIDE := 560.0
 
-static var _photos: Dictionary[String, Texture2D] = {}
-
 var _world: World
 var _sheet: PanelContainer
 var _at := Vector3.ZERO

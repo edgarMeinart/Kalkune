@@ -35,7 +35,7 @@ func _start() -> void:
 	_life = load("res://life/life.gd").new()
 	_world.modules[&"life"] = _life
 	_world.add_child(_life)
-	_life.setup(_world)
+	await _life.setup(_world)
 	# no model file is needed: each name is a small box
 	_life.models = LifeModels.new()
 	for title: String in ["gas_bottle", "gas_bottle_burst", "radio", "radio_antenna", "radio_dial", "block", "crow_glide", "crow_caw", "crow_crouch", "crow_far_sit", "cat_alert", "cat_sit_0", "cat_sit_1"] \
