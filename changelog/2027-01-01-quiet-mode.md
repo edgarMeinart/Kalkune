@@ -1,6 +1,6 @@
 # The quiet mode
 
-Date: 2027-01-01. Issue: [311](https://github.com/edgarMeinart/Kalkune/issues/311), part A. Server: [kalkune-16-server 81](https://github.com/edgarMeinart/kalkune-16-server/pull/81), which goes live first.
+Date: 2027-01-01. Issue: [311](https://github.com/edgarMeinart/Kalkune/issues/311), part A. Pull requests: [314](https://github.com/edgarMeinart/Kalkune/pull/314), [330](https://github.com/edgarMeinart/Kalkune/pull/330), [338](https://github.com/edgarMeinart/Kalkune/pull/338). Server: [kalkune-16-server 81](https://github.com/edgarMeinart/kalkune-16-server/pull/81).
 
 The dead of a held sector already heard and saw by exact rules, and the game never showed them. Now who crouches or lies and is not hunted is in the quiet mode: it shows the rules, and each player has three tools for them.
 
@@ -29,7 +29,26 @@ An old page plays on with the new server. This page plays with an old server wit
 
 ## Checks
 
-CHECKS
+- `game/tests/test_quiet.gd`, 30 checks: the sense is full after 0.35 s in the face and 2 s at the edge, by day and by night, and empty 1 s after a break; the light; the distances of the ring (8 m, 5.6 m for one that sleeps, 3 m for the shovel); the back
+  of a resident; the longest throw of a bottle (at most 12 m). The server has 8 tests of its own for the same rules.
+- The suites `zombies` (5704 checks), `weapons`, `binoculars`, `map`, `menu` and `environment` are green.
+- **A real run** in the held sector Dārza iela (`tools/quiet_play.mjs`, real keys, a private server). A crouched player comes before a resident that walks alone: the eye goes to 0.38 and shuts again behind its back. He throws a bottle 4 m beside it: it
+  listens, goes there and looks round. He kills it from behind, and nobody hunts. The tag comes to all. The run with a browser made the pictures below. After the merge with the new guns the same run was all right without a browser, against the server binary of
+  the release.
+- That run also found a fault of release 1: the launcher and the bottle had taken the same number, so a throw of the bottle sent an unknown action and the server ended the link. [330](https://github.com/edgarMeinart/Kalkune/pull/330) repaired it on
+  the same day, and the page no longer sends an action that it does not know.
+
+![The eye](img/2027-01-01-quiet-mode/eye.webp)
+
+A resident begins to see him: the eye is half open, and the head over the resident listens. (Before this change, nothing showed it, and it hunted after 0.35 s.)
+
+![The ring of a bottle](img/2027-01-01-quiet-mode/bottle.webp)
+
+The ring of the bottle in the grass. The resident in it has an ear: it will hear it.
+
+![It listens](img/2027-01-01-quiet-mode/listens.webp)
+
+The bottle broke: it turns its head.
 
 ## Known limits
 
