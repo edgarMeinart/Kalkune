@@ -10,7 +10,7 @@ const LAYER_OWN := 2         ## the own arms and gun: no scope and no shadow see
 const SKINS := {"black": [Vector4(0.016, 0.016, 0.018, 0.85), false], "sand": [Vector4(0.42, 0.3, 0.17, 0.85), false],
 	"olive": [Vector4(0.085, 0.1, 0.042, 0.85), false], "winter": [Vector4(0.6, 0.64, 0.68, 0.88), false], "gold": [Vector4(0.95, 0.6, 0.18, 0.95), true],
 	"orange": [Vector4(0.62, 0.115, 0.008, 0.90), false], "steel": [Vector4(0.62, 0.65, 0.70, 0.97), true], "gore": [Vector4(0.16, 0.004, 0.003, 1.0), false],
-	"wood": [Vector4(0.30, 0.165, 0.07, 0.94), false], "bottle": [Vector4(0.035, 0.012, 0.003, 0.97), false], "paper": [Vector4(0.50, 0.42, 0.27, 0.95), false]}
+	"wood": [Vector4(0.30, 0.165, 0.07, 0.94), false], "bottle": [Vector4(0.085, 0.030, 0.006, 0.96), false], "paper": [Vector4(0.50, 0.42, 0.27, 0.95), false]}
 const WINDOWS: Array[String] = ["kobra", "okp7", "holo", "rmr"]
 var _reds: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 const HELD: Dictionary[String, String] = {"f1": "gr_f1", "rgd5": "gr_rgd5", "rdg2": "gr_rdg2", "flare": "gr_rdg2"}
