@@ -286,6 +286,68 @@ const ROWS: Dictionary[int, Dictionary] = {
 		"seat_yaw": [0, 0, -PI / 2.0, -PI / 2.0, PI / 2.0, PI / 2.0], "hit_dv": 2.5, "body_h": 0.1, "shove": 15, "flames": 1.5, "push": 0.4, "lifts": 3, "wreck_turn": 2500, "clips": -1, "things": Vector4(1.22, 3.24, 0.3, 2.1), "bumper_y": 0.65, "near_r": 6.5,
 		"high": 2.1, "hull_floor": 0.55, "hull_cuts": Vector2(-0.95, 0.15), "trees": {"arm": 0.7, "soft": 2.5, "pull": 16000.0, "keep": 0.55, "half": Vector2(1.22, 3.24)},
 	},
+	# VAZ-2107: 1.45 l, 53 kW, 150 km/h
+	6: {
+		"hp": 560, "half": Vector3(0.82, 0.72, 2.08), "box_y": 0.72, "box_z": 0.2, "mass": 1030, "inertia": Vector3(1663, 1716, 409),
+		"wheels": [Vector2(-0.6825, -1.212), Vector2(0.6825, -1.212), Vector2(-0.6605, 1.212), Vector2(0.6605, 1.212)], "radius": 0.288, "flat_radius": 0.228, "connect_y": 0.398, "cd_a": 0.5 * 1.2 * 0.53 * 1.9, "roll_n": 151, "most_force": 11200,
+		"engine": {"torque": [Vector2(800, 74), Vector2(1500, 95), Vector2(2500, 102), Vector2(3400, 104), Vector2(4500, 101), Vector2(5600, 90), Vector2(6200, 76)], "idle": 850, "cutoff": 6400, "gears": [3.53, 3.67, 2.10, 1.36, 1.00], "final": 3.9, "radius": 0.288, "wheelbase": 2.424},
+		"loops": [["vaz_idle", 850.0], ["vaz_low", 2400.0], ["vaz_high", 4600.0]], "bands": [Vector2(1050, 1650), Vector2(2800, 3400)],
+		"sounds": {"start": "vaz_start", "open": "vaz_door_open", "close": "vaz_door_close", "horn": "vaz_horn", "skid": "car_skid", "crash": "car_crash"},
+		"things": Vector4(0.86, 2.3, 0.1, 1.42),
+	},
+	# VAZ-2121 Niva: 1.6 l, 55 kW, all 4 wheels, 130 km/h
+	7: {
+		"hp": 620, "half": Vector3(0.84, 0.82, 1.87), "box_y": 0.82, "box_z": 0.05, "mass": 1150, "inertia": Vector3(1562, 1611, 492),
+		"wheels": [Vector2(-0.715, -1.1), Vector2(0.715, -1.1), Vector2(-0.7, 1.1), Vector2(0.7, 1.1)], "radius": 0.343, "flat_radius": 0.283, "connect_y": 0.453, "cd_a": 0.5 * 1.2 * 0.54 * 2.2, "roll_n": 169, "most_force": 12500,
+		"com": Vector3(0, 0.44, -0.1), "stops_at_steps": false, "drives": [0.25, 0.25, 0.25, 0.25], "driven": [0, 1, 2, 3], "wheel_w": 0.175,
+		"grip": {"asphalt": 1.0, "tile": 0.9, "plaster": 0.9, "brick": 0.9, "metal": 0.7, "wood": 0.7, "soft": 0.80, "grass": 0.80}, "doors_of": [["door_FL"], ["door_FR"], ["door_FL"], ["door_FR"], ["door_FR"]], "seat_pane": [2, 3, -1, -1, -1], "clips": -1, "shove": 7, "hull_floor": 0.36, "hull_cuts": Vector2(-0.65, 1.3),
+		"engine": {"torque": [Vector2(800, 84), Vector2(1500, 103), Vector2(2500, 113), Vector2(3400, 116), Vector2(4200, 111), Vector2(5000, 102), Vector2(5400, 97), Vector2(6000, 86)], "idle": 850, "cutoff": 6200, "gears": [4.01, 3.89, 2.38, 1.55, 1.20], "final": 4.3, "radius": 0.343, "wheelbase": 2.2},
+		"loops": [["vaz_idle", 850.0], ["vaz_low", 2400.0], ["vaz_high", 4600.0]], "bands": [Vector2(1050, 1650), Vector2(2800, 3400)],
+		"sounds": {"start": "vaz_start", "open": "vaz_door_open", "close": "vaz_door_close", "horn": "vaz_horn", "skid": "car_skid", "crash": "car_crash"},
+		"things": Vector4(0.88, 1.94, 0.1, 1.6),
+	},
+	# GAZ-24 Volga: 2.45 l, 70 kW, 186 N m, 145 km/h
+	8: {
+		"hp": 680, "half": Vector3(0.9, 0.745, 2.37), "box_y": 0.75, "box_z": 0.21, "mass": 1420, "inertia": Vector3(2878, 3042, 602),
+		"wheels": [Vector2(-0.738, -1.4), Vector2(0.738, -1.4), Vector2(-0.71, 1.4), Vector2(0.71, 1.4)], "radius": 0.334, "flat_radius": 0.274, "connect_y": 0.444, "cd_a": 0.5 * 1.2 * 0.48 * 2.1, "roll_n": 209, "most_force": 15500,
+		"brakes": [4700, 4700, 2500, 2500], "handbrake": 3800, "parked": 3200, "clips": -1, "hull_cuts": Vector2(-0.85, 1.35),
+		"engine": {"torque": [Vector2(600, 140), Vector2(1200, 170), Vector2(2400, 186), Vector2(3200, 178), Vector2(4000, 160), Vector2(4500, 148), Vector2(4900, 122)], "idle": 650, "cutoff": 5000, "gears": [3.54, 3.50, 2.26, 1.45, 1.00], "final": 4.1,
+			"up": [Vector2.ZERO, Vector2(2100, 4300), Vector2(2000, 4200), Vector2(2000, 3900)], "down": [Vector2.ZERO, Vector2.ZERO, Vector2(1000, 1600), Vector2(1050, 1800), Vector2(1100, 1900)], "clutch": 1300, "rev": Vector2(6500, 5000), "steer_s": 0.5, "radius": 0.334, "wheelbase": 2.8},
+		"loops": [["uaz_idle", 750.0], ["uaz_low", 1900.0], ["uaz_high", 3300.0]], "bands": [Vector2(950, 1300), Vector2(2300, 2800)],
+		"sounds": {"start": "uaz_start", "open": "uaz_door_open", "close": "uaz_door_close", "horn": "uaz_horn", "skid": "car_skid", "crash": "car_crash"},
+		"things": Vector4(0.94, 2.49, 0.1, 1.45),
+	},
+	# RAF-2203 Latvija: the engine of the Volga between the front seats, 120 km/h
+	9: {
+		"hp": 720, "half": Vector3(1.02, 0.89, 2.49), "box_y": 1.08, "box_z": 0.0, "mass": 1750, "inertia": Vector3(4079, 4224, 1069),
+		"wheels": [Vector2(-0.737, -1.315), Vector2(0.737, -1.315), Vector2(-0.71, 1.315), Vector2(0.71, 1.315)], "radius": 0.342, "flat_radius": 0.282, "connect_y": 0.452, "cd_a": 0.5 * 1.2 * 0.48 * 3.1, "roll_n": 257, "most_force": 19100,
+		"com": Vector3(0, 0.52, -0.1), "anti_roll": 42000, "brakes": [5200, 5200, 3400, 3400], "handbrake": 4600, "parked": 4000, "wheel_w": 0.185, "cabin_y": 1.25, "cabin_h": 1.35, "lift": 1.9, "lift_full": 0.45, "floats": [Vector2(-0.8, -1.8), Vector2(0.8, -1.8), Vector2(-0.8, 1.8), Vector2(0.8, 1.8)], "floor_y": 0.5,
+		"doors_of": [["door_FL"], ["door_FR"], ["door_RR"], ["door_RR"], ["door_RR"]], "seat_pane": [2, 3, -1, -1, -1], "seat_names": ["seat.0", "seat.1", "seat.back", "seat.back", "seat.back"],
+		"sphere": 2.9, "clips": -1, "shove": 8, "push": 0.7, "lifts": 4.5, "wreck_turn": 1000, "bumper_y": 0.55, "high": 2.0, "hull_floor": 0.36, "hull_cuts": Vector2(-1.2, 1.0),
+		"trees": {"arm": 0.6, "soft": 4.0, "pull": 7000.0, "keep": 0.45, "half": Vector2(1.04, 2.52)},
+		"engine": {"torque": [Vector2(600, 140), Vector2(1200, 170), Vector2(2400, 186), Vector2(3200, 178), Vector2(4000, 160), Vector2(4500, 148), Vector2(4900, 122)], "idle": 650, "cutoff": 5000, "gears": [3.54, 3.50, 2.26, 1.45, 1.00], "final": 3.9,
+			"up": [Vector2.ZERO, Vector2(2100, 4300), Vector2(2000, 4200), Vector2(2000, 3900)], "down": [Vector2.ZERO, Vector2.ZERO, Vector2(1000, 1600), Vector2(1050, 1800), Vector2(1100, 1900)], "clutch": 1300, "rev": Vector2(6500, 5000), "steer_s": 0.5, "radius": 0.342, "wheelbase": 2.63},
+		"loops": [["uaz_idle", 750.0], ["uaz_low", 1900.0], ["uaz_high", 3300.0]], "bands": [Vector2(950, 1300), Vector2(2300, 2800)],
+		"sounds": {"start": "uaz_start", "open": "uaz_door_open", "close": "uaz_door_close", "horn": "uaz_horn", "skid": "car_skid", "crash": "car_crash"},
+		"things": Vector4(1.06, 2.53, 0.1, 1.93),
+	},
+	# Audi 80 B3: 1.8 l, 66 kW, the front wheels, 180 km/h
+	10: {
+		"hp": 580, "half": Vector3(0.85, 0.64, 2.2), "box_y": 0.75, "box_z": 0.11, "mass": 1050, "inertia": Vector3(1837, 1947, 396),
+		"wheels": [Vector2(-0.7055, -1.273), Vector2(0.7055, -1.273), Vector2(-0.7155, 1.273), Vector2(0.7155, 1.273)], "radius": 0.3, "flat_radius": 0.24, "connect_y": 0.41, "cd_a": 0.5 * 1.2 * 0.31 * 1.95, "roll_n": 154, "most_force": 11400,
+		"com": Vector3(0, 0.32, -0.25), "drives": [0.5, 0.5, 0, 0], "driven": [0, 1], "clips": -1, "hull_cuts": Vector2(-0.95, 1.35),
+		"engine": {"torque": [Vector2(850, 105), Vector2(1500, 128), Vector2(2500, 145), Vector2(3300, 150), Vector2(4200, 143), Vector2(5200, 124), Vector2(5800, 108), Vector2(6200, 90)], "idle": 850, "cutoff": 6300, "gears": [3.50, 3.55, 2.11, 1.30, 0.94, 0.79], "names": ["R", "1", "2", "3", "4", "5"], "final": 4.11,
+			"up": [Vector2.ZERO, Vector2(2600, 5400), Vector2(2500, 5200), Vector2(2500, 5000), Vector2(2600, 4800)], "down": [Vector2.ZERO, Vector2.ZERO, Vector2(1200, 2000), Vector2(1350, 2300), Vector2(1400, 2500), Vector2(1500, 2600)], "radius": 0.3, "wheelbase": 2.546},
+		"things": Vector4(0.89, 2.35, 0.1, 1.35),
+	},
+	# VW Golf II: 1.6 l, 51 kW, the front wheels, 160 km/h
+	11: {
+		"hp": 540, "half": Vector3(0.84, 0.65, 2.0), "box_y": 0.76, "box_z": 0.05, "mass": 920, "inertia": Vector3(1356, 1443, 346),
+		"wheels": [Vector2(-0.7065, -1.2375), Vector2(0.7065, -1.2375), Vector2(-0.704, 1.2375), Vector2(0.704, 1.2375)], "radius": 0.288, "flat_radius": 0.228, "connect_y": 0.398, "cd_a": 0.5 * 1.2 * 0.35 * 1.9, "roll_n": 135, "most_force": 10000,
+		"com": Vector3(0, 0.33, -0.2), "drives": [0.5, 0.5, 0, 0], "driven": [0, 1], "clips": -1, "hull_cuts": Vector2(-0.85, 1.35),
+		"engine": {"torque": [Vector2(850, 86), Vector2(1500, 106), Vector2(2700, 118), Vector2(3600, 114), Vector2(4500, 105), Vector2(5200, 94), Vector2(5800, 80), Vector2(6200, 68)], "idle": 850, "cutoff": 6300, "gears": [3.17, 3.46, 1.96, 1.29, 0.91], "final": 3.94, "radius": 0.288, "wheelbase": 2.475},
+		"things": Vector4(0.88, 2.09, 0.1, 1.37),
+	},
 }
 
 

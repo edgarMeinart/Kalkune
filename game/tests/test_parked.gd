@@ -6,7 +6,7 @@ const HOME := [80.0, 0.0, 250.0, 0.0]
 
 func _row(c: int, kind: int, at: Array, more := {}) -> Dictionary:
 	var seats := []
-	seats.resize([5, 8, 2, 5, 7, 6][kind])
+	seats.resize([5, 8, 2, 5, 7, 6, 5, 5, 5, 5, 5, 5][kind])
 	seats.fill(0)
 	return {"t": "cpark", "c": c, "kind": kind, "home": at, "p": [at[0], 0.02, at[2]], "q": [0, 0, 0, 1], "seats": seats, "auth": 0, "hp": 500, "flat": 0, "glass": 0, "st": 0, "left": 0,
 		"lost": 0, "dents": [], "over": -1, "flood": 0, "deep": false, "arms": [], "paint": "2f62a3"}.merged(more, true)
@@ -24,7 +24,8 @@ func test_each_kind_has_its_numbers_and_drives() -> bool:
 	await _join()
 	var c: int = _v.list.size()
 	# the kind, its seats, km/h after 12 s: at least and at most
-	for plan: Array in [[2, 2, 25.0, 36.0], [3, 5, 60.0, 150.0], [4, 7, 40.0, 100.0], [5, 6, 30.0, 90.0]]:
+	for plan: Array in [[2, 2, 25.0, 36.0], [3, 5, 60.0, 150.0], [4, 7, 40.0, 100.0], [5, 6, 30.0, 90.0],
+			[6, 5, 60.0, 150.0], [7, 5, 50.0, 130.0], [8, 5, 60.0, 145.0], [9, 5, 45.0, 120.0], [10, 5, 70.0, 180.0], [11, 5, 60.0, 160.0]]:
 		var id: int = plan[0]
 		_net.event.emit(_row(c, id, HOME, {"auth": 7}))
 		for i in 200:
