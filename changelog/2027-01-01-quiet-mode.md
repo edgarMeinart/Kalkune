@@ -12,7 +12,7 @@ The dead of a held sector already heard and saw by exact rules, and the game nev
 - **Light.** At night they see you in the light of a street lamp, of a room or of a stair hall as far as by day. In a stair hall without light they see you by day as little as by night.
 - **The bottle.** You have two, in the cycle of the grenades (`H`, then hold `G`). A ring on the ground shows how far it will be heard (8 m), and an ear stands over each one that will hear it. It flies at most 12 m. A bottle comes back in 90 s
   in the yard or at the crate of a free strongpoint. It also pulls the guards of a hole, at most 10 m from their places.
-- **The sapper shovel.** Crouch 1 to 2 m behind a resident that does not hunt and hold `E` for 0.6 s. Nobody farther than 3 m hears it. Not for bosses, specialists, the guards of a hole and the fat one, which bursts.
+- **The sapper shovel.** Crouch 1 to 2 m behind a resident that does not hunt and hold the use key (`F`) for 0.6 s. Nobody farther than 3 m hears it. Not for bosses, specialists, the guards of a hole and the fat one, which bursts.
 - **The back.** From behind, a crouched player wakes one by his touch at 1 m, no longer at 2 m.
 - **The tag.** `Tab` marks the place that you look at for all, for 10 s, in the world and on the maps. A new one after 5 s, never on a player.
 - The rim of the picture loses its colour, the music goes back, and the breath and the steps of the dead come forward.
