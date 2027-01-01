@@ -496,7 +496,7 @@ func hole(id: int, center: Vector3, r: float) -> void:
 				return not _bot.world.ray(hit.position + hit.normal * 0.3, hit.position - hit.normal * 0.15).is_empty()
 			_bot.land.add_hole(hit.position, 1.2)
 			await _cut()
-			var opened := not shut.call()
+			var opened: bool = not shut.call()
 			if not opened:
 				_tell("restore", "ракета не делает дыру в стене", hit.position)
 			_houses.heal(_houses.holes.size())
