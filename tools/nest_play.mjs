@@ -175,13 +175,13 @@ async function run() {
       two = await open(`${HOME}?debug&server=${WS}`, { profile: o.second, size: SIZE });
       const look = await enter(two, 'Bruno', {});
       await sky(look);
-      await look(`player.place(module("works").pieces[${POST}.id].pose() * Vector3(-2.6, 0.1, -3.4), module("works").pieces[${POST}.id].yaw + 3.75)`);
+      await look(`player.place(module("works").pieces[${POST}.id].pose() * Vector3(-2.3, 0.1, 1.9), module("works").pieces[${POST}.id].yaw - 0.85)`);
       await look('player.set("pitch", -0.12)');
       await Bun.sleep(4000);
       if (!(await gun(ask))[0]) { await ask(`player.place(${seat}, ${yaw})`); await ask('player.set("pitch", -0.25)'); await Bun.sleep(900); await press('KeyF'); await Bun.sleep(1500); }
       for (const turn of [0.7, -1.3]) {
         await ask(`${GUN}.look(${turn}, 0.0)`);
-        await Bun.sleep(1500);
+        await Bun.sleep(3500);
         const [a, c] = [await gun(ask), await gun(look)];
         say('the turn of both pages:', a[3].toFixed(3), c[3].toFixed(3), 'gunner', a[1], c[1]);
         if (Math.abs(a[3] - c[3]) > 0.06 || a[1] !== c[1]) fail('the pages differ');
