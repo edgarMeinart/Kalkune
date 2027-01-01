@@ -139,6 +139,22 @@ func has(clip: String) -> bool:
 	return clips.has(clip)
 
 
+## The clip of a walk: `wanted`, or the first of `others` that is here. A body that stands in for another kind has neither: it
+## walks as its own kind does.
+func gait(wanted: String, others: Array) -> String:
+	if has(wanted):
+		return wanted
+	for clip: String in others:
+		if has(clip):
+			return clip
+	for kind in ZombieKinds.KINDS:
+		if not kind.has("low"):
+			for clip: String in kind.walk:
+				if has(clip):
+					return clip
+	return "Idle1"
+
+
 ## The place of the vector `v` of the rest pose with the large bone `bone`, between two rows of the table.
 func at(bone: int, v: Vector3, row0: int, row1: int, k: float) -> Vector3:
 	var i := row0 * STEP + 12 * bone

@@ -2,7 +2,7 @@ extends Node3D
 ## The page: loads the site, then starts the modules in their order (docs/modules.md).
 
 const MODULES: Array[StringName] = [&"net", &"environment", &"lamps", &"audio", &"fx", &"territory", &"plants", &"destruction", &"glass",
-	&"players", &"weapons", &"gear", &"vehicles", &"garages", &"works", &"turrets", &"zombies", &"quiet", &"fire", &"folk", &"jobs", &"people", &"ambush", &"sectors", &"commander", &"campaign", &"local", &"battles", &"hud", &"map", &"menu"]
+	&"players", &"weapons", &"gear", &"vehicles", &"garages", &"works", &"turrets", &"zombies", &"quiet", &"fire", &"folk", &"jobs", &"people", &"ambush", &"sectors", &"commander", &"campaign", &"local", &"battles", &"life", &"hud", &"map", &"menu"]
 
 ## The files of the start in the order in which the modules take them (Files.prepare). What the first picture does not show waits in the line
 ## of `Files.turn`.

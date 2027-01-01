@@ -182,6 +182,7 @@ var _gun_number := -1
 var _gun_node: Node3D
 var _gun_places := {}
 var _gun_rest := Transform3D.IDENTITY   ## in the space of the right hand
+var _in_hand := Transform3D.IDENTITY    ## the same in this frame: in some clips the right hand leaves the grip
 var _butt := Vector3.ZERO                ## of butt(), in the turn of the look
 var _stock := Vector3.INF                ## the middle of the end of the stock on the gun, INF = it has none
 var _part := 0.0                         ## how much of the pose is the aim of the gun
@@ -241,6 +242,7 @@ var _lay := -1                          ## the last `prone`; −1 = not known
 var _peek := 0.0
 var _low := 0.0                         ## 0 = upright .. 1 = crouches
 var _wet := 0.0                         ## 0 = upright .. 1 = swims along
+var _worn: MeshInstance3D               ## of `wear`
 var _tilt := 0.0
 var _swing := 0.0
 var _seated := false
@@ -292,6 +294,23 @@ func set_armor(on: bool) -> void:
 	for title in meshes:
 		if title.begins_with("vest"):
 			meshes[title].visible = on
+
+
+## A garment over his clothes, null = none (module `jobs`).
+func wear(mesh: Mesh, over: Skin, far: float) -> void:
+	if mesh == null:
+		if _worn:
+			_worn.queue_free()
+			_worn = null
+		return
+	if _worn == null:
+		_worn = MeshInstance3D.new()
+		_worn.visibility_range_end = far
+		_worn.cast_shadow = _cast
+		skeleton.add_child(_worn)
+		_worn.skeleton = NodePath("..")
+	_worn.mesh = mesh
+	_worn.skin = over
 
 
 ## `w` = the number of a gun that the arms hold, or anything else for empty hands.
@@ -430,6 +449,12 @@ func _hand_of(id: String) -> Transform3D:
 		advance(0.0)
 		var aim: Dictionary = body.aim[id]
 		body.hands[id] = bone_pose(bones.hand_r).affine_inverse() * _placed(aim.pos, aim.quat)
+		if has_clip("FP_%s_idle" % id):
+			stop_all()
+			play("FP_%s_idle" % id, false, 1.0)
+			play("Idle_lower", false, 1.0)
+			advance(0.0)
+		body.chests[id] = bone_pose(bones.spine_03)
 		stop_all()
 	return body.hands[id]
 
@@ -1295,15 +1320,14 @@ func _animate(delta: float, far: float, full: bool) -> void:
 func _place_gun(p: float) -> void:
 	var hand := bone_pose(bones.hand_r)
 	if _gun_node:
-		_gun_at = _gun_rest
+		_gun_at = _in_hand
 		if _shot:
 			for role: String in _shot.clip.parts:
 				if _gun_parts.has(role):
 					_gun_parts[role].transform = _shot.clip.at(_shot.clip.parts[role], _shot.arms.time)
-			# a clip in which the right hand leaves the grip moves the gun by its own track
-			var run: Array = _guns.prone.get("%s %s %s" % [body.key, gun, _shot.title], []) if _shot.prone and p > 0.5 else _shot.clip.way.get(body.key, [])
-			if run:
-				_gun_at = _gun_rest.interpolate_with(hand.affine_inverse() * _shot.clip.at(run, _shot.arms.time), _shot.w)
+			if _shot.prone and p > 0.5:
+				var run: Array = _guns.prone.get("%s %s %s" % [body.key, gun, _shot.title], [])
+				_gun_at = _gun_rest if run.is_empty() else _gun_rest.interpolate_with(hand.affine_inverse() * _shot.clip.at(run, _shot.arms.time), _shot.w)
 		for role: String in Guns.HIDDEN:
 			if _gun_parts.has(role):
 				_gun_parts[role].visible = _shot != null and Guns.shown(_shot.clip.show, role, _shot.arms.time)
@@ -1352,7 +1376,11 @@ func _post_pose(delta: float) -> void:
 				var by := a.rotation_track_interpolate(moved[bone], 0.0).inverse() * a.rotation_track_interpolate(moved[bone], _hit_t)
 				skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone) * Quaternion.IDENTITY.slerp(by, _hit_weight))
 	_aim_chest()
-	var hand := (bone_pose(bones.hand_r) * _gun_rest).affine_inverse() * bone_pose(bones.hand_l) if gun else Transform3D.IDENTITY
+	_in_hand = _gun_rest
+	if _shot and _shot.clip.way.has(body.key):       # the gun goes its own way: with the chest, which has turned to the look
+		var at := bone_pose(bones.spine_03) * body.chests[gun].affine_inverse() * _shot.clip.at(_shot.clip.way[body.key], _shot.arms.time)
+		_in_hand = _gun_rest.interpolate_with(bone_pose(bones.hand_r).affine_inverse() * at, _shot.w)
+	var hand := (bone_pose(bones.hand_r) * _in_hand).affine_inverse() * bone_pose(bones.hand_l) if gun else Transform3D.IDENTITY
 	if _shot and _shot.title == "fire" and _palm != Transform3D.IDENTITY:
 		hand = _palm
 	elif _shot == null:
@@ -1466,17 +1494,17 @@ func _shoulder(hand: Transform3D) -> void:
 		turn(bones.spine_03, Quaternion(Vector3.UP, -blade))
 		turn(bones.neck_01, Quaternion(Vector3.UP, blade))
 		turn(bones.head, Quaternion(look.x, -CHEEK.x * up) * Quaternion(look.z, -CHEEK.y * up))
-		var gun_now := bone_pose(bones.hand_r) * _gun_rest
+		var gun_now := bone_pose(bones.hand_r) * _in_hand
 		var held := Transform3D(look * Basis(Vector3.RIGHT, KICK.y * _kick), Vector3.ZERO)
 		held.origin = bone_pose(bones.upperarm_r).origin + look * (POCKET + Vector3(0, 0, KICK.x * _kick)) - held.basis * _stock
 		held = gun_now.interpolate_with(held, up)
-		_arm_to("r", held * _gun_rest.affine_inverse(), look * Vector3(0.75, -0.65, 0.1))
+		_arm_to("r", held * _in_hand.affine_inverse(), look * Vector3(0.75, -0.65, 0.1))
 		var from := held.affine_inverse() * bone_pose(bones.upperarm_l).origin
 		var aside := Vector2(hand.origin.x - from.x, hand.origin.y - from.y).length()
 		var ahead := sqrt(maxf(0.0, (REACH * _arm_length("l")) ** 2 - aside * aside))
 		_slid = clampf(from.z - ahead - hand.origin.z, _slid, SLIDE)
 		hand.origin.z += _slid * up
-	_arm_to("l", bone_pose(bones.hand_l).interpolate_with(bone_pose(bones.hand_r) * _gun_rest * hand, k), into_down())
+	_arm_to("l", bone_pose(bones.hand_l).interpolate_with(bone_pose(bones.hand_r) * _in_hand * hand, k), into_down())
 
 
 ## The head goes to the look, the binoculars to the eyes, both hands to them.

@@ -58,10 +58,10 @@ function commands(to) {
 }
 
 /** Starts the game without a page. `window` = with a window (else it draws nothing); `tiles` = a directory with the tiles of the
- *  territory (else the host of web/tiles.json gives them); `expected` = a pattern of the faults that the run makes itself. */
-export async function open({ window = false, tiles, env = {}, expected = null, binary = 'godot' } = {}) {
+ *  territory (else the host of web/tiles.json gives them); `args` = the parameters of the address (`join=Anna`); `expected` = a pattern of the faults that the run makes itself. */
+export async function open({ window = false, tiles, env = {}, args = [], expected = null, binary = 'godot' } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'k16-native-')), log = [], faults = [];
-  const child = Bun.spawn([binary, ...(window ? [] : ['--headless']), '--path', join(ROOT, 'game')], {
+  const child = Bun.spawn([binary, ...(window ? [] : ['--headless']), '--path', join(ROOT, 'game'), ...(args.length ? ['--', ...args] : [])], {
     stdout: 'pipe', stderr: 'pipe',
     // its own files of a player, and no server of the players
     env: { ...process.env, XDG_DATA_HOME: home, KALKUNE_SERVER: `ws://${HOST}:9`, KALKUNE_PORT: '0', ...(tiles && { TILES: tiles }), ...env },
@@ -81,7 +81,7 @@ export async function open({ window = false, tiles, env = {}, expected = null, b
     }
   };
   read(child.stdout); read(child.stderr);
-  child.exited.then(() => { ended = true; });
+  child.exited.then((code) => { ended = true; log.push(['log', `the game ended with ${code}`]); });
   const run = {
     log, faults,
     async until(test, ms = 120000) {

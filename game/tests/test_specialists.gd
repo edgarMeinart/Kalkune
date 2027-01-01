@@ -98,20 +98,37 @@ func test_a_specialist_before_his_model() -> bool:
 	horde._dress(looks)
 	var z := _spawn("sprinter")
 	var other := _spawn("gas")
-	group._specialists.members.assign([z, other])
+	var walker := Zombie.new({"id": 15, "k": 0, "v": 0, "p": [0.0, 0.0, 0.0], "yaw": 0.0, "hp": 80, "max": 100, "own": 1, "how": 0})
+	group.all.assign({13: z, 14: other, 15: walker})
+	walker.body = ZombieBody.new(0, looks[1], horde._rigs["thin"])
+	horde._place(walker.body)
 	z.body = horde.create(z.k, 0, z.specialist)
 	other.body = horde.create(ZombieKinds.KINDS.find_custom(func(k: Dictionary) -> bool: return k.id == "walker"), 0)
 	t.equal(z.body.look.id, "thin_jaw", "a sprinter without his model is a runner")
 	horde._rigs["sprinter"] = ZombieRig.new()
 	horde._dress(looks)
 	horde.came.emit("sprinter")
-	t.check(z.body == null and other.body != null, "his model came: only he gets a new body")
+	t.check(z.body == null and other.body != null, "his model came: he gets a new body")
+	t.check(walker.body == null, "… and a walker that had to take the body of a runner gets his own")
 	t.equal(horde.bodies.size(), 1, "the old one is gone")
 	t.equal(horde.create(z.k, 0, z.specialist).look.id, "sprinter", "his own")
 	t.equal(horde.create(z.k, 0).look.id, "thin_jaw", "an ordinary runner stays one")
 	group.ways.free()
 	horde.free()
 	group.free()
+	return true
+
+
+## While the models load, a walker can have the body of a runner, whose skeleton has no clip of a walker.
+func test_the_walk_of_a_stand_in() -> bool:
+	var thin := ZombieRig.new()
+	thin.clips = {"Idle1": [], "Crawl": [], "Run1": [], "Run2": []}
+	t.equal(thin.gait("Walk1", ["Walk1", "Walk3", "Walk2"]), "Run1", "a walker in the body of a runner")
+	t.equal(thin.gait("Walk1", ["Crawl"]), "Crawl", "… and on the ground")
+	t.equal(thin.gait("Run2", ["Run1", "Run2"]), "Run2", "a runner keeps his own")
+	var fat := ZombieRig.new()
+	fat.clips = {"Idle1": [], "Crawl": [], "BellyWalk": []}
+	t.equal(fat.gait("Run1", ["Run1"]), "BellyWalk", "a runner in the body of a fat one")
 	return true
 
 

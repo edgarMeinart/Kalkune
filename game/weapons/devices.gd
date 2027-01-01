@@ -11,6 +11,7 @@ const LONGER := 3.0              ## m in a second that this light goes out again
 
 class Holder:
 	var laser := false
+	var red := false              ## the torch of an electrician
 	var dot: MeshInstance3D
 	var beam: MeshInstance3D
 	var light: Object
@@ -71,7 +72,8 @@ func _make(laser: bool) -> Holder:
 ## shot, `own` = the own player (no glow of the lamp in the own eyes), `reach` = how far from the eye the light stands.
 func show_device(id: int, laser: bool, from: Vector3, eye: Vector3, way: Vector3, own: bool, reach := TORCH_REACH) -> void:
 	var h: Holder = holders.get(id)
-	if h and h.laser != laser:
+	var red := not laser and combat.job_of(combat.my_id() if id < 0 else id) == "electrician"
+	if h and (h.laser != laser or h.red != red and h.light != null):
 		_drop(id)
 		h = null
 	if h == null:
@@ -92,7 +94,8 @@ func show_device(id: int, laser: bool, from: Vector3, eye: Vector3, way: Vector3
 		if h.light:
 			h.light.position = at
 		else:
-			h.light = combat.flash("torch", at)
+			h.red = red
+			h.light = combat.flash("torch_red" if red else "torch", at)
 		h.dot.visible = not own
 		h.dot.position = from
 		h.dot.scale = Vector3.ONE * 0.14

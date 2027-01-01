@@ -13,4 +13,9 @@ float window_lit(float house, float window, float storey, out float seed) {
 	else if (hour >= 6.0 && hour < 7.5 + seed) on = step(h, 0.40);
 	return on * town_time.z;
 }
-vec3 window_glow(float seed) { return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 1.0), step(0.8, seed)); }
+// behind some windows a television shines: blue, and each cut of its film has another light
+vec3 window_glow(float seed) {
+	float film = fract(sin(floor(TIME * 2.3 + seed * 91.0) * 12.9898 + seed * 78.0) * 43758.5);
+	if (seed > 0.42 && seed < 0.54) return vec3(0.42, 0.58, 1.0) * (0.35 + 0.65 * film);
+	return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 1.0), step(0.8, seed));
+}

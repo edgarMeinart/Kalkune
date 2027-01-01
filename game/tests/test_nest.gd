@@ -20,6 +20,9 @@ class Hands extends Weapons:
 	func _is_active() -> bool:
 		return true
 
+class People extends Node:
+	var all: Dictionary[int, Survivor] = {}
+
 var _works: Node
 var _nests: WorksNests
 
@@ -143,4 +146,33 @@ func test_another_gunner_keeps_it() -> bool:
 	for i in 30:
 		await (t as SceneTree).process_frame
 	t.equal(_nests.posts[1].gun, null, "a heap has none")
+	return true
+
+
+## A person of a squad has the gun: it follows his look, his rounds come out of it, and a player can still ask for it.
+func test_a_person_of_a_squad_at_the_gun() -> bool:
+	await _nest()
+	var people := People.new()
+	_world.modules[&"folk"] = people
+	_world.add_child(people)
+	var one := Survivor.new({"id": 60003, "p": [300.0, 0.0, 0.25], "yaw": 0.6})
+	one.pose_to(Survivor.Pose.MANS, 1)
+	t.equal(one.pose, Survivor.Pose.MANS, "his pose")
+	people.all[60003] = one
+	_gun(60003)
+	t.check(_nests.has_gun(60003) and not _nests.has_gun(60004), "he has it")
+	t.equal(_nests.grips_of(60003).size(), 2, "both hands at the grips")
+	_run(1.5)
+	t.check(absf(_nests.posts[1].gun.turn - 0.6) < 0.02, "the gun looks where he looks: %.2f" % _nests.posts[1].gun.turn)
+	var ears: Ears = _world.modules[&"audio"]
+	ears.calls.clear()
+	_nests.fires(60003, Vector3(300, 1.3, -1.7), Vector3.FORWARD)
+	t.equal([_nests.posts[1].n, ears.calls[0].slice(0, 2)], [49, ["shot", 103]], "a round of the belt with its sound")
+	t.equal(_net.got("fire").size(), 0, "nothing for the server")
+	var eye := Vector3(300.0, 1.6, 0.25)
+	t.check(_nests.usable(eye, eye + Vector3(0, -0.3, -1)).get("use") is Callable, "a player can take it from him")
+	_gun(9)
+	t.check(not _nests.usable(eye, eye + Vector3(0, -0.3, -1)).has("use"), "but not from a player")
+	_world.modules.erase(&"folk")
+	people.queue_free()
 	return true
