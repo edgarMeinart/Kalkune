@@ -914,7 +914,7 @@ func _update_walking(delta: float, st: State, far: float) -> void:
 	var slung := _slung
 	var looked := _glass_on
 	_glass_on = _glass != null
-	_grips = st.grips if not full else [] as Array[Transform3D]
+	_grips.assign([] if full else st.grips)
 	_slung = full and st.task or not _grips.is_empty() or st.calm and clip in ["Idle", "Walk", "Jog", "TurnL", "TurnR"] or _glass_on
 	full = full or _slung
 	_free = 0.0 if full or st.thrown else 1.0

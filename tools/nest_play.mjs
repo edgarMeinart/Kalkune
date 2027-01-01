@@ -87,8 +87,13 @@ async function run() {
       say('money', had, '->', await ask('module("weapons").money'));
       await press('KeyY');
       await Bun.sleep(600);
+      const piece = 'module("works").pieces.values().filter(func(p): return p.kind == 4)[0]';
+      await ask(`player.place(${piece}.pose() * Vector3(0, 0.1, 1.2), ${piece}.yaw)`);      // he walks up to the open side
+      await ask('player.set("pitch", -0.3)');
+      await Bun.sleep(1200);
+      say('the site:', await ask('module("hud").hint_text'));
       await page.key('KeyF', true);
-      await Bun.sleep(6000);
+      await Bun.sleep(8000);
       await snap('building');
       await page.until(async () => Number(await ask(`${GUN}.posts.size()`)) > 0, 20000).catch(() => {});
       await page.key('KeyF', false);
