@@ -210,7 +210,16 @@ The sources are recordings with CC0 and CC BY from Freesound and The Free Firear
 - `test_sound.gd`: `test_each_gun_has_its_layers` (the blow, the bolt, the answer of the place, the case; one tail for a burst; no unknown name in the tables). `test_interface.gd`: the steps on tiles, a carpet and leaves, and the load of the player.
 - The suites interface (632), weapons (1278), zombies (5704) and details (739) pass. In the suite sound all comparisons with the page pass. Its limits of time failed on a computer with many other programs; GitHub decides.
 - The output of 15 guns, the own gun and 100 of the dead at one time has no sample at the hard limit. For this the master volume is 0.7 in place of 0.8, and the near shots of others have 0.8 of their volume.
-- `tools/play_sounds.mjs` plays each new sound in the real page and measures the output of its graph.
+- `tools/play_sounds.mjs` in the real page (Chrome): all 414 sounds load. Each of the 148 new or changed titles plays alone in a silent place and is heard, no sample is at the limit, and the page tells no fault. In a walk, in the cellar and in a flat in the rain at night the game itself chose the steps on leaves, the load, the drops, the pipes, the rain on the roof and on the pane, the train and the answers of a room, a yard and a field.
+- GitHub: all four parts of the check and the build pass.
+
+## Listen
+
+Recorded from the output of the page: АК-74М, АКМ, Mosin, ТОЗ-34, a burst of the ППШ-41, the 12.7 mm gun.
+
+- Shots: [in a yard](audio/2027-01-01-world-sounds/shots-yard.mp3), [in a room](audio/2027-01-01-world-sounds/shots-room.mp3), [in a field](audio/2027-01-01-world-sounds/shots-field.mp3)
+- Blasts at 18 m: [rocket, grenade, grenade of 40 mm, bottle of gas](audio/2027-01-01-world-sounds/blasts.mp3)
+- Two own shots of the AK and its bolt, with their volumes in the game, without the echo: [before](audio/2027-01-01-world-sounds/ak-before.mp3), [now](audio/2027-01-01-world-sounds/ak-now.mp3)
 
 No screenshots: the change is not visible.
 
