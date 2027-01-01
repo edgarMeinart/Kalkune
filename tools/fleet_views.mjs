@@ -32,7 +32,7 @@ async function player(name, size) {
       await ask(`player.set("pitch", ${Math.atan2(dy, Math.hypot(dx, dz))})`);
     },
     ground: async (x, z, y) => Number(await ask(`module("vehicles").ground_at(${x}, ${z}, ${y + 3})`)) };
-  await page.until(() => page.log.some(([, t]) => /site: ready/.test(t)), 240000);
+  await page.until(() => page.log.some(([, t]) => /site: ready/.test(t)), 900000);
   await page.until(async () => (await ask('module("net").mode')) === 'play' && Number(await ask('module("net").my_id')) > 0, 120000);
   await page.click();
   await ask(`module("environment").set_env({"hour":${o.hour}.0,"rate":0.0,"weather":"clear"}, true, false)`);
