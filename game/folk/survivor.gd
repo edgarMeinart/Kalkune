@@ -31,6 +31,7 @@ var look := 0
 var weapon := 0
 var state := ""                    ## stand, shoot, down, follow, ride, wait, walk, dead
 var hp := 0.0
+var most := 100.0                  ## his full health
 var quest := 0                     ## his call for help, 0 = he helps at the house
 var sec := ""                      ## the sector of his squad, "" = he is in none
 var role := 1                      ## 0 gunner, 1 rifleman, 2 medic
@@ -105,6 +106,7 @@ func take(e: Dictionary, first: bool) -> void:
 	weapon = int(e.w)
 	state = str(e.st)
 	hp = e.hp
+	most = e.get("max", most)
 	quest = int(e.quest) if e.get("quest") != null else 0
 	sec = str(e.sec) if e.get("sec") != null else ""
 	role = int(e.get("role", 1))

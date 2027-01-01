@@ -22,6 +22,8 @@ const NADE_FUSE: Array[float] = [3.8, 3.8, 2.0]
 const NADE_DMG: Array[float] = [170.0, 140.0]
 const NADE_RADIUS: Array[float] = [14.0, 9.0]
 const W_GRENADE := 210
+const LOB_DMG := 130.0
+const LAUNCHER := 24
 ## The wear of the bullets (things.rs, trees.rs): the least damage that fells one, the push, the steps of a circle; a tree
 ## leans up to LEAN_MAX steps, from LEANS on its direction stays, at FELLED it lies.
 const THING_LEAST := 60.0
@@ -51,7 +53,7 @@ const HOUSE := Vector2(32.0, 4.9) ## a new player looks there
 
 signal event(ev: Dictionary)
 
-const ALL := (1 << 16) - 1        ## the developer has each gun
+static var all_guns := (1 << Arsenal.guns.size()) - 1        ## the developer has each gun
 const PATCH_S := 5.0
 const PATCH_R := 0.65
 
@@ -97,7 +99,7 @@ var _lean: Dictionary[int, Array] = {}       ## of a tree by bullets: angle, dir
 
 func _init(game: World) -> void:
 	world = game
-	purse.own = ALL if Combat.is_debug() else Arsenal.free_guns()
+	purse.own = all_guns if Combat.is_debug() else Arsenal.free_guns()
 	for level: Dictionary in world.meta.get("levels", {}).values():
 		for r: Dictionary in level.rooms:
 			if r.get("apt") and (String(r.name).begins_with("Комната") or r.name == "Кухня"):
@@ -194,8 +196,13 @@ func _tell() -> void:
 
 
 func _settle() -> void:
-	if _loading and _loading.at <= now:
-		ammo[_loading.w] = _stats(_loading.w).mag
+	while _loading and _loading.at <= now:
+		var most := _stats(_loading.w).mag
+		if _loading.each > 0.0 and ammo[_loading.w] + 1 < most:
+			ammo[_loading.w] += 1
+			_loading.at += _loading.each
+			continue
+		ammo[_loading.w] = most
 		_loading = {}
 
 
@@ -210,6 +217,8 @@ func _number() -> int:
 
 func _can_use(w: int) -> bool:
 	_settle()
+	if _loading.get("w", -1) == w and _loading.each > 0.0 and ammo[w] > 0:      # a shot ends it
+		_loading = {}
 	return alive and _carries(w) and ammo[w] > 0 and _loading.get("w", -1) != w and now - _last[w] >= FIRE_SLACK * _stats(w).cd
 
 
@@ -224,6 +233,10 @@ func send(ev: Dictionary) -> void:
 				var rid := _number()
 				_rockets[rid] = ev
 				event.emit({"t": "rocket", "rid": rid, "id": ME, "o": ev.o, "d": ev.d})
+			elif Arsenal.is_lobber(ev.w):
+				var id := _number()
+				_nades[id] = {"k": Grenades.LOB}
+				event.emit({"t": "lob", "id": id, "by": ME, "w": ev.w, "o": ev.o, "v": ev.d.map(func(x: float) -> float: return x * _stats(ev.w).lob)})
 			else:
 				_shots[ev.s] = {"w": ev.w, "e": _stats(ev.w), "rico": 0, "d": ev.d}
 		"jet":
@@ -246,6 +259,9 @@ func send(ev: Dictionary) -> void:
 		"land":
 			_break(ev, "glm")
 			_land(ev)
+		"pelt":
+			_break(ev, "glm")
+			_pelt(ev)
 		"smash":
 			_break(ev, "g")
 		"tbreak":
@@ -263,7 +279,8 @@ func send(ev: Dictionary) -> void:
 		"reload":
 			_settle()
 			if alive and _carries(ev.w) and ev.w != Arsenal.C4 and ammo[ev.w] < _stats(ev.w).mag:
-				_loading = {"w": ev.w, "at": now + RELOAD_SLACK * _stats(ev.w).reload}
+				var load := Arsenal.load_of(ev.w, kit.m[ev.w], _stats(ev.w).mag - ammo[ev.w])
+				_loading = {"w": ev.w, "at": now + RELOAD_SLACK * load.first, "each": RELOAD_SLACK * load.each}
 		"boom":
 			if _rockets.erase(ev.id):
 				_break(ev, "glm")
@@ -327,8 +344,10 @@ func send(ev: Dictionary) -> void:
 			var k: int = _nades[int(ev.id)].k
 			_nades.erase(int(ev.id))
 			_break(ev, "glm")
-			event.emit({"t": "gblast", "id": ev.id, "by": ME, "k": k, "p": ev.p, "g": ev.get("g", []), "l": ev.get("l", []), "m": ev.get("m", [])})
-			if k < 2:
+			event.emit({"t": "gblast", "id": ev.id, "by": ME, "k": 1 if k == Grenades.LOB else k, "p": ev.p, "g": ev.get("g", []), "l": ev.get("l", []), "m": ev.get("m", [])})
+			if k == Grenades.LOB:
+				_blast(ev.p, ev.v, LOB_DMG, Grenades.KINDS[k].radius, LAUNCHER)
+			elif k < 2:
 				_blast(ev.p, ev.v, NADE_DMG[k], NADE_RADIUS[k], W_GRENADE + k)
 		"kit":
 			var old := kit
@@ -473,6 +492,26 @@ func _land(ev: Dictionary) -> void:
 		if players and players.has_method("damage"):
 			players.damage(int(ev.hit), bullet_damage(shot.e.dmg, shot.rico, ev.get("cp", []).size()), shot.w)
 			event.emit({"t": "hitok", "id": ev.hit})
+
+
+## The pellets of a shot: each body gets the sum of those that hit it.
+func _pelt(ev: Dictionary) -> void:
+	if not _shots.has(ev.s):
+		return
+	var shot := _shots[ev.s]
+	_shots.erase(ev.s)
+	var e: Arsenal.Stats = shot.e
+	var way := posmod(roundi(atan2(shot.d[2], shot.d[0]) / TAU * DIRS), DIRS)
+	var sums := {}
+	for r: Dictionary in ev.r:
+		_wear_down(r, e.dmg, way)
+		if r.has("hit"):
+			sums[r.hit] = sums.get(r.hit, 0.0) + e.dmg
+	var players := world.module(&"players")
+	for id: int in sums:
+		if players and players.has_method("damage"):
+			players.damage(id, roundi(sums[id]), shot.w)
+			event.emit({"t": "hitok", "id": id})
 
 
 ## The damage of the bullets adds up: a fence falls, a tree leans more and more and then falls.

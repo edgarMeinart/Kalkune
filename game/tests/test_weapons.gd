@@ -2,6 +2,9 @@ extends RefCounted
 ## The guns against the numbers of the old game (tests/data/weapons.json, made by tools/weapon_cases.mjs), then played in the
 ## site: each gun fires and reloads, a rocket and a charge explode, a grenade flies.
 
+## [shot, pellet, its way along (0.6, 0, −0.8)] of the cone of the TOZ-34: `the_pattern_is_that_of_the_page` of the server has the same numbers.
+const PATTERN := [[7, 0, Vector3(0.60486, 0.00554, -0.79631)], [7, 5, Vector3(0.61311, 0.01041, -0.78993)], [123456, 8, Vector3(0.60241, 0.02431, -0.79782)]]
+
 var t: Object
 var _cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/data/weapons.json"))
 var _world: World
@@ -225,11 +228,119 @@ func test_each_gun_fires_empties_and_reloads() -> bool:
 		t.check(marks.count >= 1, "%s: a hole in the ground" % Arsenal.guns[w].id)
 		_guns.ammo[w] = 0
 		_guns.local.ammo[w] = 0
+		_guns._last_fire[w] = -99.0            # no hand is at the bolt
 		_guns.start_reload(w)
 		t.check(_guns.gun_state().reload != null, "%s reloads" % Arsenal.guns[w].id)
-		_guns._reload.until = _guns._now
+		_guns._reload.merge({"until": _guns._now, "from": -99.0}, true)
 		await _wait(0.1)
 		t.equal(_guns.ammo[w], _guns.gun_stats(w).mag, "%s: a full magazine" % Arsenal.guns[w].id)
+	_guns.set_kit(Arsenal.default_kit(), false)
+	return true
+
+
+## The gun `w` in a kit, full, in the hands.
+func _take_main(w: int, sight := -1) -> void:
+	_all_guns()
+	_guns.local.purse.own = _guns.own
+	var next := Arsenal.default_kit()
+	next.k = [w, 1, Arsenal.NONE]
+	if sight >= 0:
+		next.m[w][Arsenal.SIGHT] = sight
+	_guns.set_kit(next, false)
+	_guns._flush_kit()
+	_take(w)
+
+
+func test_pellets_have_the_pattern_of_the_server() -> bool:
+	for row: Array in PATTERN:
+		var way := Ballistics.pellet_way(Vector3(0.6, 0, -0.8), row[0], row[1], 9, 0.026)
+		t.check(way.distance_to(row[2]) < 2e-5, "pellet %d of shot %d: %s" % [row[1], row[0], way])
+	return true
+
+
+func test_a_shotgun_makes_nine_holes_and_one_message() -> bool:
+	await _start()
+	await _stand(PI, -0.6)
+	_take_main(Arsenal.number("toz34"))
+	var marks: FxMarks = _world.module(&"fx").marks
+	await _wait(0.1)
+	marks.clear()
+	_guns.trigger(true)
+	_guns.trigger(false)
+	t.equal(_guns.local._shots.size(), 1, "one shot is on its way")
+	await _wait(0.3)
+	t.check(marks.count >= 7, "the pellets make their holes: %d" % marks.count)
+	t.equal([_guns.local._shots.size(), _guns.ammo[_guns.current]], [0, 1], "the rules got the end of it")
+	return true
+
+
+func test_the_bolt_moves_and_no_shot_goes_out() -> bool:
+	await _start()
+	await _stand(PI, -0.6)
+	_take_main(Arsenal.number("mosin"))
+	await _wait(0.5)
+	var w := _guns.current
+	var full := _guns.ammo[w]
+	_guns.trigger(true)
+	_guns.trigger(false)
+	var until := _guns._now + 1.3
+	while _guns._now < until:
+		_guns.trigger(true)
+		_guns.trigger(false)
+		await (t as SceneTree).process_frame
+	t.equal(_guns.ammo[w], full - 1, "no shot while it moves")
+	await _wait(0.4)
+	_guns.trigger(true)
+	_guns.trigger(false)
+	t.equal(_guns.ammo[w], full - 2, "then the next one")
+	_guns.ammo[w] = 0
+	_guns.start_reload(w)
+	t.check(_guns._reload.is_empty(), "a reload waits for the bolt")
+	await _wait(1.8)
+	t.check(not _guns._reload.is_empty(), "and comes after it")
+	return true
+
+
+func test_rounds_go_in_one_by_one() -> bool:
+	await _start()
+	await _stand(PI, -0.6)
+	_take_main(Arsenal.number("mosin"))
+	await _wait(1.6)
+	var w := _guns.current
+	var whole := Arsenal.load_of(w, _guns.kit.m[w], 5)
+	var part := Arsenal.load_of(w, _guns.kit.m[w], 2)
+	t.check(is_equal_approx(part.all, whole.all - 3.0 * part.each), "two rounds need less time than five")
+	t.check(is_equal_approx(part.at(part.all), whole.all), "the clip ends with its end: the bolt closes")
+	_guns.ammo[w] = 1
+	_guns.local.ammo[w] = 1
+	_guns.start_reload(w)
+	await _wait(whole.first + whole.each + 0.1)
+	t.equal(_guns.ammo[w], 3, "two rounds are in")
+	_guns.trigger(true)
+	_guns.trigger(false)
+	t.equal(_guns.ammo[w], 3, "the bolt is open")
+	await _wait(whole.all - whole.first - 4.0 * whole.each + 0.3)
+	t.equal([_guns.ammo[w], _guns._reload], [2, {}], "the trigger ended it, and the shot went out")
+	return true
+
+
+func test_a_launcher_throws_a_grenade_that_bursts_where_it_hits() -> bool:
+	await _start()
+	await _stand(PI, -0.05)
+	_take_main(Arsenal.number("gl6"))
+	var seen: Array[Dictionary] = []
+	var note := func(ev: Dictionary) -> void: seen.append(ev)
+	_guns.local.event.connect(note)
+	await _wait(0.1)
+	_guns.trigger(true)
+	_guns.trigger(false)
+	await _wait(0.8)
+	_guns.local.event.disconnect(note)
+	var ends := seen.filter(func(ev: Dictionary) -> bool: return ev.t == "gblast")
+	t.equal([seen.filter(func(ev: Dictionary) -> bool: return ev.t == "lob").size(), ends.size()], [1, 1], "one grenade, one blast")
+	if ends:
+		t.check(absf(ends[0].p[2]) < 1.5, "at the facade of house 16: %s" % [ends[0].p])
+	t.check(_guns.grenades.flying.is_empty() and _guns.grenades.waiting.is_empty(), "nothing flies any more")
 	_guns.set_kit(Arsenal.default_kit(), false)
 	return true
 

@@ -19,9 +19,7 @@ const SIGHT_BTR := 95.0          ## m: from here a Brute sees the BTR of the own
 const STAGGER_BRAKE := 4.0      ## decay of speed per second
 const CHARGE_FROM := 26.0        ## m
 const CHARGE_EACH := 5.0         ## s between two charges over the open ground
-## m by day and by night: how far a resident sees the player who stands, crouches, lies: `horde.sees` of the server.
-const SEES := [[26.0, 13.0, 6.0], [14.0, 7.0, 3.0]]
-const NOTICE := 0.35             ## s of an open sight
+const TELL_AGAIN := 1.0          ## s: it sees him and the server said nothing
 const LOST := 3.0                ## s without a sight
 const SEEK := 1.1                ## m/s
 const SPIT_T := 1.05
@@ -63,6 +61,8 @@ var fed_at := Vector3.ZERO                           ## where the own player die
 var fed_for := 0.0                                   ## … for so many s
 var clock := 0.0
 var night := false
+var light := func(_feet: Vector3) -> int: return Sight.Light.AS_HOUR      ## the lamp or the dark hall where the own player is (module `quiet`)
+var dull := func(_id: int) -> float: return 1.0                            ## the part of its sight that a resident has now (module `jobs`)
 var pulled := func(_id: int) -> Dictionary: return {}      ## a pull out of a car has this zombie: {at, yaw}, `walk` = it goes there itself (CarPulls)
 var armoured := false                                ## the own player sits in a BTR: no blow hurts him there
 var wish := -1                                       ## for the checks in a browser: a Brute does only this (BruteHeaves.Do)
@@ -144,35 +144,50 @@ func sight(z: Zombie, at: Vector3) -> bool:
 	return reach(from, from.direction_to(to), length) >= length - solid and not _door_between(z.position, at) and not (fire and fire.smokes(from, to))
 
 
-## The resident `z` sees the own player: he is in front of it, near enough for the light and his stance, and nothing is between them.
-func notices(z: Zombie) -> bool:
+## m: how far `z` sees the own player now.
+func sight_of(z: Zombie) -> float:
+	return Sight.reach(Sight.stance(prey.eye), night, light.call(prey.feet)) * dull.call(z.id)
+
+
+## The resident `z` sees the own player at `d` m: he is in front of it and nearer than `far`, or he touches it, and nothing is between them.
+func notices(z: Zombie, far: float, d: float) -> bool:
 	if not prey.alive:
 		return false
-	var far: float = SEES[int(night)][0 if prey.eye > 1.0 else 1 if prey.eye > 0.5 else 2]
-	var way := prey.feet - z.position
-	var d := way.length()
-	if d < 2.0:
-		return true
-	if d > far or way.x * -sin(z.yaw) + way.z * -cos(z.yaw) < 0.57 * d:      # 55 degrees to each side
-		return false
+	var low := Sight.stance(prey.eye) > 0
+	if d >= Sight.touch[int(low and Sight.behind(z.position, z.yaw, prey.feet, 180.0))]:
+		var way := prey.feet - z.position
+		if d > far or way.x * -sin(z.yaw) + way.z * -cos(z.yaw) < cos(deg_to_rad(Sight.FAR)) * d:
+			return false
 	_hunt = prey
 	return sight(z, prey.feet)
 
 
-## `h` s more: it looks for the own player and tells the server when it saw him long enough. The server decides who hunts.
+## `h` s more: it looks for the own player and tells the server when it is sure. The server decides who hunts.
 func watch(z: Zombie, h: float) -> void:
-	z.noticed = z.noticed + h if notices(z) else 0.0
-	if z.noticed >= NOTICE:
-		z.noticed = NOTICE - 1.0           # again in a second, if the server says nothing
+	var d := z.position.distance_to(prey.feet)
+	if z.noticed <= 0.0 and d > Sight.SEES[0][0]:
+		return
+	var far := sight_of(z)
+	var seen := notices(z, far, d)
+	z.blind = 0.0 if seen else z.blind + h
+	z.noticed = Sight.step(z.noticed, seen, z.blind, d, far, h)
+	if z.noticed >= 1.0 and seen and clock - z.told_at >= TELL_AGAIN:
+		z.told_at = clock
 		says.emit({"t": "zwake", "z": z.id})
+
+
+## s until it looks again: one that begins to see him does so more often, so the eye of the HUD does not jump.
+static func look_again(z: Zombie) -> float:
+	return 0.05 if z.noticed > 0.0 else 0.15
 
 
 ## A resident that looks, searches or goes home: a slow walk to its goal.
 func _seek(z: Zombie, h: float) -> void:
 	z.look_in -= h
 	if z.look_in <= 0.0:
-		z.look_in = 0.15
-		watch(z, 0.15)
+		var last := look_again(z) - z.look_in
+		watch(z, last)
+		z.look_in = look_again(z)
 	if z.mode in [Mode.HIDDEN, Mode.DEAD]:
 		set_mode(z, Mode.WALK)
 	z.woke = false

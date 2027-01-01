@@ -44,7 +44,7 @@ func setup(world: World) -> void:
 		_hold = 0.0)
 	quests.told.connect(func(_q: Quests.Quest) -> void: _sound("ui_kill"))
 	quests.changed.connect(_on_changed)
-	quests.ended.connect(func(q: Quests.Quest) -> void: _sound("armor_pickup" if q.ok else "dry_fire"))
+	quests.ended.connect(func(q: Quests.Quest) -> void: _sound("music_done" if q.ok else "dry_fire"))
 	quests.gone.connect(func(q: Quests.Quest) -> void:
 		things.take("q%d" % q.id)
 		_pick())

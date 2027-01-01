@@ -1,5 +1,6 @@
 {
  "en": {
+  "keys.tag": "Mark a place for the team",
   "keys.foot": "On foot",
   "keys.car": "Car",
   "keys.c4": "C4",
@@ -100,6 +101,7 @@
   "combo.squad": "order the squad"
  },
  "lv": {
+  "keys.tag": "Atzīmēt vietu komandai",
   "keys.foot": "Kājām",
   "keys.car": "Auto",
   "keys.c4": "C4",
@@ -200,6 +202,7 @@
   "combo.squad": "pavēlēt vienībai"
  },
  "ru": {
+  "keys.tag": "Отметить место для команды",
   "keys.foot": "Пешком",
   "keys.car": "Машина",
   "keys.c4": "C4",
