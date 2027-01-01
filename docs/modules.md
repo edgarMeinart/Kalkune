@@ -14,7 +14,7 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `environment` | `autumn.js`, `vertexLight.js`, `resolution.js` | The clock and the weather: `hour`, `abs` (hours since the first midnight), `goal`, `clock: String`, `rushing`, `night` (0..1), `wet`, `rain`, `fog`, `weather` (id), `wind: Vector3`, `light: Color` (linear, for smoke), `exposure`, `sun: DirectionalLight3D`. `set_env({hour, rate, weather}, now, run)`, `choose({hour, weather})` (a player: the clock runs there), `set_clock(hour, rate, weather)`, `set_graphics(options)`, `set_aim(a, scoped, lens_radius)`. The 3D picture is in its SubViewport `view`. Only `update_view()` switches it on and off: `cover(on)` = something opaque lies over the window, `rests()` = nothing is drawn now. A picture that the world shows goes through `feed(port)`: it rests with it. Shader globals `env_*`. Files `world/weather.gdshaderinc` (`env_surface`, `ENV_OUTPUT`), `world/light.gdshaderinc`, `world/mirror.gdshaderinc`. `Lit.from(material)` = a standard material in the light of the game; `EnvironmentWeather.row(name)`, `.dress(material, name)`. |
 | `lamps` | `lights.js`, `beacon.js`, `curtains.js` | Lamps, switches, panels, meters, `curtains`. `flash(at, kind, strength, also) -> Object` (`position`, `gain`, `end()`), `usable(from, to) -> {kind, i, parts, use, dist, on}`, `lamp_at(at) -> PackedInt32Array`, `lamps[i].lit`, `units`, `windows()`. Damage: `shot(from, to)`, `blast(at, radius, hole)` -> `{l, m}` for the server, `break_list({l, m}, way)`, `break_lamps(at, radius) -> Array`, `rebuild(house)`. File `world/lamplight.gdshaderinc` (`lamp_surface`, `lamp_yard`); `world/lamp_rules.gdshaderinc` comes from `tools/lamp_rules.mjs`. |
 | `audio` | `audio.js`, `ambience.js` | `play(sound: String, at: Variant = null, volume := 1.0)`, `step(surface, at)`; more below. |
-| `fx` | `fx.js`, `rubble.js`, `pits.js`, `soot.js` | `impact(at, normal, surface, w, way, thing)`, `ricochet(at, normal, way, surface, thing) -> bool` (sparks), `glance(...)`, `blood(at, way, size)`, `armor_hit(at, normal, way)`, `blast(at, kind, surface, normal, jet, ground, hole)` with `kind` heat, c4, car, frag, collapse, `trail(from, to, stage, head)`, `muzzle(at, way, w, own, mods)`, `flash_at(at, way, look)`, `gas(at, way, look)`, `torch(at, way, seconds, strength, near)`, `flare_smoke(at, way, alpha)`, `particles(spec)`, `flash(at, kind, strength, also) -> Object`, `marks` (`wipe(gone: Callable)`), `clear()`. |
+| `fx` | `fx.js`, `rubble.js`, `pits.js`, `soot.js` | `impact(at, normal, surface, w, way, thing)`, `ricochet(at, normal, way, surface, thing) -> bool` (sparks), `glance(...)`, `blood(at, way, size)`, `armor_hit(at, normal, way)`, `blast(at, kind, surface, normal, jet, ground, hole)` with `kind` heat, c4, car, frag, collapse, `trail(from, to, stage, head)`, `muzzle(at, way, w, own, mods)`, `flash_at(at, way, look)`, `gas(at, way, look)`, `torch(at, way, seconds, strength, near)`, `flare_smoke(at, way, alpha)`, `particles(spec)`, `flash(at, kind, strength, also) -> Object`, `marks` (`wipe(gone: Callable)`), `air` (`air.gd`: rain on the ground, drops from the edges of roofs, leaves, patches of fog, breath, dust in the sun; each page makes its own), `wind() -> Vector3` (m/s), `clear()`. A hit throws out as much as its gun says (`_weight`: a pellet little, the heavy gun of a vehicle much). |
 | `territory` | `town.js`, `townWorker.js`, `detail.js`, `city.js`, `siteRoads.js`, `things.js` | The map outside the site. `ready_at(x, z, y := NAN) -> bool` (with `y` the rooms of a house too), `ground(x, z) -> float`, `water_depth(at) -> float`, `address(from, to) -> String`; `built(x, z)`, `room_at(at) -> {house, name}`, `aim_house(from, to) -> int`, `usable(from, to) -> {kind, open, wait, dist, use}`, `use(from, to)`, `ground_grid(x, z)`, `blocks()`, `stream(x, z, r)`; for weapons `shot(from, to, damage)`, `blast(at, radius, own, hole)`, `add_hole(at, radius)`, `glass_between(from, to)`; for `glass` `panes_near(feet, radius)`, `smash(index, way)`; for cars `things.drive(…)`, `velocity`. Signals `tile_loaded(key, rect)`, `tile_unloaded(key)`. Bodies have the metas `surface`, `ground`, `tile`. File `territory/town.gdshaderinc`. |
 | `plants` | `trees.js`, `grass.js`, `reeds.js`, `treeFall.js`, `pond.js`, `props.js`, `furniture.js` | Trees, grass, reeds, willows, the water, the furniture of the planner. `add_trees(key, rows)`, `add_reeds`, `add_ground(key, meshes)` and `remove_*` for the tiles; `shot(from, to, damage) -> {tr}`, `wall(from, to) -> float`, `blast(at, radius, own)`, `vehicle(id, kind, own, mass, pose, velocity, delta) -> Vector3` (each vehicle in each physics step), `set_vehicles([[place, nose, kind]])` (the lawn under them), `set_bare([Vector3(x, z, radius)])` (no lawn there), `set_sight(half field)`, `water_depth(at)`, `trees_near(x, z, reach)`. Static: `plants/water.gd` `material("river"/"lake"/"flow")`. |
 | `destruction` | `destruction.js`, `terrain.js`, `plans.js`, `ground.js` | See "Holes, craters, glass" below. File `world/holes.gdshaderinc`. |
@@ -27,7 +27,9 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `turrets` | new | The turrets of the players: models, motion, fire, the menu, the plan; see "The turrets" below. |
 | `gear` | new | Claymores, fast travel, artillery, the binoculars, the tools of the world map; see "The field kit" below. |
 | `zombies` | `zombies.js`, `zombieNav.js`, `zombieActors.js`, `zombieKinds.js` | The siege; see "The siege and the people" below. |
+| `quiet` | new | The quiet mode: the eye, the heads, the ring of a sound, the silent kill, the tag; see "The quiet mode" below. |
 | `folk` | `folk.js` | The survivors, their shots, the signal rockets; see "Ambushes and survivors". |
+| `jobs` | new | The four professions: the record book, the tools, their charges; see "The professions" below. |
 | `people` | `quests.js`, `shops.js`, `shopView.js` | Missions, their cards and marks, crates, dealers, the war report, the lines for a new player; see below. |
 | `ambush` | `ambush.js` | The ambushes on the road; see "Ambushes and survivors". |
 | `sectors` | new | The war for the sectors as the server tells it; see "The front" below. Without data of the server it is empty, and nothing of the front shows. |
@@ -76,6 +78,11 @@ The module `works` (`game/works/`) shows the walls of the server: `welcome.works
 - A change of the stage makes new shape resources: `WayFinder` compares the resource and not its size.
 - `sacks.gd` loads `sacks.glb` when the first piece comes; the file is not in `EARLY`. `sack(shape, level)` is one of `SHAPES`, `piece(kind, stage)` a whole piece for more than
   40 m (`stage` 0 whole, 1 torn, 2 half, 3 stump, 4 heap). In a MultiMesh `INSTANCE_CUSTOM` of `sack.gdshader` is tone (−1..1), dirt, sag and wear (0..1).
+- **The nest** is the kind 4, a half circle of sacks (`WorksLayout.is_round`: `s` runs along the arc, `top_of` = the height there). Its row comes from `welcome.prices.nests`; an older server has none.
+  It has no far mesh and no joints. `nest.gd` (`works.nests`) has the guns: `posts` by the number of the piece, `own` = the piece whose gun the own player has, `grips_of(id)` = the places for the hands of
+  another player. While the own player has a gun, `player.seat` is this module: it sets his feet, his look and the camera. The use key sends `bman`, and only `bgun` of the server gives him the gun.
+  `nest_gun.gd` draws and turns the gun (`nest.glb`, 3 levels, the materials of the guns), `nest_shots.gd` are its bullets on the way of `VehicleGuns` with the weapon number 103, and `nest_view.gd` holds
+  the own hands at the grips. The others get the turn of the gun from the look of its gunner: no message goes out for it. `tools/nest_play.mjs` plays all of it on a private server.
 - `blender/build_sacks.py` of `kalkune-16` makes the models. `tools/sacks.mjs` takes pictures of the models, `tools/works.mjs` pictures of walls, and with `--frames` the time of a frame.
 
 ## The turrets
@@ -119,6 +126,39 @@ from `welcome.field`, the counts from `purse.bag` (`weapons.bag`). Without `welc
 - `binoculars.gd`: `up`, `busy`, `power`, `raise()`, `lower()`, `target()`, the signal `called(position)` (the artillery takes it). The acts `Glass` and `Unglass` of `Actor` show it to the others.
 - The journey itself is in `players`: `travel` and `arrive` use the camera of a death (`_start_flight`), without the body and the words of a death.
 - `blender/build_field_kit.py` of `kalkune-16` makes the models of `field_kit.glb`: `claymore`, `claymore_far` (from 8 m) and `binoculars`.
+
+## The quiet mode
+
+The module `quiet` (`game/quiet/`) is part A of #311: who crouches or lies and is not hunted sees the senses of the dead. The server has the rules (README of `kalkune-16-server`, "The quiet
+mode"), and all numbers come from `welcome.quiet`. Without them (an old server) the eye and the heads are there, but no shovel, no bottle and no tag.
+
+- `sight.gd` (`Sight`) has the pure rules: `reach(stance, night, light)` = how far a resident sees, `full_in(d, far)` = s until it is sure, `step(...)` = the sense from 0 to 1, `behind(...)`. `ZombieBrain.watch`
+  fills `Zombie.noticed` with them and sends `zwake` at 1. The night is that of the server (`is_dark`, 16:40 to 7:20), not the light of the picture.
+- `quiet.gd`, for the others: `on` (the mode), `level` (0..1, how much of it shows), `eye` and `eye_of` (the resident that is nearest to seeing him), `light_at(feet) -> Sight.Light` (`DARK` a hall without a lamp,
+  `AS_HOUR`, `LAMP`), `ring(at, radius)` in each frame while a ring shall show, `reveal(zid, seconds)` = the state and the look of one resident, `mark(at)` = the tag of the own player, the signal `hushed(id)`.
+- `light_at` reads the rooms of the houses (`Room.lit`, `Room.stair`), the lamps of the site (`lamps.lamp_at`, `Lamp.lit`), the lamps of the roads (`territory.street_lamp_near`) and `jobs.lit_at`. It
+  makes no light.
+- `heads.gd` shows no head through a wall: 3 rays in a frame, and a clear sight is good for 0.35 s. An ear beside a head = this one hears the sound of the ring (without the houses between, which only the server knows).
+- `noise_ring.gd` lies on the ground of the page. It has the paint of `WorksOutline`, so it needs no program of its own.
+- `shovel_view.gd` moves the own hands over `ThrowView`, and `weapons.lend` gives them away. `tools/quiet_kit.py` makes `weapons/quiet.json`: `mpl50` and `bottle`, with the texture of the PKP and paints of `GunModels.SKINS`.
+- The bottle is `Grenades.BOTTLE` = 5 in the cycle of the grenades. `weapons.bottles` is its number (-1 = the server has none), `weapons.bottle_end()` the place where the one in the hand would break.
+- The picture: `environment.set_quiet(k)` takes the colour out of the rim. The sound: `ZombieVoices.calm` makes the breath and the steps of the dead louder and the music lower.
+- The icons come from the branch `issue-assets/professions` (`tools/icons.py` takes its directory `icons/` as the second argument).
+
+## The professions
+
+The module `jobs` (`game/jobs/`, #311) shows what the server decides (README of `kalkune-16-server`, "The professions"): `welcome.jobs`, `job`, `duty`, `toolwork`, `jobput` and more. Without `welcome.jobs` it is off.
+
+- `job_book.gd` (`JobBook`) has the rows of `professions.json`, a copy of `data/professions.json` of the server, and the choice of the player on this device (`k16.job`, sent as `join.job`). `job_page.gd` is the
+  page `book` of the menu, `start_page.gd` has the line that opens it. The pictures in `art/` are the cards of the branch `issue-assets/professions`.
+- `jobs.gd` has the key `tool` (slot `Digit7`): `target()` says what the tool does here, `{k, at, i, on}` or `{no: why}`. The server has the time of the work: the page only sends `tool` and `toolstop`. For the others:
+  `is_job(id)`, `has_spec(id)`, `job_of(player)`, `lit_at(p)` (a searchlight shines there), `sight_of(zombie)` (the part of its usual sight).
+- `job_things.gd` shows what stands on the map, with the models of `job_kit.glb` (`blender/build_job_kit.py` of `kalkune-16`) in the materials of the guns: no new program. The roots are in its tables `MODELS` and `HELD`.
+- `job_hands.gd` moves the own hands over `WorkView`. The others kneel (`RemotePlayer.works`, the clip `LiftKneel`).
+- `job_hud.gd`: the charges over the grenades, the ring of the work, and pictures in the world: the job over friends within 30 m, the wounds of a squad for a feldsher, the lamps of the nearest panel for an electrician.
+- A circuit: `lamps.cut(id, at, radius, on, storey)` and `uncut(id)`. `lamps.cut_at(p)` is −1 in the dark part, 1 in the lit part. `houses.gd` and the road lamps of `territory` ask it too, so `Lamp.lit` and `Room.lit` are true for all
+  who look at them. `territory.lamp_post(p, reach)` finds the head of a street lamp.
+- A zombie in a snare has `Zombie.snared` (ms): `zombies.gd` leaves `brain.think` out until then.
 
 ## The squads of the strongpoints
 
@@ -183,6 +223,10 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
     0.3 to 1 m, with blasts and torn parts. The memory must stay flat after the first minute. Both runs end red at a SCRIPT ERROR; only a build of
     `tools/build.sh --debug` tells all of them, a release build is silent about most. Never make a resource (a font size, a mesh, a shader) for a distance or another
     value that changes in each frame: a name in the HUD with a new size of the font for each distance filled 1 GB in a minute, and the page died. `?pipelines` in the address has the same counter.
+- **The pictures of the effects are files of `game/fx/`**: `tools/flames.py` makes the flipbooks (`flames.webp`, and `blasts.webp` with `--set blast`), `tools/marks.py` the atlas of the holes and stains
+  (`marks.webp`, `marks_n.webp`) and that of the particles (`particles.webp`). A new effect is a recipe with these tiles and no new shader. A particle can be born later (`later` in `FxParticles.add`),
+  so a blast makes all of its stages in one frame, also the tails of its flying pieces. Smoke that fire lights from inside gets its colour from `_lit`.
+- `game/tests/fx_look.gd` makes pictures of the effects and of the weather in the game without a page, always from the same places with the same random numbers. Use it for before and after.
 - Give each sampler a texture, also a 1 x 1 one. The engine has one white texture for all samplers without one. The filter belongs to the texture, so two
   samplers with different hints change it at each draw call, and each change costs a Mac time: 3 to 4 ms in a frame.
 - `web/src/passes.js` makes one program of the variants that the engine has for each light pass, for the shadow and for a MultiMesh.
@@ -296,6 +340,11 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
 - **Cuts** (`slice.gd`): `horde.slice(body, plane, at, way) -> pieces` divides a dead body by a plane of the world. A piece is a body of the same mesh
   with up to 4 planes (`Slice.PLANES`), in one of the 16 rows for cuts of `state`. `body.gdshader` drops what is behind a plane and draws the wet face. `[]` = the
   plane does not go through it. Any tool with an edge can use it: `Zombies.blade` for a body that lives, `b` in `zhurt` and `zdie` for what the server says.
+- **The guns 17 to 24** (`arsenal.json`): a gun with `as` takes the poses and clips of that gun, and its model too until its own file is there. The clips of `weapon_anims.json` move each node
+  with a `role` that they have a track for, and `show: {role: [from, to]}` shows a `clip` or a `round` in the hand; both are hidden at all other times. A gun with `bolt` has its work in the clip `fire`, and a reload
+  waits for it. A gun with `first` and `each` takes its rounds one by one (`Arsenal.Load`): the clip plays up to the last missing round and jumps to its end, and the trigger ends it early.
+  A shot of a gun with `pellets` is one `Shots.Volley` and one message `pelt`. Its pattern comes from the number of the shot (`Ballistics.pellet_way`, `Fan` on the server: twins). A gun with `lob`
+  throws grenades of the kind `Grenades.LOB`. `Arsenal.known` = how many guns the server knows: the dealer and the inventory show no others.
 - **The chainsaw** (`weapons/chainsaw.gd`): `look()` says what the bar is in: a body, a player, a door, a fence, a tree (also one that lies), metal, a wall. It goes
   to the server ten times a second (`saw`), and `sawst` brings the engine back. `Zombies.saw` shows one tenth of a second in a body, `zdie` with `b` divides it.
   `tree_fall.gd`: `notch`, `crack`, `lying`, `saw_part`. `Trees.bark_at` = where the crooked trunk really is. `Trees.saw_cuts` tells `bark.gdshader` what to leave out (4 trees),
@@ -413,6 +462,11 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
 - **Sounds**: `audio.gd` has a function for each kind of event: `shot`, `foley`, `impact`, `ricochet`, `flyby`, `blast`,
   `deafen`, `submerge`, `loop` (a sound that moves: `move`, `rate`, `gain`, `stop`), `voice` (a sound of the place), `walker(own)` (the steps of
   one body). `audio.play` takes a name of `game/audio/mix.json`. `ambience.hush(s)`: the place falls silent. `load_siege()` loads the sounds of the zombies.
+  A shot of a near gun is up to five layers: `near` (the blow), `mech` (the own bolt), `tail_room`, `tail_yard` or `tail_field` (`answer_of`: what stands round the ears), `clank`, and the
+  `case` on the floor; farther away `mid` and `far`. A blast adds what falls down again, by the ground below it (`dirt_rain`, `rubble_rain`, `metal_rain`).
+- **New sounds** come from `tools/world_sounds.py` (recipes in `tools/world_sounds/`, files in `data/sfx`, licences in `data/sfx/LICENSE_world.txt`). A file there takes the place of the file with
+  the same name in the model archive. Give a title its loudness in the recipe (`Sound(loud, takes)`), so all its takes are equally loud, and its volume in `mix.json`: LUFS + 20 log10(volume) is what the
+  player hears. Guide: a pistol -18, a rifle -14 to -16, a heavy gun -12, a blast -11, the hands at a gun -26, a step -32, the tone of a room -38.
 - **What is heard**: in the web build the page plays all sounds (`web/src/audio.js`), not the engine: add no `AudioStreamPlayer` to code that the web build
   runs. The app has no page: `GodotSound` (`game/audio/godot_sound.gd`) has the same functions (`open`, `load`, `play`, `far`, `voice`, `loop`, `mix`, `move`, `rate`, `wall`, `stop`,
   `ears`, `indoors`, `rain`, `hearing`, `under`, `ring`, `volume`, `state`) in the mixer of the engine, and `audio.gd` holds one of the two in `_page`. A number of the sound graph

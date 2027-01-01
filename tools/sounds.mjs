@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Puts the sounds of the web build into packs (web/src/sounds.js), in the order in which the game asks for them (game/audio/mix.json).
 //   sounds.mjs <directory of the sounds in the build>
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,5 +24,6 @@ for (const group of names) {
   }
   end();
 }
+for (const name of readdirSync(dir)) if (name.endsWith('.ogg')) rmSync(join(dir, name));      // a take of the archive that no title has any more
 writeFileSync(join(dir, 'packs.json'), JSON.stringify({ packs, files }));
 console.log(`sounds: ${Object.keys(files).length} files in ${packs.length} packs`);

@@ -7,6 +7,7 @@ const RPG := 3
 const C4 := 4
 const SLOTS := ["sight", "muzzle", "under", "side", "mag", "ammo", "skin"]
 const ROLES := ["mag", "bolt", "cover"]
+const HIDDEN := ["clip", "round"]               ## what only a hand of a clip holds (`show`)
 
 ## The one-shot clips of a gun: the motion of its parts and of the gun itself.
 class Clip:
@@ -15,6 +16,7 @@ class Clip:
 	var events: Array
 	var parts: Dictionary[String, Array] = {}      ## role -> [places, turns]
 	var way: Dictionary = {}                       ## body -> [places, turns]: the gun when the right hand leaves the grip
+	var show: Dictionary = {}                      ## a role of HIDDEN -> [from, to] or a list of them, s
 
 	static func runs(d: Dictionary) -> Array:
 		return [PackedFloat32Array(d.p), PackedFloat32Array(d.q)]
@@ -62,6 +64,25 @@ static func number(gun: String) -> int:
 	return -1
 
 
+## The roles that the clips of a gun (a row of weapon_anims.json) move or show.
+static func roles(gun: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(ROLES + HIDDEN)
+	for title: String in gun.clips:
+		for role: String in gun.clips[title]:
+			if gun.clips[title][role] is Dictionary and gun.clips[title][role].has("p") and not out.has(role):
+				out.append(role)
+	return out
+
+
+## The part `role` of HIDDEN is in a hand at `at` s of a clip with these times.
+static func shown(show: Dictionary, role: String, at: float) -> bool:
+	var times: Array = show.get(role, [])
+	if times and not times[0] is Array:
+		times = [times]
+	return times.any(func(x: Array) -> bool: return at >= x[0] and at <= x[1])
+
+
 static func default_mods(w: int) -> Array:
 	var def: Dictionary = list[w].get("def", {})
 	return SLOTS.map(func(slot: String) -> int:
@@ -93,12 +114,24 @@ func load_clips(more: Dictionary) -> void:
 			c.length = from.duration
 			c.fps = all[gun].fps
 			c.events = from.get("events", [])
-			for role: String in ROLES:
-				if from.has(role):
+			for role: String in from:
+				if from[role] is Dictionary and from[role].has("p"):
 					c.parts[role] = Clip.runs(from[role])
+			c.show = from.get("show", {})
 			for body: String in from.get("W", {}):
 				c.way[body] = Clip.runs(from.W[body])
 			clips[gun][title] = c
+
+
+## The roles of the parts that the clips of `gun` move or show.
+func parts_of(gun: String) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(ROLES + HIDDEN)
+	for c: Clip in clips.get(gun, {}).values():
+		for role in c.parts:
+			if not out.has(role):
+				out.append(role)
+	return out
 
 
 ## {node, S: {muzzle: Node3D, beam, legs}} of `weapons`, else the plain model; {} while its file is still on the way.

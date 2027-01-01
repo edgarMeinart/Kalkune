@@ -261,9 +261,9 @@ func blasted(at: Vector3) -> void:
 
 
 ## The own player changes the magazine: his shadow does it too.
-func reloading(empty: bool, _seconds: float) -> void:
+func reloading(empty: bool, seconds: float) -> void:
 	if _shadow:
-		_shadow.reload(empty)
+		_shadow.reload(empty, seconds)
 
 
 func planted(id: int) -> void:
@@ -436,7 +436,7 @@ func _on_event(ev: Dictionary) -> void:
 		"reload":
 			var p: RemotePlayer = list.get(int(ev.id))
 			if p and p.alive and p.actor:
-				p.actor.reload(bool(ev.full))
+				p.actor.reload(bool(ev.full), float(ev.get("s", 0.0)))
 		"saw":
 			_saw(int(ev.id), int(ev.st))
 		"slash", "block":
@@ -829,6 +829,10 @@ func _own(delta: float) -> Actor.State:
 	st.sill = player.sill
 	st.peek = player.peek
 	st.swims = player.swims
+	var works := _world.module(&"works")
+	st.grips.clear()
+	if works and _net and works.get("nests") != null:
+		st.grips = works.nests.grips_of(_net.my_id)
 	st.ladder = RemotePlayer.ladder_at(player, st.position) if player.on_ladder else {}
 	st.seat = ""
 	st.ride = {}
@@ -987,7 +991,7 @@ func _make(p: RemotePlayer) -> void:
 	p.actor.clip_event.connect(func(title: String) -> void:
 		var audio := _world.module(&"audio")
 		if audio and audio.has_method("foley"):
-			audio.foley(p.actor.gun, title, p.position + Vector3(0, 1.3, 0)))
+			audio.foley(Arsenal.sounds(p.weapon) if Guns.held(p.weapon) else p.actor.gun, title, p.position + Vector3(0, 1.3, 0)))
 	_dress(p)
 
 

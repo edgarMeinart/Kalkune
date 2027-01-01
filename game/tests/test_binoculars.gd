@@ -321,7 +321,7 @@ func test_the_others_hear_of_it() -> bool:
 	_glass.lower()
 	var acts := net.sent.filter(func(ev: Dictionary) -> bool: return ev.t == "act").map(func(ev: Dictionary) -> int: return ev.a)
 	t.equal(acts, [Actor.ACTS.find("Glass"), Actor.ACTS.find("Unglass")], "up once, down once")
-	t.equal([Actor.ACTS.size(), Actor.ACTS.slice(-3)], [11, ["Unpin", "Glass", "Unglass"]], "the numbers of the server")
+	t.equal([Actor.ACTS.size(), Actor.ACTS.slice(-4)], [12, ["Unpin", "Glass", "Unglass", "Pin4"]], "the numbers of the server")
 	_players._net = null
 	_world.modules.erase(&"net")
 	net.free()

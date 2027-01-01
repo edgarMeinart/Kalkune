@@ -9,7 +9,7 @@ const MINI_PLAN := 240.0
 const MINI_M := 60.0             ## m from its middle to its rim: on foot, in a car
 const MINI_CAR_M := 130.0
 const SHEET := Vector2(1200, 0)
-const SOMETIMES: Array[String] = ["cut", "march", "rounds", "convoy", "supply", "mine", "strike"]      ## marks that the legend has only while they are on the map
+const SOMETIMES: Array[String] = ["cut", "march", "rounds", "convoy", "supply", "mine", "strike", "tag"]      ## marks that the legend has only while they are on the map
 const PAPER := Color("f4f1e6")
 const INK := Color("1f3527")
 
@@ -526,6 +526,9 @@ func _input(event: InputEvent) -> void:
 
 
 func show_map(on: bool) -> void:
+	var audio := world.module(&"audio") if on != open else null
+	if audio:
+		audio.play("ui_open" if on else "ui_close")
 	open = on
 	_update()
 
@@ -568,9 +571,9 @@ func _update() -> void:
 		for mark: String in local.legend():
 			if not mark in horde_marks:
 				horde_marks.append(mark)
-	var gear := world.module(&"gear")
-	if gear:
-		for m: Dictionary in gear.map_marks():
+	for title: StringName in [&"gear", &"quiet"]:
+		var node := world.module(title)
+		for m: Dictionary in node.map_marks() if node else []:
 			if not m.kind in horde_marks:
 				horde_marks.append(m.kind)
 	if horde_marks != _horde_marks:

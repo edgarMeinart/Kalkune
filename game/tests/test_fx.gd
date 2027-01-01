@@ -202,3 +202,48 @@ func test_flashes_end_and_the_oldest_goes_first() -> bool:
 	t.check(not flashes.visible, "no draw call without a flash")
 	flashes.free()
 	return true
+
+
+static func _box(world: World, at: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = Site.LAYER_WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	body.add_child(shape)
+	body.position = at
+	world.add_child(body)
+
+
+## Water falls from the edge of a canopy, and not where the roof goes on or a wall stands.
+func test_a_canopy_drips_at_its_edge() -> bool:
+	const LOW := 700.0
+	var tree: SceneTree = t
+	var world := World.new()
+	tree.root.add_child(world)
+	_box(world, Vector3(0, LOW + 3.0, 0), Vector3(4.0, 0.2, 40.0))
+	_box(world, Vector3(0, LOW + 1.0, 8.0), Vector3(40.0, 2.0, 0.2))
+	var air := FxAir.new(world, null, null, null)
+	world.add_child(air)
+	await tree.physics_frame
+	await tree.physics_frame
+	var edge := air.edge_from(Vector3(0.5, LOW + 1.2, 0), Vector3.RIGHT)
+	t.check(edge.distance_to(Vector3(2.0, LOW + 2.9, 0)) < 0.06, "at the edge: %s" % edge)
+	t.equal(air.edge_from(Vector3(0.5, LOW + 1.2, 0), Vector3.BACK), Vector3.INF, "the roof goes on")
+	t.equal(air.edge_from(Vector3(1.0, LOW + 1.2, 6.5), Vector3(0.7, 0, 0.7)), Vector3.INF, "a wall before the edge")
+	t.equal(air.edge_from(Vector3(5.0, LOW + 1.2, 0), Vector3.RIGHT), Vector3.INF, "no roof")
+	world.queue_free()
+	return true
+
+
+## The tail of a flying piece is made at the blast, each puff for its own time: the last one must still come.
+func test_a_late_particle_is_not_lost() -> bool:
+	var set_ := FxParticles.new(8, FxParticles.Look.SMOKE, null, null)
+	(t as SceneTree).root.add_child(set_)
+	set_.add(Vector3.ZERO, Vector3.ZERO, 0.5, 1.0, 1.0, 0.0, 0.0, FxParticles.DISC, Vector3.ZERO, Color.WHITE, 1.0)
+	set_.step(1.2, Color.WHITE)
+	t.check(set_.visible, "it lives from 1.0 to 1.5 s")
+	set_.step(0.4, Color.WHITE)
+	t.check(not set_.visible, "and then it is over")
+	set_.queue_free()
+	return true

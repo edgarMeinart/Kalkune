@@ -202,7 +202,7 @@ func _start() -> void:
 	combat._show_hands()
 	select(shown)
 	_at = _place()
-	combat.sound(&"play", ["ui_click"])
+	combat.sound(&"play", ["ui_open"])
 
 
 func close() -> void:
@@ -212,6 +212,7 @@ func close() -> void:
 	visible = false
 	Stage.cover(combat.world, self, _covered, false)
 	_drag = false
+	combat.sound(&"play", ["ui_close"])
 	if _gun:
 		_gun.queue_free()
 		_gun = null
@@ -352,7 +353,7 @@ func _render_rack() -> void:
 				var gap := Control.new()
 				gap.custom_minimum_size.x = 14
 				row.add_child(gap)
-			for w in Arsenal.guns.size():
+			for w in mini(Arsenal.guns.size(), Arsenal.known):
 				if Arsenal.guns[w].cls == id:
 					row.add_child(_on_rack(w, places.find(w)))
 		_rack.add_child(row)
@@ -522,7 +523,7 @@ func _value(s: int, v: int) -> Button:
 func _numbers(m: Array) -> Array[Array]:
 	var e := Arsenal.effective(shown, m)
 	var seen := minf(1.0, (0.12 if e.quiet else 0.45 + e.flash) + [0.0, 0.08, 0.2][m[Arsenal.SIDE]] + (0.12 if e.tracer else 0.0) + (0.08 if e.v0 > 343.0 else 0.0))
-	return [[e.dmg / 90.0, str(e.dmg)], [1.0 - e.ads / 0.0036, combat.text("unit.mrad", {"n": "%.1f" % (e.ads * 1000.0)})], [1.0 - e.hip / 0.1, combat.text("unit.mrad", {"n": "%.0f" % (e.hip * 1000.0)})],
+	return [[e.dmg * maxi(1, e.pellets) / 90.0, "%d × %d" % [e.pellets, e.dmg] if e.pellets else str(e.dmg)], [1.0 - e.ads / 0.0036, combat.text("unit.mrad", {"n": "%.1f" % (e.ads * 1000.0)})], [1.0 - e.hip / 0.1, combat.text("unit.mrad", {"n": "%.0f" % (e.hip * 1000.0)})],
 		[e.kick.x / 0.062, "%.0f" % (e.kick.x * 1000.0)], [e.ads_time / 0.65, combat.text("unit.s", {"n": "%.2f" % e.ads_time})], [sqrt(e.mag / 200.0), str(e.mag)],
 		[e.reload / 7.4, combat.text("unit.s", {"n": "%.1f" % e.reload})], [seen, "%d %%" % roundi(seen * 100.0)]]
 

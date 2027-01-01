@@ -279,6 +279,32 @@ func test_switch_pane_and_lamp() -> bool:
 	return true
 
 
+func test_the_switch_that_he_looks_at() -> bool:
+	await _start()
+	await _go(-2, -298)
+	var house: TownHouses.House = _land.houses.houses[4891]
+	await _until(func() -> bool: return house.interiors[0].ready)
+	var two := house.rooms.filter(func(r: TownHouses.Room) -> bool: return r.shown and r.has_switch)
+	var mine: TownHouses.Room = two[0]
+	var other: TownHouses.Room = two[1]
+	var was := [other.switch_at, other.switch_turn]
+	var turn := Basis(Vector3.UP, mine.switch_turn)
+	# the switch of a bathroom is 14 cm beside that of the hall: from the side it is the nearer one
+	other.switch_turn = mine.switch_turn
+	other.switch_at = mine.switch_at + turn * Vector3(0.14, 0, 0)
+	var eye := mine.switch_at + turn * Vector3(1.2, 0.4, 0.5)
+	for r: TownHouses.Room in [mine, other]:
+		t.equal(_land.houses.aim_switch(eye, r.switch_at).title, r.title, "the switch in the middle of the eye, not the one before it")
+	# the switch of the next room is at the other side of the same wall
+	other.switch_turn = mine.switch_turn + PI
+	other.switch_at = mine.switch_at + turn * Vector3(0, 0, -0.12)
+	for side: Array in [[mine, 0.8], [other, -0.9]]:
+		t.equal(_land.houses.aim_switch(mine.switch_at + turn * Vector3(0.5, 0.4, side[1]), mine.switch_at).title, side[0].title, "the switch at this side of the wall")
+	other.switch_at = was[0]
+	other.switch_turn = was[1]
+	return true
+
+
 func test_hole_goes_through_the_wall_of_a_house() -> bool:
 	await _start()
 	await _go(-2, -298)
@@ -286,8 +312,14 @@ func test_hole_goes_through_the_wall_of_a_house() -> bool:
 	var middle := house.box.get_center()
 	var hit := _world.ray(Vector3(middle.x, house.y0 + 0.3, house.box.end.z + 2.0), Vector3(middle.x, house.y0 + 0.3, middle.z))
 	t.check(not hit.is_empty() and hit.collider.has_meta("house_cut"), "a wall: %s" % hit)
+	# the other bodies in its reach wait: the player shoots and walks through what he hit
+	var first: Array[bool] = []
+	var look := func() -> void: first.append(hit.collider.has_meta("whole"))
+	_land.houses.cut_done.connect(look)
 	t.check(_land.add_hole(hit.position, 1.2), "the hole reaches a detailed house")
 	await _until(_land.houses.is_cut)
+	_land.houses.cut_done.disconnect(look)
+	t.check(first.size() > 1 and first[0], "the wall that was hit opens first: %s" % [first])
 	await _run(0.1)
 	var after := _world.ray(Vector3(middle.x, house.y0 + 0.3, house.box.end.z + 2.0), hit.position - hit.normal * 0.4)
 	t.check(after.is_empty(), "nothing is left of the wall in the hole: %s" % after)
