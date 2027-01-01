@@ -25,6 +25,7 @@ var _far_in := 4.0
 var _accent_in := 0.0
 var _hush := 0.0                 ## s: all others are quiet before a roar
 var giant: GiantSteps
+var calm := 0.0                  ## 0..1: the quiet mode (module `quiet`): their breath and their steps come forward, the music goes back
 
 
 func _init(effects: ZombieEffects) -> void:
@@ -40,11 +41,11 @@ static func _stop(voice: Object, fade: float) -> void:
 		voice.stop(fade)
 
 
-func _say(title: String, at: Vector3, rate := 1.0) -> void:
+func _say(title: String, at: Vector3, rate := 1.0, level := 1.0) -> void:
 	if _budget < 1.0:
 		return
 	_budget -= 1.0
-	_effects.sound(title, at, _part(), 0.0, rate)
+	_effects.sound(title, at, _part() * level, 0.0, rate)
 
 
 func _part() -> float:
@@ -74,7 +75,7 @@ func step(z: Zombie, delta: float, speed: float) -> void:
 			var at := z.draw + Vector3(0, 0.3 if low else z.height() * 0.9, 0)
 			var rate := 0.92 + (z.look % 16) / 100.0
 			if quiet:
-				_say("z_lurk", at)
+				_say("z_lurk", at, 1.0, 1.0 + 0.9 * calm)
 			elif low:
 				_say("z_crawl", at, rate)
 			elif d < BREATH and not z.boss() and not z.kind.has("run") and randf() < 0.55:
@@ -92,8 +93,8 @@ func step(z: Zombie, delta: float, speed: float) -> void:
 				giant.step(z.draw, d)
 			if d < 25.0:
 				_effects.quake(z.draw, 0.2 if z.mode == Mode.CHARGE else 0.08)
-		elif d < 18.0 and not low and horde.nearest.has(z.id):
-			_effects.sound("z_step", z.draw, _part())
+		elif d < 18.0 + 8.0 * calm and not low and horde.nearest.has(z.id):
+			_effects.sound("z_step", z.draw, _part() * (1.0 + 0.8 * calm))
 	if z.k == ZombieKinds.SIREN:
 		_weeping(z, d)
 
@@ -150,7 +151,7 @@ func ambience(delta: float, all: Dictionary[int, Zombie], st: String, left: floa
 	if want.y > 0.4 and _level.y < 0.15 and _accent_in <= 0.0:      # the dead are upon him at once
 		_accent_in = ACCENT
 		_effects.sound("music_accent")
-	music(delta, want)
+	music(delta, want * (1.0 - 0.7 * calm))
 
 
 ## Now and then one of the far ones groans: the ear counts them before the eye does.

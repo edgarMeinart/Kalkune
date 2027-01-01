@@ -45,6 +45,7 @@ const KINDS: Dictionary[String, Array] = {
 	"convoy": ["roadblock", Color("1a2119"), Color("f0c24a"), "map.convoy"],
 	"supply": ["car", Color("1a2119"), Color("f0c24a"), "map.supply"],
 	"mine": ["claymore", Color("1a2119"), Color("c9d08a"), "map.mine"],
+	"tag": ["tag", Color("1a2119"), Color("f0c24a"), "map.tag"],
 	"strike": ["strike", Color("fff6dc"), Color("d02a18"), "map.strike"],
 }
 const CROWNS: Dictionary[String, float] = {"spruce": 2.4, "pine": 2.8, "lilac": 1.6, "briar": 0.9, "wormwood": 0.0, "pinelet": 0.8, "buckthorn": 1.8, "sallow": 2.2, "rowan": 2.2, "cherry": 2.2}
