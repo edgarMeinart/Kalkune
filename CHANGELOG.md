@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - Blasts, hits on each surface, smoke and the air look real: fire that tears, smoke that the fire lights, pieces that stay, deep bullet holes, splashes of rain, drops from roofs, leaves, breath in the cold. [Details](changelog/2027-01-01-blasts-and-air.md)
+- The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
 
