@@ -142,6 +142,7 @@ func test_what_the_commander_believes() -> bool:
 	t.equal([s.belief, s.belief_until], ["deaf", 0], "two lies")
 	sectors.take({"t": "belief", "s": "manor", "v": "none", "left": 0})
 	t.check(s.belief == "" and not FrontSigns.marked(s), "he forgot it")
+	sectors.free()
 	return true
 
 

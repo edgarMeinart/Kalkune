@@ -178,7 +178,7 @@ func _act() -> void:
 	await _wait(0.6)
 	_say({"bangs": _heard.get("jobbang", 0), "left": _jobs.things.all.size()})
 	# his bottle is a tin
-	_world.module(&"weapons")._nade = Grenades.BOTTLE
+	_world.module(&"weapons")._nade = _world.module(&"weapons").grenades.BOTTLE
 	_key(&"grenade", true)
 	await _wait(1.2)
 	await _shot("walker-tin")
