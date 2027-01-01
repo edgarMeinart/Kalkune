@@ -26,7 +26,7 @@ const KEEP = 1024, PART = 1023;      // `_FEATURE_ID_1` of the detail files
 export const KEEP_BIT = 1 << 19;     // the holes never cut this surface
 const GROUND = /^solid__W_\d+_\d+_ground$/;
 const WATERS = new Set(['lake', 'river', 'flow']);      // whole: they are sorted by their middle
-const GRASS = new Set(['k16_tinhabitedgrass', 'k16_sands_turf']);
+const GRASS = new Set(['k16_town_grass', 'k16_sands_turf']);
 
 
 /** The height field of the tile from the ground mesh (NaN where no ground face is: the site rectangle). */
@@ -169,7 +169,7 @@ function fenceMesh(boxes) {
     }
     for (let f = 0; f < 36; f++) idx[i * 36 + f] = i * 8 + faces[f];
   }
-  return { name: 'col__fence', material: 'k16_tinhabitedfence', pos, nor: null, uv: null, uv1: null, uv2: null, col: null, fid: null, fid1: null, idx };
+  return { name: 'col__fence', material: 'k16_town_fence', pos, nor: null, uv: null, uv1: null, uv2: null, col: null, fid: null, fid1: null, idx };
 }
 
 /** Removes the triangles for which `gone(first index of the triangle)` is true. */
@@ -273,7 +273,7 @@ function mergeWater(meshes, extras, file, size, msg) {
   for (let k = meshes.length - 1; k >= 0; k--) {
     const m = meshes[k];
     if (m.name.startsWith('water__') && m.material !== 'k16_lake_water') meshes.splice(k, 1);
-    else if (W.shore && m.material === 'k16_tinhabitedshore' && m.idx.length === W.shore.n) {
+    else if (W.shore && m.material === 'k16_town_shore' && m.idx.length === W.shore.n) {
       const tris = new Set(W.shore.t);
       dropTriangles(m, (t) => tris.has(t / 3));
     }
@@ -303,7 +303,7 @@ function leftOver(meshes) {
  * becomes a line, as in the site (siteRoads.js).
  */
 function smoothAsphalt(meshes, cuts) {
-  const of = (test) => meshes.filter(test), isNew = (m) => m.name.startsWith('solid__rd_'), material = 'k16_tinhabitedasphalt', lawn = 'k16_tinhabitedgrass';
+  const of = (test) => meshes.filter(test), isNew = (m) => m.name.startsWith('solid__rd_'), material = 'k16_town_asphalt', lawn = 'k16_town_grass';
   const old = of((m) => GROUND.test(m.name) && m.material === material);
   if (!cuts[material] || !leftOver(old)) return;
   // dark patches of it lay in the new tar of the level crossings: they become tar
@@ -486,7 +486,7 @@ export async function buildChunk(msg, get) {
 
 /** What stands at the measured roads of the site (site_roads.glb) and the roads: the site itself has their collision (site.js). */
 export async function buildSiteRoads(msg, get) {
-  const relief = reliefOf(msg.ground), { meshes: raw, detail } = await readTile(await get(msg.url)), all = raw.map((m) => (ROAD_GROUND.test(m.name) ? onRelief(m, relief) : m)), meshes = all.filter((m) => m.material !== 'k16_tinhabitedgrass').map((m) => (m.material === 'k16_dt_rd_tar' || m.material === 'k16_dt_rd_dirt' ? scraps(m)[0] : m));      // the site draws the lawn and the scraps (siteRoads.js)
+  const relief = reliefOf(msg.ground), { meshes: raw, detail } = await readTile(await get(msg.url)), all = raw.map((m) => (ROAD_GROUND.test(m.name) ? onRelief(m, relief) : m)), meshes = all.filter((m) => m.material !== 'k16_town_grass').map((m) => (m.material === 'k16_dt_rd_tar' || m.material === 'k16_dt_rd_dirt' ? scraps(m)[0] : m));      // the site draws the lawn and the scraps (siteRoads.js)
   const lists = [[undefined, undefined], [detail.inst, detail.brk]], things = thingsOf(lists), own = ownWalls(lists), spans = detail.spans ?? [];
   for (const m of meshes) {
     if (m.name.startsWith('col__')) dropTriangles(m, (t) => own(m.pos, m.idx[t], m.idx[t + 1], m.idx[t + 2]));
