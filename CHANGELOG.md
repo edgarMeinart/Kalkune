@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- Two new places to fight: the sleeper depot on the railway sidings, with a track-laying crane and a work train, and the farm yard in Randene, with a hay loft, a grain hangar and a pump house. Both have light at night. [Details](changelog/2027-01-01-places.md)
+
 ## 2026-12-31
 
 - Eleven new enemies come in the great siege, for all players: from a sprinter and a bog frog to a giant and a swamp witch. [Details](changelog/2026-12-31-specialists-live.md)

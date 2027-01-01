@@ -141,6 +141,22 @@ func test_the_city_chooses_again_only_when_it_must() -> bool:
 	return true
 
 
+func test_a_place_made_by_hand_has_lights_without_a_post() -> bool:
+	var land := Territory.new()
+	var tile := TownTile.new()
+	tile.doc = {"entries": [], "lit": [[1.0, 2.0, 3.0, "led"], [4.0, 5.0, 6.0, "a kind of a later build"]]}
+	land._add_lamps("1,2", tile, null)
+	var list: Array = land._lamps.get("1,2", [])
+	t.equal(list.map(func(l: Array) -> Array: return [l[0], l[1]]), [[Vector3(1, 2, 3), Territory.LAMP_COLOR.led], [Vector3(4, 5, 6), Territory.LAMP_COLOR.sodium]], "the places and the colours")
+	t.check(not land.things.is_down(list[0][2]), "no post that falls puts them out")
+	tile.doc = {"entries": []}
+	land._add_lamps("1,3", tile, null)
+	t.check(not land._lamps.has("1,3"), "a tile of an older build has none")
+	tile.free()
+	land.free()
+	return true
+
+
 func test_player_walks_from_the_site_into_a_tile() -> bool:
 	await _start()
 	await _go(-60, -236, 1.0)
