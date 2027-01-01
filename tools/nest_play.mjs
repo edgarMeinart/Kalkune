@@ -60,7 +60,7 @@ async function run() {
     const file = join(data, 'profiles.json'), all = JSON.parse(readFileSync(file, 'utf8')), one = Object.values(all.players)[0];
     one.purse = { ...(one.purse ?? {}), money: 9000 };
     writeFileSync(file, JSON.stringify(all));
-    await up({ K16_ASSAULT: `${o.sector}:${o.size}` });
+    await up(+o.fight ? { K16_ASSAULT: `${o.sector}:${o.size}` } : {});      // --fight 0: no zombies, for the look from outside
     page.log.length = 0;
     await page.send('Page.reload');
     await Bun.sleep(1500);
@@ -169,7 +169,7 @@ async function run() {
     }
     const score = await ask('module("net").get("score")').catch(() => '');
     say('bursts', fired, 'zombies that went', dead.size, 'score', score);
-    if (!fired) fail('no burst');
+    if (!fired && +o.fight) fail('no burst');
 
     if (o.second) {
       two = await open(`${HOME}?debug&server=${WS}`, { profile: o.second, size: SIZE });
@@ -222,7 +222,7 @@ async function run() {
     await down();
     const logs = join(data, 'logs'), lines = existsSync(logs) ? readdirSync(logs).filter((f) => f.endsWith('.txt')).flatMap((f) => readFileSync(join(logs, f), 'utf8').split('\n')) : [];
     for (const l of lines.filter((l) => /nsv/.test(l))) say(l);
-    if (!lines.some((l) => /KILL/.test(l) && /nsv/.test(l))) fail('the gun killed nothing');
+    if (+o.fight && !lines.some((l) => /KILL/.test(l) && /nsv/.test(l))) fail('the gun killed nothing');
     rmSync(data, { recursive: true, force: true });
   }
 }
