@@ -10,6 +10,7 @@ const KNOWN_S := 0.35               ## s that one clear sight is good for
 const RAYS := 3                     ## in a frame
 const ASLEEP := 0.7                 ## it hears so much of a distance
 const SIDE := 46.0
+const TOP := 0.155                  ## part of the height: the words of the sector are over it
 
 var rows: Array[Dictionary] = []      ## {at: px, side, icon, ear, alpha, look: way on the screen or ZERO}
 var _clear: Dictionary[int, float] = {}        ## resident -> s since the last clear sight
@@ -73,6 +74,7 @@ func show_heads(world: World, all: Dictionary[int, Zombie], shown: Dictionary[in
 			var top := z.draw + Vector3(0, 0.75 if z.crawls() or z.mode == ZombieKinds.Mode.DEAD else z.height() + 0.34, 0)
 			var k := clampf(1.25 - n[0] / (FAR if not n[4] else SHOWN_FAR), 0.45, 1.0)
 			var px := camera.unproject_position(top) * screen / Vector2(camera.get_viewport().get_visible_rect().size)
+			px.y = maxf(px.y, TOP * screen.y)
 			var way := Vector2.ZERO
 			if n[4]:
 				var ahead := top + Vector3(-sin(z.yaw), 0, -cos(z.yaw)) * 1.4
