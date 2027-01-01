@@ -87,3 +87,11 @@ func test_a_bottle_breaks_at_its_first_contact() -> bool:
 		far = maxf(far, -end.z)
 	t.check(far > 9.5 and far <= 12.0, "the longest throw is %.1f m" % far)
 	return true
+
+
+## The number of a thing that a hand throws is the same in all tables: a wrong one had no model, and its action ended the link to the server.
+func test_what_the_hand_throws_has_one_number() -> bool:
+	for k: int in Combat.THROWN:
+		t.equal(ThrowView.NAMES[k], Grenades.KINDS[k].id, "the hand takes what flies: %d" % k)
+		t.check("Pin%d" % k in Actor.ACTS, "the others see the hand with %s" % Grenades.KINDS[k].id)
+	return true

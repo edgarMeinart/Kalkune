@@ -3,6 +3,7 @@ extends Node3D
 ## one small map, the ground seen from above (`_bake`), made again when the camera moved 12 m from its middle.
 ## The grass has no effect on the game: no collision, no shadow of its own.
 
+const Falls := preload("res://plants/tree_fall.gd")
 const BARE := 8                   ## circles without blades
 const SPAN := 160.0                       ## m, the map; `TEXELS` of a side
 const TEXELS := 512
@@ -300,7 +301,7 @@ func _physics_process(_delta: float) -> void:
 		_cars.sort_custom(func(a: Array, b: Array) -> bool: return eye.distance_squared_to(a[0]) < eye.distance_squared_to(b[0]))
 	for car: Array in _cars:
 		if near.size() < 4 and eye.distance_to(car[0]) < REACH[2]:
-			var nose := Vector2(car[1].x, car[1].z).normalized() * (0.6 if int(car[2]) == 1 else 1.0)      # a shorter axis: a larger vehicle
+			var nose := Vector2(car[1].x, car[1].z).normalized() * (0.6 if Falls.push_of(int(car[2])).half.y > 3.0 else 1.0)      # a shorter axis: a larger vehicle
 			near.append(Vector4(car[0].x, car[0].z, nose.x, nose.y))
 	while near.size() < 4:
 		near.append(Vector4(1e6, 1e6, 1, 0))

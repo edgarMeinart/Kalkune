@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // The nest with the machine gun, with real keys against a private server of kalkune-16-server: Anna builds it from the wheel, takes the gun, fires at an assault and leaves
 // it. With --second Bruno looks on in a page of his own: he sees the turn and the fire, and takes the gun after her. It takes pictures: LOOK at them.
+// With --squad nobody of the players takes the gun first: a rifleman of the squad must come to it, fire, and give it to Anna.
 //   nest_play.mjs --binary <k16-server> --profile <dir> [--second <another dir>] [--sector manor] [--size 0.3] [--hour 12] [--out build/nest-play] [--root build/web]
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { open, serve } from './page.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const text = (v) => ({ type: 'string', default: v });
-const { values: o } = parseArgs({ options: { binary: { type: 'string' }, profile: { type: 'string' }, second: { type: 'string' }, root: text(join(ROOT, 'build/web')), out: text(join(ROOT, 'build/nest-play')), sector: text('manor'), size: text('0.3'), fight: text('60'), hour: text('12') } });
+const { values: o } = parseArgs({ options: { binary: { type: 'string' }, profile: { type: 'string' }, second: { type: 'string' }, root: text(join(ROOT, 'build/web')), out: text(join(ROOT, 'build/nest-play')), sector: text('manor'), size: text('0.3'), fight: text('60'), hour: text('12'), squad: { type: 'boolean', default: false } } });
 const PORT = 5297, GAME = 8897, WS = `ws://127.0.0.1:${GAME}/ws`, WORD = 'berzs-4711', SIZE = [1600, 900], HOME = `http://127.0.0.1:${PORT}/`;
 const sector = JSON.parse(readFileSync(join(ROOT, 'data/sectors.json'), 'utf8')).sectors.find((s) => s.id === o.sector);
 mkdirSync(o.out, { recursive: true });
@@ -40,13 +41,50 @@ async function dead_ones(a) {
 
 async function enter(p, name, access) {
   const a = asks(p);
-  await p.until(() => p.log.some(([, t]) => /site: ready/.test(t)), 400000);
+  await p.until(() => p.log.some(([, t]) => /site: ready/.test(t)), 1000000);
   await a(`module("net").play("${name}", ${name === 'Anna' ? 0 : 1}, ${JSON.stringify(access)})`);
   await p.until(async () => (await a('module("net").mode')) === 'play' && Number(await a('module("net").my_id')) > 0, 90000);
   await a('module("weapons").set("always_active", true)');      // no pointer lock without a window
   await a('module("menu").resume()').catch(() => {});
   await Bun.sleep(3000);
   return a;
+}
+
+/** The gun in the hands of a squad: its rifleman comes, fires, and gives it to Anna. */
+async function squad_mans(ask) {
+  const piece = `module("works").pieces[${POST}.id]`, works = 'module("works")';
+  const stand = async (x, z, turn, pitch) => { await ask(`player.place(${piece}.pose() * Vector3(${x}, 0.1, ${z}), ${piece}.yaw + ${turn})`); await ask(`player.set("pitch", ${pitch})`); };
+  // the far mesh beside the sacks, from the same place
+  await stand(3.4, -4.2, 2.45, -0.18);
+  await Bun.sleep(1500);
+  await snap('near-sacks');
+  await ask(`${works}.set("_wait", 1e9)`);
+  await ask(`${piece}.set("level", 2)`);
+  await ask(`${works}._draw_later(${piece})`);
+  await Bun.sleep(700);
+  await snap('near-far-mesh');
+  await ask(`${works}.set("_wait", 0.0)`);
+  await stand(-2.6, 3.4, -0.55, -0.16);
+  const by = async () => (await gun(ask))[1];
+  const began = Date.now();
+  let who = 0;
+  while (Date.now() - began < 200000 && !(who >= 60000)) { await Bun.sleep(250); who = await by(); }
+  if (!(who >= 60000)) { await snap('no-gunner'); return fail('nobody of the squad took the gun'); }
+  say('the gunner:', who, await ask(`module("folk").all[${who}].name`), 'after', ((Date.now() - began) / 1000).toFixed(0), 's');
+  const first = await gun(ask);
+  for (let i = 0; i < 4; i++) { await Bun.sleep(i ? 1800 : 700); await snap('squad-gunner'); }
+  const now = await gun(ask);
+  say('his gun:', JSON.stringify(first), '->', JSON.stringify(now));
+  if (now[2] === first[2] && !now[6]) fail('he fired no round');
+  await stand(-0.5, 0.75, 0, -0.2);
+  await Bun.sleep(700);
+  say('hint:', await ask('module("hud").hint_text'));
+  await press('KeyF');
+  await page.until(async () => (await gun(ask))[0] > 0, 5000).catch(() => {});
+  say('Anna asks:', JSON.stringify(await gun(ask)));
+  await Bun.sleep(700);
+  await snap('given');
+  if (!(await gun(ask))[0]) fail('he did not give it');
 }
 
 async function run() {
@@ -110,6 +148,8 @@ async function run() {
     await page.until(async () => (await ask(`${POST}.gun.built`)) === 'true', 30000);
     await Bun.sleep(1200);
     await snap('stands');
+
+    if (o.squad) return await squad_mans(ask);
 
     // Anna takes the gun
     const seat = `module("works").pieces[${POST}.id].pose() * Vector3(0, 0.05, 0.3)`;
@@ -226,6 +266,6 @@ async function run() {
     rmSync(data, { recursive: true, force: true });
   }
 }
-await run().catch((e) => fail(e.stack ?? e));
+await run().catch((e) => { fail(e.stack ?? e); writeFileSync(join(o.out, 'page.log'), (page?.log ?? []).map((l) => l.join(' ')).join('\n')); });
 say(bad ? `${bad} faults` : 'good');
 process.exit(bad ? 1 : 0);

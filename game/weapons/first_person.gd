@@ -428,8 +428,8 @@ func _place(e: float, bob := Vector2.ZERO) -> void:
 	if arms:
 		arms.call("pose", id, _idle_t, e, _clip, at, weight)
 		own = _hand_pose() * _grip
-	if clip.has("W"):       # the right hand leaves the grip: the gun has a way of its own
-		own = own.interpolate_with(_track(clip.W[body], at), weight)
+	if clip.has("W"):       # the right hand leaves the grip: the gun has a way of its own, and in the sights it stays at the eye
+		own = own.interpolate_with(_rest, e).interpolate_with(_track(clip.W[body], at), weight)
 	gun.transform = _actor * own
 
 	var r := _raise * _raise

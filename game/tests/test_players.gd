@@ -51,7 +51,7 @@ class Vehicles extends Node:
 	func pose(_c: int) -> Transform3D:
 		return Transform3D.IDENTITY
 
-	func kind(_c: int) -> int:
+	func clips(_c: int) -> int:
 		return 0
 
 	func flood(_c: int) -> float:

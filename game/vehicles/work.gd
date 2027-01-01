@@ -69,7 +69,7 @@ func _far(c: int) -> float:
 	var v: Vehicle = _vehicles.list[c]
 	var p: Vector3 = v.transform.affine_inverse() * (_vehicles.world.player as Player).position
 	var h := v.kind.half
-	return p.distance_to(p.clamp(Vector3(-h.x, 0, v.kind.box_z - h.z), Vector3(h.x, 2.4 if v.kind.armour else 1.5, v.kind.box_z + h.z)))
+	return p.distance_to(p.clamp(Vector3(-h.x, 0, v.kind.box_z - h.z), Vector3(h.x, v.kind.high, v.kind.box_z + h.z)))
 
 
 ## The key opens the wheel of the seats at once, and the work begins when he holds it.
@@ -139,6 +139,9 @@ func hint(c: int) -> Dictionary:
 	if act < 0:
 		return {}
 	var k := part(c)
+	if act == Act.ENGINE and _vehicles.list[c].fuel <= 0.0:
+		var poured := part(c)
+		return {"parts": [{"icon": "gauge", "cls": "bad"}, {"text": I18n.text("work.fuel")} if poured < 0.0 else "%d %%" % roundi(100.0 * poured)]}
 	var icon: String = "btr" if act in [Act.RIGHT, Act.HULL] and _vehicles.list[c].kind.armour else ICONS[act]
 	if act == Act.HULL and k < 0.0:      # a short press still gets him in
 		return {"parts": [{"icon": icon}, {"text": I18n.text(TEXTS[act])}, "%d %%" % roundi(100.0 * _vehicles.list[c].hp / _vehicles.list[c].kind.hp)]}

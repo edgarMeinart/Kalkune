@@ -113,6 +113,10 @@ func _tune(m: Dictionary) -> void:
 			m.color = [1.0, 1.0, 1.0, 1.0]      # the vertices have the colours of the houses (web/src/territory/far.js)
 		"k16_dt_rd_puddle":
 			m.color = [4.6, 3.6, 2.6, 1.0]      # muddy water: the picture is that of a black hole
+		"k16_dt_rd_ploughed":
+			m.color = [1.9, 2.25, 2.6, 1.0]      # wet loam has an albedo near 0.09, 0.066, 0.045; the picture alone was black from the air
+		"k16_dt_rd_mud":
+			m.color = [1.35, 1.45, 1.5, 1.0]
 	if m.name in ["k16_dt_rd_dirt", "k16_dt_rd_gravel", "k16_dt_rd_mud"]:
 		m.rough = 1.0      # dry sand has no blue shine of the sky far away
 

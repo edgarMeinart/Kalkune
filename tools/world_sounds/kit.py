@@ -71,7 +71,7 @@ def rec(key, at=0.0, length=None, rate=1.0, lo=30, hi=20000, back=False, fade=(0
     if rate != 1:
         x = speed(x, rate)
     x = band(x - x.mean(), lo, hi)
-    x = ends(x, *fade)
+    x = ends(x, *(min(s, len(x) / RATE / 2) for s in fade))
     return x if raw else x / np.sqrt(np.mean(x * x) + 1e-12)
 
 

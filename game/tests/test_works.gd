@@ -38,6 +38,29 @@ func test_a_far_piece_is_as_high_as_the_server_says() -> bool:
 	return true
 
 
+## The nest from far is the straight piece along the arc: the shoulders are higher than the front.
+func test_the_nest_from_far() -> bool:
+	var sacks: Sacks = await Sacks.open(t)
+	for stage in Sacks.STAGES:
+		var mesh := sacks.piece(WorksLayout.NEST, stage)
+		var box := mesh.get_aabb()
+		var high := 1.46 * PARTS[stage] if stage < 4 else 0.20
+		t.check(absf(box.end.y - high) < 0.05, "%d: %.2f m high, not %.2f" % [stage, box.end.y, high])
+		t.check(box.position.z < -1.45 and box.position.z > -1.95 and box.end.z < 0.2 and absf(box.position.x + box.end.x) < 0.1, "%d: a half round before its middle, %s" % [stage, box])
+		t.check(_triangles(mesh) == 2 * _triangles(sacks.piece(WorksLayout.STRAIGHT, stage)), "%d: %d triangles" % [stage, _triangles(mesh)])
+		t.check(mesh.surface_get_material(0) == sacks.far_material, "%d has the far material" % stage)
+		t.equal(mesh.surface_get_format(0), sacks.sack(0, 0).surface_get_format(0), "%d has the vertex form of the sacks" % stage)
+	var points: PackedVector3Array = sacks.piece(WorksLayout.NEST, 0).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var front := 0.0
+	for p in points:
+		var far := Vector2(p.x, p.z).length()
+		t.check(far > 1.1 and far < 1.6, "a corner %.2f m from the middle" % far)
+		if absf(p.x) < 0.5:
+			front = maxf(front, p.y)
+	t.check(absf(front - 1.1) < 0.05, "the front is %.2f m high" % front)
+	return true
+
+
 ## A Mac keeps 96 render pipelines: all of a wall has one shader and one vertex form.
 func test_all_of_a_wall_has_one_vertex_form() -> bool:
 	var sacks: Sacks = await Sacks.open(t)

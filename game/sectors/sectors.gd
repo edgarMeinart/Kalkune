@@ -68,6 +68,8 @@ class Sector:
 	var nest := false                ## `commander`: the players know a nest of the horde here
 	var sign := ""                   ## `commander`: what the horde did here last: strong, left, probe, feint
 	var post := false                ## `commander`: his command post is here
+	var belief := ""                 ## what the commander believes after the detonators of a signalman: few, many, deaf (#311)
+	var belief_until := 0            ## ms: then he forgets it
 	var last := ""                   ## `campaign`: this gate has the final operation: open, runs, shut
 	var alone := false               ## the players here lost its live fight: the defence goes on without them, as numbers
 
@@ -132,6 +134,9 @@ func take(ev: Dictionary) -> void:
 				_take_war(ev.war)
 			for a: Dictionary in ev.get("assaults", []):
 				_take_fight(a)
+			if ev.get("jobs") is Dictionary:
+				for b: Dictionary in ev.jobs.get("beliefs", []):
+					_take_belief(b)
 			war_changed.emit()
 		"sectors":
 			_news = true
@@ -151,6 +156,8 @@ func take(ev: Dictionary) -> void:
 				_news = true
 				_take_stage(s, ev.get("stage"))
 				changed.emit(s.id)
+		"belief":
+			_take_belief(ev)
 		"route":
 			_take_route(ev)
 		"report":
@@ -189,6 +196,14 @@ func lose() -> void:
 
 func now() -> int:
 	return lost_at if lost_at >= 0 else clock.call()
+
+
+func _take_belief(ev: Dictionary) -> void:
+	var s: Sector = rows.get(str(ev.s))
+	if s:
+		s.belief = ev.v if ev.v in ["few", "many", "deaf"] else ""
+		s.belief_until = _end(ev.get("left")) if s.belief in ["few", "many"] else 0
+		changed.emit(s.id)
 
 
 func _end(left: Variant) -> int:
