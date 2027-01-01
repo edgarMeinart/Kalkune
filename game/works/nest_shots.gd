@@ -4,7 +4,7 @@ extends VehicleGuns
 
 const W := 103                    ## on the server, and in `vehicle_guns` of game/audio/mix.json
 const NSV := 2                    ## its place in `GUNS`
-const LOOK := 1.35                ## of the flash against that of the KPVT
+const LOOK := 1.8                 ## m: the flash
 
 var sand_cm := 45.0
 

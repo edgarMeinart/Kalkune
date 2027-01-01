@@ -153,8 +153,8 @@ async function run() {
       left = [...ids];
       const me = JSON.parse(await ask('[player.camera.global_position.x, player.camera.global_position.y, player.camera.global_position.z, player.yaw, player.pitch, module("works").pieces[' + POST + '.id].yaw]'));
       const aims = rows.map(([id, x, y, z]) => ({ id, yaw: Math.atan2(-(x - me[0]), -(z - me[2])), pitch: Math.atan2(y + 1 - me[1], Math.hypot(x - me[0], z - me[2])), d: Math.hypot(x - me[0], z - me[2]) })).map((a) => ({ ...a, off: Math.atan2(Math.sin(a.yaw - me[5]), Math.cos(a.yaw - me[5])) })).filter((a) => Math.abs(a.off) < 1 && a.d > 4 && a.d < 120 && a.pitch > -0.17).sort((a, c) => a.d - c.d);
-      const s = await gun(ask);
-      if (!s[0]) { say('she lost the gun', JSON.stringify(s), 'alive', await ask('module("weapons").alive')); break; }
+      const s = await gun(ask).catch(() => null);
+      if (!s?.[0]) { say('she lost the gun', JSON.stringify(s), 'alive', await ask('module("weapons").alive')); break; }
       if (!aims.length) { await Bun.sleep(300); continue; }
       seen++;
       const t = aims[0];

@@ -1495,15 +1495,11 @@ func _hold_grips() -> void:
 	for share: Array in [["neck_01", 0.5], ["head", 1.0]]:
 		var by := (face * bone_pose(bones.head).basis.inverse()).get_rotation_quaternion()
 		turn(bones[share[0]], Quaternion.IDENTITY.slerp(by, share[1]))
-	var frames: Dictionary = _bodies.more.throw[body.key].frame
+	var data: Dictionary = _bodies.more.throw[body.key]
 	for i in 2:
 		var side: String = ["l", "r"][i]
-		var k := -1.0 if i == 0 else 1.0
 		var grip := into * _grips[i]
-		var axes := grip.basis.orthonormalized()
-		var way := (axes * Vector3(-k * 0.12, 0.28, -0.95)).normalized()
-		var palm := (axes * Vector3(-k * 0.92, 0.0, -0.38)).normalized()
-		_arm_to(side, Transform3D(ThrowView._frame(way, palm) * Basis(ThrowView._quat(frames[side])), grip.origin - way * 0.085 - palm * 0.03), look * Vector3(k * 0.8, -0.75, 0.2))
+		_arm_to(side, Transform3D(grip.basis.orthonormalized(), grip.origin) * NestView.grasp(data, side), look * Vector3(-0.8 if i == 0 else 0.8, -0.75, 0.2))
 	var bent := _bent_fingers()
 	for finger in bent:
 		skeleton.set_bone_pose_rotation(finger, bent[finger])

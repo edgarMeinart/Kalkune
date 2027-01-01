@@ -584,7 +584,7 @@ func _show(post: Post) -> void:
 
 func _audio(method: StringName, args: Array) -> void:
 	var audio := _world.module(&"audio")
-	if audio:
+	if audio and (method == &"shot" or audio.has("hmg_grab")):      # the sounds of this gun come with the late ones
 		audio.callv(method, args)
 
 
@@ -601,7 +601,7 @@ func _flame(post: Post, at: Vector3, way: Vector3) -> void:
 		return
 	var eye := get_viewport().get_camera_3d().global_position
 	var near := eye.distance_to(at)
-	fx.flash_at(at, way, MuzzleFlash.Shot.new(MuzzleFlash.Form.CONE, NestShots.LOOK * (0.75 if post.id == own else 1.0), fx.ambient().r))
+	fx.flash_at(at, way, MuzzleFlash.Shot.new(MuzzleFlash.Form.CONE, NestShots.LOOK, fx.ambient().r))
 	fx.particles({"n": 1, "p": at, "dir": way, "cone": 0.5, "speed": [2, 6], "tile": VehicleGuns.SMOKE_BOOK, "color": 0xb4b0a8, "alpha": 0.2 * (0.35 if near < 3.0 else 1.0),
 		"size": [0.2, 1.1], "life": [0.4, 1.0], "drag": 3.2, "spin": 0.8})
 	if post.burst % 2 == 0:
