@@ -148,7 +148,7 @@ func start(kind: int) -> bool:
 	_hands.keep_bones()
 	_go("draw")
 	_keys_l = _ready_keys(DRAW_L if kind != 3 else DRAW_L.slice(0, -1) + ([[DRAW, HOLD_FLARE]] as Array[Array]), "l", _vec(_hold.p))
-	_keys_r = _ready_keys(DRAW_R if kind < 4 else [DRAW_R[0], DRAW_R[-1]] as Array[Array], "r", _vec((_body().cap if _parts.has("cap") else _body().ring).p))
+	_keys_r = _ready_keys(DRAW_R if kind < 4 else DRAW_R.slice(0, 1) + DRAW_R.slice(-1), "r", _vec((_body().cap if _parts.has("cap") else _body().ring).p))
 	return true
 
 
