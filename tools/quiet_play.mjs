@@ -2,6 +2,7 @@
 // The quiet mode (#311) in the web build, with real keys against a private server of kalkune-16-server: a low player sees the eye fill, throws a
 // bottle, the resident goes there, and he kills it in silence. LOOK at the pictures.
 //   quiet_play.mjs --server <dir of kalkune-16-server> [--binary <k16-server>] --profile <dir> [--tiles <dir of the streamed files>] [--root build/web] [--out build/quiet]
+//   quiet_play.mjs --native --server <dir> [--binary <k16-server>]      without a browser and without pictures: the game as the app, headless
 // The tool puts the player at his places and turns his view; the keys are real.
 import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, openSync, rmSync } from 'node:fs';
@@ -9,10 +10,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { open as openNative } from './native.mjs';
 import { open, serve } from './page.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { values: o } = parseArgs({ options: { server: { type: 'string' }, binary: { type: 'string' }, profile: { type: 'string' }, tiles: { type: 'string' }, root: { type: 'string', default: join(ROOT, 'build/web') }, out: { type: 'string', default: join(ROOT, 'build/quiet') }, hour: { type: 'string', default: '13' } } });
+const { values: o } = parseArgs({ options: { server: { type: 'string' }, binary: { type: 'string' }, profile: { type: 'string' }, native: { type: 'boolean' }, tiles: { type: 'string' }, root: { type: 'string', default: join(ROOT, 'build/web') }, out: { type: 'string', default: join(ROOT, 'build/quiet') }, hour: { type: 'string', default: '13' } } });
 const PORT = 5231, GAME = 8831, [WANDER, , , LISTEN, LOOK, HUNT, SEARCH] = [0, 1, 2, 3, 4, 5, 6];
 rmSync(o.out, { recursive: true, force: true });
 mkdirSync(o.out, { recursive: true });
@@ -20,17 +22,24 @@ const data = mkdtempSync(join(tmpdir(), 'k16-quiet-')), log = openSync(join(o.ou
 const say = (...a) => console.log(`${((performance.now() - t0) / 1000).toFixed(1).padStart(6)} s `, ...a);
 let bad = 0, pictures = 0;
 const check = (ok, what) => { say(ok ? 'ok   ' : 'WRONG', what); if (!ok) bad++; };
-const srv = spawn(resolve(o.binary ?? join(o.server, 'target/release/k16-server')), [], { env: { PATH: process.env.PATH, HOME: process.env.HOME, K16_ADDR: `127.0.0.1:${GAME}`, K16_ORIGINS: `http://127.0.0.1:${PORT}`, K16_AI_DIRECTOR_MODEL: 'off', K16_COMMANDER_MODEL: 'off', K16_DATA_DIR: data }, stdio: ['ignore', log, log] });
+const srv = spawn(resolve(o.binary ?? join(o.server, 'target/release/k16-server')), [], { env: { PATH: process.env.PATH, HOME: process.env.HOME, K16_ADDR: `127.0.0.1:${GAME}`, K16_ORIGINS: `http://127.0.0.1:${PORT},http://127.0.0.1:5173`, K16_AI_DIRECTOR_MODEL: 'off', K16_COMMANDER_MODEL: 'off', K16_DATA_DIR: data }, stdio: ['ignore', log, log] });
 await Bun.sleep(700);
-const web = serve(o.root, { port: PORT, tiles: o.tiles });
-const page = await open(`http://127.0.0.1:${PORT}/?debug&server=ws://127.0.0.1:${GAME}/ws${o.tiles ? `&tiles=http://127.0.0.1:${PORT}/town` : ''}`, { profile: o.profile, size: [1600, 900], network: true });
+const web = o.native ? { stop() {} } : serve(o.root, { port: PORT, tiles: o.tiles });
+const page = o.native ? await openNative({ env: { KALKUNE_SERVER: `ws://127.0.0.1:${GAME}/ws` }, expected: /audio: .*no file/ }) : await open(`http://127.0.0.1:${PORT}/?debug&server=ws://127.0.0.1:${GAME}/ws${o.tiles ? `&tiles=http://127.0.0.1:${PORT}/town` : ''}`, { profile: o.profile, size: [1600, 900], network: true });
 const sent = [];
 page.onSend = (text) => { sent.push(text); if (sent.length > 12) sent.shift(); };      // the last words before a fault
-const ask = (code) => page.eval(`k16(${JSON.stringify(code)})`);
-const state = async () => JSON.parse(await page.eval(`(kalkune.debug('{}'), kalkune.answer)`));
+const ask = (code) => (o.native ? page.k16(code) : page.eval(`k16(${JSON.stringify(code)})`));
+const state = async () => { const s = o.native ? await page.debug() : await page.eval(`(kalkune.debug('{}'), kalkune.answer)`); return typeof s === 'string' ? JSON.parse(s) : s; };
+if (o.native) {      // the keys of the engine, as a keyboard gives them
+  const event = 'world.get_meta("key")';
+  page.key = async (code, down) => {
+    await ask('world.set_meta("key", Engine.get_singleton("ClassDB").instantiate("InputEventKey"))');
+    await ask(`[${event}.set("physical_keycode", ${code === 'Tab' ? 4194306 : code.charCodeAt(3)}), ${event}.set("pressed", ${down}), Engine.get_singleton("Input").parse_input_event(${event})]`);
+  };
+}
 const quiet = async () => (await state()).stats.quiet;
 /** A picture takes up to 3 s on a computer with other work: the time of the page nearly stands still for it. */
-const snap = async (name) => { await ask('Engine.set("time_scale", 0.02)'); const file = await page.shot(join(o.out, `${String(++pictures).padStart(2, '0')}-${name}.png`)); await ask('Engine.set("time_scale", 1.0)'); return file; };
+const snap = async (name) => { if (o.native) return ''; await ask('Engine.set("time_scale", 0.02)'); const file = await page.shot(join(o.out, `${String(++pictures).padStart(2, '0')}-${name}.png`)); await ask('Engine.set("time_scale", 1.0)'); return file; };
 const press = async (code, ms = 80) => { await page.key(code, true); await Bun.sleep(ms); await page.key(code, false); await Bun.sleep(120); };
 const turn = (from, to, up = 1.0) => { const [dx, dy, dz] = [to[0] - from[0], to[1] + up - from[1] - 0.95, to[2] - from[2]]; return ask(`[player.set("yaw", ${Math.atan2(-dx, -dz)}), player.set("pitch", ${Math.atan2(dy, Math.hypot(dx, dz))})]`); };
 async function stand(x, z, y0) {
@@ -42,6 +51,7 @@ async function stand(x, z, y0) {
   return y;
 }
 const one = async (id) => (await quiet()).near.find((r) => r[0] === id);
+const bottle = async () => (await ask('module("weapons").nade_icon(module("weapons")._nade)')) === 'bottle';
 const clear = async (a, b) => (await ask(`world.ray(Vector3(${a}), Vector3(${b}), 1).is_empty()`)) === 'true';
 
 try {
@@ -86,7 +96,7 @@ try {
   await stand(x + front[0] * 15, k + front[1] * 15, y);
   let eye = 0, s = null;
   await page.key('KeyW', true);
-  for (let i = 0; i < 120 && eye < 0.35; i++) { const r = await one(id); if (!r) break; if (i % 4 === 0) await turn((await state()).at, r[4]); s = await quiet(); eye = s.eye; }
+  for (let i = 0, end = Date.now() + 20000; Date.now() < end && eye < 0.35; i++) { const r = await one(id); if (!r) break; if (i % 4 === 0) await turn((await state()).at, r[4]); s = await quiet(); eye = s.eye; }
   await page.key('KeyW', false);
   await snap('eye-half');
   check(s.on && eye >= 0.3 && eye < 1, `low and not hunted, the eye is at ${eye} for resident ${s.of}`);
@@ -102,8 +112,8 @@ try {
   await snap('behind-heads');
 
   // 2. the bottle: H until it is in the hand, G and the ring, then it flies
-  for (let i = 0; i < 5 && (await ask('module("weapons")._nade')) !== '4'; i++) await press('KeyH');
-  check((await ask('module("weapons")._nade')) === '4', 'the bottle is in the cycle of the grenades');
+  for (let i = 0; i < 5 && !(await bottle()); i++) await press('KeyH');
+  check(await bottle(), 'the bottle is in the cycle of the grenades');
   let act = -1;
   for (let n = 0; n < 2 && act < LISTEN; n++) {
     const aim = async () => { r = await one(id); await turn((await state()).at, [r[4][0] + Math.cos(r[5]) * 2.5, r[4][1], r[4][2] - Math.sin(r[5]) * 2.5], 4.5); };      // beside it
