@@ -149,6 +149,7 @@ func _act() -> void:
 	await _shot("sees-bang")
 	await _wait(1.0)
 	_say({"sawBang": _heard.jobbang})
+	await _go(110.0, -30.0)              # his arrow lies over the sign of Home
 	await _press(&"map")
 	await _wait(2.0)
 	await _shot("map")
