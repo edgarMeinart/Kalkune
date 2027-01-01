@@ -318,7 +318,7 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
   the dead stand round it and do not climb on it, no Brute lifts it, nobody is pulled out). `CarModel` reads doors, panes, seats (`seat_N`, `eye_N`, `lean_N`, `exit_N`) and needles by the names of the nodes of car.glb: what a kind
   does not have is not in its file. The file comes with the first vehicle of the kind; what the server says of the vehicle until then waits in `_late`. Without the file the Moskvich stands for it.
 - **Parked vehicles.** The server makes a tractor of a field or an old car of a yard a vehicle when a player comes near (`cpark`, `cparkoff`, `cplace`, `welcome.parked`, `welcome.places`). `TownThings.hide_at(place, hidden)` finds
-  the thing of the tile at this place, so a tile knows nothing of vehicles. The machines of Selhoztekhnika are faces of kvartal.glb: `web/src/parkedCars.js` takes them out of the site. `tools/fleet_play.mjs` plays two players at them.
+  the thing of the tile at this place, so a tile knows nothing of vehicles. The machines of Selhoztekhnika are faces of kvartal.glb: `web/src/parkedCars.js` takes them out of the site. `tools/fleet_views.mjs` plays two players at them.
 - The camera behind a vehicle goes along `CameraBoom` (`game/vehicles/boom.gd`): walls, doors, panes, the ground and vehicles stop it;
   posts, wires, rails, trunks and the things of the streets do not.
 

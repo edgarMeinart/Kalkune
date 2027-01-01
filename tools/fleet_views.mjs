@@ -12,7 +12,7 @@ import { open, serve } from './page.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const { values: o } = parseArgs({ options: { server: { type: 'string' }, binary: { type: 'string' }, profile: { type: 'string' }, root: { type: 'string', default: join(ROOT, 'build/web') }, out: { type: 'string', default: join(ROOT, 'build/fleet_views') },
-  at: { type: 'string', default: '-2108.92,642.72;-2159.85,638.94;-1176,1003;-1207,1012' }, hour: { type: 'string', default: '13' } } });
+  at: { type: 'string', default: '-2108.92,642.72;-2159.85,638.94;-1312,68.8;-941.1,1103' }, hour: { type: 'string', default: '13' } } });
 const PORT = 5217, WS = 'ws://127.0.0.1:9227/ws', pages = [];
 mkdirSync(o.out, { recursive: true });
 let bad = 0;
@@ -32,10 +32,10 @@ async function player(name, size) {
       await ask(`player.set("pitch", ${Math.atan2(dy, Math.hypot(dx, dz))})`);
     },
     ground: async (x, z, y) => Number(await ask(`module("vehicles").ground_at(${x}, ${z}, ${y + 3})`)) };
-  await page.until(() => page.log.some(([, t]) => /site: ready/.test(t)), 900000);
+  await page.until(() => page.log.some(([, t]) => /site: ready/.test(t)), 300000).catch(async (fault) => { await p.shot(`${name}-never-ready`); throw new Error(`${name}: ${fault.message}; ${JSON.stringify([...page.net?.values?.() ?? []].filter((r) => !r.end).slice(0, 9))}`); });
+  console.log(`     ${name}: ready after ${(performance.now() / 1000).toFixed(0)} s`);
   await page.until(async () => (await ask('module("net").mode')) === 'play' && Number(await ask('module("net").my_id')) > 0, 120000);
   await page.click();
-  await ask(`module("environment").set_env({"hour":${o.hour}.0,"rate":0.0,"weather":"clear"}, true, false)`);
   return p;
 }
 
@@ -49,10 +49,12 @@ async function visit(n, [x, z], a, b) {
   const side = (right, back, up) => { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); return [v.at[0] + right * c + back * s, v.at[1] + up, v.at[2] - right * s + back * c]; };
   const put = async (p, right, back, high) => { const at = side(right, back, 0); at[1] = await p.ground(at[0], at[2], v.at[1]) + 0.1; await p.ask('player.set("flies", false)'); await p.stand(at, side(0, 0, high)); };
   await put(a, -2.4, 0.2, 1.0);
-  await put(b, 5.5, -5.5, 0.9);
-  await Bun.sleep(6000);
+  await put(b, 4.2, -4.4, 0.9);
+  await Bun.sleep(4000);
+  for (const p of [a, b]) await p.ask(`module("environment").set_env({"hour":${o.hour}.0,"rate":0.0,"weather":"clear"}, true, false)`);
+  await Bun.sleep(2000);
   await b.shot(`${n}-stands`);
-  await a.press('KeyE');
+  await a.press('KeyF');
   await Bun.sleep(500);
   await a.press('Digit1');
   await Bun.sleep(2500);
@@ -71,7 +73,7 @@ async function visit(n, [x, z], a, b) {
   const way = (w) => w ? Math.hypot(w.at[0] - v.at[0], w.at[2] - v.at[2]) : 0;
   check(way(own) > 6 && way(seen) > 6 && seen.seats[0] > 0, `place ${n}: it went ${way(own).toFixed(1)} m, Boris sees ${way(seen).toFixed(1)} m and player ${seen?.seats[0]} in it, ${own?.kmh} km/h`);
   await Bun.sleep(2000);
-  await a.press('KeyE');
+  await a.press('KeyF');
   await Bun.sleep(1500);
 }
 
