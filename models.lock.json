@@ -2,16 +2,20 @@
  "release": "models",
  "files": {
   "anims_f.glb": {
-   "sha256": "e75f1004b32c9da222fe17542cf1a10cd4af6f9b73eaba00eeb96befe499b118",
-   "size": 871884
+   "sha256": "4fdfd6f85b2df415f890ea726b93052abb58e5ef7ec23e386a3efffb393efd42",
+   "size": 1552672
   },
   "anims_m.glb": {
-   "sha256": "5820418707980a9ddd3aeac821efa3d989a9568621b16abdf7e6ef4f125b5370",
-   "size": 864424
+   "sha256": "4316a8e2e58623e5c166fac602cd42d27f94ae83b7a19c99bddf5369414a98e8",
+   "size": 1542796
   },
   "arsenal.glb": {
    "sha256": "8d31c7316cfa6c220ba471f4c2a853b0982ee9f8ab6f1e18cadd85b6b74f639c",
    "size": 33996468
+  },
+  "arsenal2.glb": {
+   "sha256": "f8e9a3ff6028a5e47c7167da8538b2391b29bbf337e871386cc8efab7ccc6709",
+   "size": 38029328
   },
   "attachments.glb": {
    "sha256": "1ad1bdf692daed6dd79375a6f137907b21a15b3d27ad6ee357190dc4c6242d3c",
@@ -70,8 +74,8 @@
    "size": 234411
   },
   "data.tar.gz": {
-   "sha256": "7c2e8109d38f8b1077e0eed4302cfd0f753bf55fd44b236e0bfa69e8e4e79b08",
-   "size": 35070047
+   "sha256": "62fc38178ff8752a7c263f0d39308b58947c63da408cff25dd4cc01debe0f07f",
+   "size": 35122153
   },
   "detail_parts.glb": {
    "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
