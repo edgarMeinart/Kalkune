@@ -74,12 +74,12 @@
    "size": 234411
   },
   "data.tar.gz": {
-   "sha256": "e92f0ab0644a6d6c085e3c585943ec2d8fe5713d8293246dda53a1d9272e94db",
-   "size": 35105918
+   "sha256": "ade0077366eb15216a1484d0945829797045f5a528d4df34d1ca6ac04bc6445c",
+   "size": 35319311
   },
   "detail_parts.glb": {
-   "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
-   "size": 10077360
+   "sha256": "9cd97016666ba28b0b0ba0e86264d5340c9acf3475d2e9f1e742e88f0ad305f7",
+   "size": 10078624
   },
   "field_kit.glb": {
    "sha256": "a96ed34251ec97d3b18042c013144c8a3d25635ae0116370dd974d4cf1e8069f",
@@ -130,8 +130,8 @@
    "size": 580356
   },
   "site_roads.glb": {
-   "sha256": "11acae17c91ccf195bd0a11013349253281445fd9b9470e92c9eb1ef45f77d8d",
-   "size": 1288708
+   "sha256": "d15765311e40b9fa3f2181e35ba2a017cb208ecc5b4170787552d0728dace949",
+   "size": 1791456
   },
   "town_far.glb": {
    "sha256": "b0c1de96c34652bf7ec270e46c6b2802308b17ef19f1c4c274240c090567a924",

@@ -716,7 +716,7 @@ func _clock_out() -> void:
 		materials.set_time(now.x, now.y, now.z)
 
 
-## The lamps at the measured roads: parts `lamp_<post>_<arms>_<head>`.
+## The lamps at the measured roads: parts `lamp_<post>_<arms>_<head>`, and `lit` of the detail file: [[x, y, z, kind], ...].
 func _add_lamps(key: String, tile: TownTile, pack: Pack) -> void:
 	var list: Array = []
 	for e: Dictionary in tile.doc.entries:
@@ -730,6 +730,8 @@ func _add_lamps(key: String, tile: TownTile, pack: Pack) -> void:
 			var side := Vector3(rows[o + 2], 0, rows[o + 10]).normalized()
 			for k: float in ([1.0, -1.0] if words[2] == "2" else [1.0]):
 				list.append([at + side * LAMP_TIP[words[1]] * k + Vector3.UP * (LAMP_HEIGHT[words[1]] - 0.25) * rows[o + 5], LAMP_COLOR[words[3]], TownThings.id_of(at.x, at.z)])
+	for r: Array in tile.doc.get("lit", []):      # the lights of a place made by hand: in a wagon, on a mast
+		list.append([Vector3(r[0], r[1], r[2]), LAMP_COLOR.get(r[3], LAMP_COLOR.sodium), 0])
 	if list:
 		_lamps[key] = list
 
