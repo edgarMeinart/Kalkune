@@ -36,6 +36,7 @@ var _env := EnvPage.new()
 var _guide := GuidePage.new()
 var _wars := WarsPage.new()
 var _credits := CreditsPage.new()
+var _book := JobPage.new()
 var _direct := false                ## the page opened over the game: it goes back there and not to the list
 var _pages: Dictionary[String, Control] = {}
 var _opener: Control
@@ -84,7 +85,7 @@ func _init() -> void:
 		_ground.add_child(n)
 	_veil.draw.connect(_draw_veil)
 	_root.add_child(_shade)
-	_pages = {"menu": _start, "controls": _controls, "settings": _settings, "envpage": _env, "guide": _guide, "wars": _wars, "credits": _credits}
+	_pages = {"menu": _start, "controls": _controls, "settings": _settings, "envpage": _env, "guide": _guide, "wars": _wars, "credits": _credits, "book": _book}
 	for id in _pages:
 		_root.add_child(_pages[id])
 		_pages[id].visible = false
@@ -103,6 +104,7 @@ func _init() -> void:
 	_start.play.connect(_on_play)
 	_start.spectate.connect(func() -> void: _choose({"spectate": true}))
 	_start.pressed.connect(_on_pressed)
+	_book.stamped.connect(_on_stamp)
 	_start.look_changed.connect(func() -> void:
 		if _profile():
 			_profile().look_changed = true)
@@ -411,11 +413,12 @@ func show_page(id: String, tab := "") -> void:
 	for other in _pages:
 		_pages[other].visible = other == id
 	_shade.visible = _running and id in ["menu", "envpage"]
-	_front.visible = id not in ["menu", "envpage"]
+	_front.visible = id not in ["menu", "envpage", "book"]
 	_veil.visible = _front.visible
 	_ground.queue_redraw()
 	_show_profile()
 	_refresh()
+	var jobs := world.module(&"jobs") if world else null
 	match id:
 		"controls":
 			var weapons := world.module(&"weapons") if world else null
@@ -437,6 +440,8 @@ func show_page(id: String, tab := "") -> void:
 			_wars.open()
 		"credits":
 			_credits.open()
+		"book":
+			_book.open(jobs.stamps if jobs else 0, _running)
 	var target: Control = _start.first() if id == "menu" else _first_in(_pages[id])
 	if id == "menu" and _opener and _opener.is_visible_in_tree():
 		target = _opener
@@ -457,7 +462,7 @@ func fit() -> void:
 	var view := _root.get_viewport_rect().size if is_inside_tree() else Stage.SIZE
 	var contain := minf(view.x / 1920.0, view.y / 1080.0)
 	_start.fit(view, _running)
-	for id: String in ["controls", "settings", "envpage", "guide", "wars", "credits"]:
+	for id: String in ["controls", "settings", "envpage", "guide", "wars", "credits", "book"]:
 		_pages[id].scale = Vector2(contain, contain)
 		_pages[id].position = Vector2((view.x - 1920.0 * contain) / 2.0, 0)
 	# one px of the HUD: the canvas has 1080 px in the height already, a small window has larger pictograms
@@ -636,6 +641,18 @@ func _on_profile(look := -1) -> void:
 		if open_page == "menu":
 			_start.code_input.grab_focus()
 		_start.code_input.select_all.call_deferred()      # the page shows again after this and takes the selection away: the next text must replace the wrong one
+
+
+## A new stamp in the record book: in a game the server decides, before it the choice goes with the join.
+func _on_stamp() -> void:
+	_start.show_job()
+	var now := JobBook.chosen()
+	var net := _net()
+	if _running and net and now and world.module(&"jobs") and world.module(&"jobs").rules:
+		net.send({"t": "job", "j": now[0], "s": now[1]})
+	var audio := world.module(&"audio") if world else null
+	if audio:
+		audio.play("nade_bounce_soft", null, 1.0, 0.35)
 
 
 func _sign_out() -> void:

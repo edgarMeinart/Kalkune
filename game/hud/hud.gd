@@ -72,6 +72,7 @@ var _car_keys := HBoxContainer.new()
 var _car_row := HBoxContainer.new()
 var _car_plan := VehiclePlan.make(false)
 var _btr := VBoxContainer.new()
+var _nest := HBoxContainer.new()
 var _btr_keys := HBoxContainer.new()
 var _btr_belts := HBoxContainer.new()
 var _btr_row := HBoxContainer.new()
@@ -158,6 +159,10 @@ func _init() -> void:
 	_dock(_alone, Vector2(0.5, 1), Vector2(0, -36), Vector2(0.5, 1))
 	_build_car()
 	_build_btr()
+	_nest.add_theme_constant_override("separation", 18)
+	_nest.alignment = BoxContainer.ALIGNMENT_END
+	_nest.visible = false
+	_dock(_nest, Vector2(1, 1), Vector2(-50, -40), Vector2(1, 1))
 	for n: Control in [_body, _gun, _nades, _hint, _acts, _boom, _pulled, _dead, back, _breath, _air, _car, _btr, _struck, _mark, _sight, _reticle, _perf, _alone]:
 		n.visible = false
 	for n: Control in [_purse, _slots, _title, _card]:
@@ -452,9 +457,9 @@ func gun(g: Dictionary) -> void:
 
 
 ## The grenades: `counts` of the 3 kinds, `kind` = the one that the key throws; [] = none in the hand. `flares` = the hand flares,
-## -1 = the server has none; `lit` = one burns in the hand. `mines` = the Claymores, as `flares`.
-func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1) -> void:
-	if not _fresh(&"nades", [counts, kind, flares, lit, mines, Binds.action_label(&"claymore"), Binds.action_label(&"grenade"), Binds.action_label(&"flare")]):
+## -1 = the server has none; `lit` = one burns in the hand. `mines` = the Claymores, as `flares`, `bottles` the same.
+func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1, bottles := -1) -> void:
+	if not _fresh(&"nades", [counts, kind, flares, lit, mines, bottles, Binds.action_label(&"claymore"), Binds.action_label(&"grenade"), Binds.action_label(&"flare")]):
 		return
 	_nades.visible = not counts.is_empty()
 	var row: Array = [Glyphs.keycap(Binds.action_label(&"grenade"), 20, Glyphs.CREAM, true)]
@@ -463,6 +468,10 @@ func nades(counts: Array, kind := 0, flares := -1, lit := false, mines := -1) ->
 			row.append_array([Glyphs.icon("gr%d" % i, 50, "" if counts[i] else "dim"), str(int(counts[i]))])
 		elif counts[i]:
 			row.append(Glyphs.icon("gr%d" % i, 34, "dim"))
+	if kind == Grenades.BOTTLE:
+		row.append_array([Glyphs.icon("bottle", 50, "" if bottles > 0 else "dim"), str(maxi(0, bottles))])
+	elif bottles > 0:
+		row.append(Glyphs.icon("bottle", 34, "dim"))
 	if flares >= 0:
 		row.append_array([Glyphs.keycap(Binds.action_label(&"flare"), 20, Glyphs.CREAM, true), Glyphs.icon("flare", 40, "bad" if lit else "" if flares else "dim"), str(flares)])
 	if mines >= 0:
@@ -816,6 +825,29 @@ func _belt(title: String, b: Dictionary, on: bool) -> Control:
 	return box
 
 
+## The machine gun of a nest in the own hands: {n, max, part (0..1 while the belt is changed, else null), heat (0..1), hot (it is jammed)}; {} = none.
+func nest(h: Dictionary) -> void:
+	if h.is_empty():
+		if _fresh(&"nest", ""):
+			_nest.visible = false
+		return
+	var bad: bool = h.hot or h.heat > 0.8
+	if not _fresh(&"nest", [h.n, -1 if h.part == null else roundi(h.part * 40.0), roundi(h.heat * 24.0), bad]):
+		return
+	_nest.visible = true
+	_clear(_nest)
+	var keys := HBoxContainer.new()
+	Glyphs.fill(keys, [Glyphs.keycap(Binds.action_label(&"reload"), 28, Glyphs.CREAM, true), Glyphs.icon("reload", 42), _space(2), Glyphs.keycap(Binds.action_label(&"use"), 28, Glyphs.CREAM, true), Glyphs.icon("exit", 42), _space(2)], 28, 42)
+	keys.size_flags_vertical = Control.SIZE_SHRINK_END
+	_nest.add_child(keys)
+	var heat := Ring.make(66, "fire2", "bad" if bad else "")
+	heat.part = h.heat
+	heat.color = Glyphs.RED if bad else Glyphs.BRASS
+	heat.size_flags_vertical = Control.SIZE_SHRINK_END
+	_nest.add_child(heat)
+	_nest.add_child(_belt("kpvt", h, true))
+
+
 ## The smoke of the shots in the hull of a BTR, 0..1.
 func fumes(k: float) -> void:
 	k = snappedf(k, 0.01)
@@ -877,7 +909,8 @@ func _show_marks() -> void:
 	s.flies = world.player.flies or net != null and net.mode == "spec"
 	s.away = s.wheel or weapons != null and weapons.wheel_open or not world.player.blind.is_empty()
 	s.aims = weapons != null and weapons.aim_held
-	s.sights = weapons != null and (weapons.aimed > 0.5 or weapons.binoculars.up)
+	var works := world.module(&"works")
+	s.sights = weapons != null and (weapons.aimed > 0.5 or weapons.binoculars.up) or works != null and works.get("nests") != null and works.nests.aims > 0.3
 	if not s.get("btr", false):
 		s.since = weapons.since_shot if weapons else INF
 	var marks := aim_marks(s)
@@ -959,9 +992,9 @@ static func cause(w: int) -> Dictionary:
 		return {"icon": "claymore" if w == 213 else "strike"}
 	if w == 216:      # a bottle of gas
 		return {"icon": "fire2"}
-	if Glyphs.has("gun.%d" % w) or Glyphs.SQUARE.has(w):
+	if w < Arsenal.guns.size():
 		return {"gun": w}
-	return {"icon": {100: "kpvt", 101: "pkt", DROWNED: "water", 200: "boom"}.get(w, "car")}
+	return {"icon": {100: "kpvt", 101: "pkt", 103: "kpvt", DROWNED: "water", 200: "boom"}.get(w, "car")}
 
 
 # ---------------------------------------------------------------- each frame
@@ -1083,9 +1116,9 @@ func _read_weapons() -> void:
 	air(player.air / Player.AIR if player.air < Player.AIR and lives else NAN, audio.submerged if audio else player.under)
 	if weapons == null:
 		return
-	gun(weapons.gun_state())
+	gun({} if _nest.visible else weapons.gun_state())
 	var g: Dictionary = weapons.nades_state()
-	nades(g.get("counts", []), g.get("k", 0), g.get("flares", -1), g.get("lit", false), g.get("mines", -1))
+	nades(g.get("counts", []), g.get("k", 0), g.get("flares", -1), g.get("lit", false), g.get("mines", -1), g.get("bottles", -1))
 	breath(weapons.breath_state())
 	var s: Dictionary = weapons.slots_state()
 	if s and _fresh(&"slots", s.time):

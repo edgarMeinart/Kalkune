@@ -1,5 +1,7 @@
 {
  "en": {
+  "quiet.noTag": "No tag on a player",
+  "quiet.hush": "Hold: silent kill",
   "door.open": "open {what}",
   "door.close": "close {what}",
   "door.entrance": "the entrance door",
@@ -138,6 +140,8 @@
   "hint.reload": "Reload"
  },
  "lv": {
+  "quiet.noTag": "Spēlētāju nevar atzīmēt",
+  "quiet.hush": "Turi: klusi nogalināt",
   "door.open": "atvērt {what}",
   "door.close": "aizvērt {what}",
   "door.entrance": "ieejas durvis",
@@ -276,6 +280,8 @@
   "hint.reload": "Pārlādē"
  },
  "ru": {
+  "quiet.noTag": "Метку нельзя ставить на игрока",
+  "quiet.hush": "Удерживайте: убить тихо",
   "door.open": "открыть {what}",
   "door.close": "закрыть {what}",
   "door.entrance": "дверь в подъезд",

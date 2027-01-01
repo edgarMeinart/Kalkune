@@ -3,8 +3,10 @@
 //
 // THE RULE: a bot that plays joins a TEST ROOM only. Without a room it can only watch (`spec`), and then it sends nothing but its place and `ping`.
 import { Problem } from './api.mjs';
+import ARSENAL from '../../game/weapons/arsenal.json';
 import { WORLD, dist, flat, height, metres, place, route, sectorOf } from './world.mjs';
 
+const GUNS = ARSENAL.guns;
 const G = 9.81, TICK_MS = 33, KEPT = 300;
 export const SKILLS = {
   poor: { hit: 0.3, head: 0.02, react: 800 }, normal: { hit: 0.55, head: 0.1, react: 400 }, good: { hit: 0.8, head: 0.2, react: 250 }, perfect: { hit: 1, head: 0.5, react: 0 },
@@ -380,8 +382,19 @@ export class Bot {
     const hit = Math.random() < f.skill.hit, s = this.s = (this.s ?? 0) + 1;
     this.yaw = yawTo(this.p, z.p);
     this.pitch = Math.asin((p[1] - o[1]) / l);
-    this.send({ t: 'fire', w: g.w, o, d: o.map((c, k) => (p[k] - c) / l), s });
-    this.send({ t: 'land', s, p, ...(hit && { z: [z.id, head ? 1 : 0] }) });
+    const d = o.map((c, k) => (p[k] - c) / l), row = g.car ? null : GUNS[g.w], z_ = hit && { z: [z.id, head ? 1 : 0] };
+    if (row?.lob) {
+      (this.lobs ??= []).push({ p: hit ? p : p.map((c, k) => c + (k === 1 ? 0 : 5)), ms: 1000 * l / row.lob });      // `lob` has its number
+      this.send({ t: 'fire', w: g.w, o, d });
+    } else {
+      this.send({ t: 'fire', w: g.w, o, d, s });
+      // a pellet counts on its line: those that pass the chest at most 0.3 m away hit
+      if (row?.pellets) this.send({ t: 'pelt', s, r: Array.from({ length: row.pellets }, (_, i) => {
+        const at = pelletWay(d, s, i, row).map((c, k) => o[k] + c * l);
+        return { i, p: at, ...(dist(at, p) < 0.3 && z_) };
+      }) });
+      else this.send({ t: 'land', s, p, ...z_ });
+    }
     f.at = t;
     f.shots++;
     this.stats.shots++;
@@ -390,8 +403,27 @@ export class Bot {
   }
 }
 
+/** The way of pellet `i` of shot `s`: `Fan::way` of the server, `Ballistics.pellet_way` of the game. */
+export function pelletWay(d, s, i, { pellets, spread }) {
+  const dice = (k) => {
+    let x = (Math.imul(s, 0x9E3779B1) + Math.imul(i, 0x85EBCA77) + Math.imul(k, 0xC2B2AE3D)) >>> 0;
+    x = Math.imul(x ^ (x >>> 15), 0x2C1B3C6D) >>> 0;
+    x = Math.imul(x ^ (x >>> 12), 0x297A2D39) >>> 0;
+    return ((x ^ (x >>> 15)) >>> 0) / 2 ** 32;
+  };
+  const r = spread * Math.sqrt((i + dice(0)) / pellets), a = i * 2.399963 + dice(1) * 1.2, flat = Math.hypot(d[0], d[2]);
+  const right = flat > 1e-3 ? [-d[2] / flat, 0, d[0] / flat] : [1, 0, 0];
+  const up = [right[1] * d[2] - right[2] * d[1], right[2] * d[0] - right[0] * d[2], right[0] * d[1] - right[1] * d[0]];
+  const v = d.map((c, k) => c + r * (Math.cos(a) * right[k] + Math.sin(a) * up[k])), long = Math.hypot(...v);
+  return v.map((c) => c / long);
+}
+
 /** What the bot does with each event of the server. */
 const ON = {
+  lob(e) {
+    const mine = e.by === this.id && this.lobs?.shift();
+    if (mine) setTimeout(() => this.send({ t: 'gboom', id: e.id, p: mine.p, v: [] }), mine.ms);
+  },
   welcome(e) {
     // an old server does not know `room`: then this is the game of the players, and the bot must not be there
     if (this.room && e.room !== this.expected) {

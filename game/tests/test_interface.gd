@@ -295,12 +295,17 @@ func test_steps_sound_as_the_floor() -> bool:
 	await _start()
 	_world.player.place(Vector3(24, -0.9, -9), PI)
 	await _run(0.5)
-	var hard := _played("step_concrete") + _played("step_grass") + _played("step_wet")
+	var all := func() -> int: return _audio.played.keys().filter(func(title: String) -> bool: return title.begins_with("step_")).reduce(func(sum: int, title: String) -> int: return sum + _played(title), 0)
+	var hard: int = all.call()
+	var load_of := _played("gear_walk") + _played("gear_run")
 	await _run(2.0, [&"back"])
-	t.check(_played("step_concrete") + _played("step_grass") + _played("step_wet") > hard, "steps in the yard: %s" % _audio.played)
+	t.check(all.call() > hard and _played("gear_walk") + _played("gear_run") > load_of, "steps in the yard, and what he carries: %s" % _audio.played)
 	# the room of a flat has parquet, the landing terrazzo
 	t.equal(_audio.floor_at(Vector3(1.6, 2.8, 2.0)), "wood", "parquet of a room")
 	t.check(_audio.floor_at(Vector3(8.0, 2.8, 4.2)) in ["plaster", "tile"], "the landing: %s" % _audio.floor_at(Vector3(8.0, 2.8, 4.2)))
+	t.equal([_audio._step_of("tile", Vector3(8.0, 2.8, 4.2), false), _audio._step_of("soft", Vector3(8.0, 2.8, 4.2), false)], ["step_tile", "step_soft"], "tiles and a carpet")
+	var tree: Array = _world.meta.trees.list[0]
+	t.equal(_audio._step_of("grass", Vector3(tree[1], tree[2], tree[3]), false), "step_leaves" if _world.module(&"plants") else "step_grass", "the leaves lie under a tree")
 	var wood := _played("step_wood")
 	_audio.step("wood", Vector3(24, 0, -8))
 	await _run(0.2)
@@ -678,7 +683,7 @@ func test_a_gun_gets_the_pixels_of_the_icons() -> bool:
 	t.equal([image.get_pixel(19, 25), image.get_pixel(18, 25).a], [GunIcons.outline, 0.0], "one px of outline")
 	t.check(image.get_pixel(30, 25) in Glyphs._palette and image.get_pixel(80, 27) in Glyphs._palette, "colours of the palette")
 	for w in Arsenal.guns.size():
-		t.check(Glyphs.SQUARE.has(w) or Glyphs.has("gun.%d" % w), "a picture of %s" % Arsenal.guns[w].id)
+		t.check(Glyphs.SQUARE.has(w) or Glyphs.has("gun.%d" % Glyphs.drawn(w)), "a picture of %s" % Arsenal.guns[w].id)
 	return true
 
 

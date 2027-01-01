@@ -34,7 +34,6 @@ func shape(kind: Dictionary, pose: Transform3D, ground: PackedFloat32Array) -> v
 	transform = pose
 	var half := WorksLayout.half_of(kind)
 	var side := WorksLayout.THICK / 2.0
-	var high: float = kind.height
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var last: Array[Vector3] = []
@@ -45,7 +44,7 @@ func shape(kind: Dictionary, pose: Transform3D, ground: PackedFloat32Array) -> v
 		var y := WorksLayout.ground_at(ground, half, s) + 0.03
 		var now: Array[Vector3] = []
 		for z: float in [-side, side]:
-			for h: float in [0.0, high]:
+			for h: float in [0.0, WorksLayout.top_of(kind, s)]:
 				var p := line * Vector3(0, 0, z)
 				now.append(Vector3(p.x, y + h, p.z))
 		if last:
