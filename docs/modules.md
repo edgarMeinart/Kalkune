@@ -413,6 +413,11 @@ The people of a squad are survivors of the module `folk` with a sector (`Survivo
 - **Sounds**: `audio.gd` has a function for each kind of event: `shot`, `foley`, `impact`, `ricochet`, `flyby`, `blast`,
   `deafen`, `submerge`, `loop` (a sound that moves: `move`, `rate`, `gain`, `stop`), `voice` (a sound of the place), `walker(own)` (the steps of
   one body). `audio.play` takes a name of `game/audio/mix.json`. `ambience.hush(s)`: the place falls silent. `load_siege()` loads the sounds of the zombies.
+  A shot of a near gun is up to five layers: `near` (the blow), `mech` (the own bolt), `tail_room`, `tail_yard` or `tail_field` (`answer_of`: what stands round the ears), `clank`, and the
+  `case` on the floor; farther away `mid` and `far`. A blast adds what falls down again, by the ground below it (`dirt_rain`, `rubble_rain`, `metal_rain`).
+- **New sounds** come from `tools/world_sounds.py` (recipes in `tools/world_sounds/`, files in `data/sfx`, licences in `data/sfx/LICENSE_world.txt`). A file there takes the place of the file with
+  the same name in the model archive. Give a title its loudness in the recipe (`Sound(loud, takes)`), so all its takes are equally loud, and its volume in `mix.json`: LUFS + 20 log10(volume) is what the
+  player hears. Guide: a pistol -18, a rifle -14 to -16, a heavy gun -12, a blast -11, the hands at a gun -26, a step -32, the tone of a room -38.
 - **What is heard**: in the web build the page plays all sounds (`web/src/audio.js`), not the engine: add no `AudioStreamPlayer` to code that the web build
   runs. The app has no page: `GodotSound` (`game/audio/godot_sound.gd`) has the same functions (`open`, `load`, `play`, `far`, `voice`, `loop`, `mix`, `move`, `rate`, `wall`, `stop`,
   `ears`, `indoors`, `rain`, `hearing`, `under`, `ring`, `volume`, `state`) in the mixer of the engine, and `audio.gd` holds one of the two in `_page`. A number of the sound graph

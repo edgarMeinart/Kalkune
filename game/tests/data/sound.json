@@ -243,8 +243,8 @@
    "args": ["ui_click", false, 0, 0, 0, 1, 0, false, 0, 0, 0, 1, false],
    "delay": 0,
    "rate": 1,
-   "left": 0.32,
-   "right": 0.32,
+   "left": 0.28,
+   "right": 0.28,
    "cuts": [20000],
    "echo": 0
   },

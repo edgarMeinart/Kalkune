@@ -526,6 +526,9 @@ func _input(event: InputEvent) -> void:
 
 
 func show_map(on: bool) -> void:
+	var audio := world.module(&"audio") if on != open else null
+	if audio:
+		audio.play("ui_open" if on else "ui_close")
 	open = on
 	_update()
 
