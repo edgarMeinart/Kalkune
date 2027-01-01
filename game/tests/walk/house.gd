@@ -203,6 +203,12 @@ func play(id: int, road: Variant, center: Vector3, r: float) -> void:
 		_done.call("%d: снаружи (закрытый)" % id)
 		return
 	var door := doors[0]
+	for d in doors:      # of two doors side by side the one of the staircase, not the one of the basement
+		var behind := _house.rooms[d.room - _house.room_base]
+		if behind.stair and behind.height > 3.0:
+			door = d
+			doors = [d]
+			break
 	var there := false
 	var start := Vector3(road[0], 0, road[1]) if road else Vector3.INF
 	if road and Legs.flat(start, _before(door)) < NEAR_ROAD and await _bot.settle(start.x, start.z) and await _bot.stand(start.x, start.z):
@@ -316,9 +322,40 @@ func _rooms(door: TownHouses.Door) -> void:
 	_lamp = ""
 	await _shut(door)      # its leaf can stand before another door of the hall
 	await _visit(first, level, seen, reached)
+	await _storeys(first, seen, reached)
 	if _bot.player.position.y < _house.y0 - 1.0 or _legs.fell:
 		_tell("floor", "провалился под пол")
 	_done.call("%d: комнат %d из %d, свет %s" % [_house.id, reached.size(), seen.size(), _lamp if _lamp else "не проверен"])
+
+
+## Up the stairs of a block of flats with half landings: to each door of a flat over the street door, and into the rooms behind it.
+func _storeys(first: TownHouses.Room, seen: Dictionary[TownHouses.Room, bool], reached: Array[TownHouses.Room]) -> void:
+	if not first.stair:
+		return
+	var flats: Array[TownHouses.Door] = []
+	for d in _doors:
+		if d.outside or d.body == null or d.style != "padded" or d.hinge.y < first.y + 0.6:
+			continue
+		if _sides(d).any(func(r: TownHouses.Room) -> bool: return r != null and r.stair and r.rect.grow(0.2).has_point(first.rect.get_center())):
+			flats.append(d)
+	flats.sort_custom(func(a: TownHouses.Door, b: TownHouses.Door) -> bool: return a.hinge.y < b.hinge.y - 0.1)
+	for d in flats:
+		var sides := _sides(d)
+		var side := 1.0 if sides[0] and sides[0].stair else -1.0
+		var hall := sides[0] if side > 0.0 else sides[1]
+		var to := sides[1] if side > 0.0 else sides[0]
+		if to == null or seen.has(to):
+			continue
+		if not await _go([_before(d, side * 0.8)]):
+			_tell("stairs", "по лестнице не подняться к двери в «%s», высота %.1f м" % [to.title, d.hinge.y - _house.y0], _before(d))
+			return
+		seen[to] = true
+		if await _through(d, hall, to, side):
+			reached.append(to)
+			await _visit(to, d.hinge.y, seen, reached)
+			await _at_door(d, side)
+			if d.target != 0.0:
+				await _shut(d)
 
 
 ## He is in the house: in a room, or under the roof of a closed house.
@@ -476,10 +513,14 @@ func hole(id: int, center: Vector3, r: float) -> void:
 				return not _bot.world.ray(hit.position + hit.normal * 0.3, hit.position - hit.normal * 0.15).is_empty()
 			_bot.land.add_hole(hit.position, 1.2)
 			await _legs.frames(5)
+			while not _houses.is_cut():      # one body in each frame: a block of flats has many
+				await _legs.frames(1)
 			if shut.call():
 				_tell("restore", "ракета не делает дыру в стене", hit.position)
 			_houses.heal(_houses.holes.size())
 			await _legs.frames(5)
+			while not _houses.is_cut():
+				await _legs.frames(1)
 			if not shut.call():
 				_tell("restore", "дыра не чинится", hit.position)
 			_done.call("ракета: дыра появилась и исчезла")
