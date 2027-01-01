@@ -23,7 +23,9 @@ var stroll: ZombieStroll             ## its way while nobody disturbs it, null =
 var act := ZombieKinds.Act.NONE       ## what a resident does; the server decides it
 var goal := Vector3.ZERO              ## … and where
 var since := 0.0                      ## … by the clock of the server
-var noticed := 0.0                    ## s that it sees the own player
+var noticed := 0.0                    ## 0..1: how sure it is that it sees the own player (Sight)
+var blind := INF                      ## s since it saw him
+var told_at := -INF                   ## when this page told the server that it sees him
 var unseen := 0.0                     ## s that it does not see its victim
 var sent_at := 0.0
 var food := -1                        ## the turn at the food that this page showed last
@@ -44,6 +46,7 @@ var mode := ZombieKinds.Mode.WALK
 var shown := -1                      ## the mode whose clips run
 var body: ZombieBody
 var aside := Vector3.ZERO            ## m from `draw` to its body: a hull is where its arm would be (ZombieHulls)
+var snared := 0                       ## ms: the snare of a poacher holds it until then
 var held := ""                       ## the clip of a pull out of a car that runs (CarPulls), "" = none
 var track := Track.new()
 var way := PackedFloat32Array()      ## the next places to the player, 5 numbers each: x, y, z, door or −1, m that are left

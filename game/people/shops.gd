@@ -317,9 +317,9 @@ static func turret_goods() -> Array[String]:
 ## The guns of a class (pistol, rifle, heavy) that have a price.
 static func goods(cls: String) -> Array[String]:
 	var out: Array[String] = []
-	for g: Dictionary in Guns.list:
-		if g.get("price", 0) and g.cls == cls:
-			out.append(g.id)
+	for w in mini(Guns.list.size(), Arsenal.known):
+		if Guns.list[w].get("price", 0) and Guns.list[w].cls == cls:
+			out.append(Guns.list[w].id)
 	return out
 
 

@@ -29,6 +29,7 @@ var gone: Label3D               ## the mark of who left the game (`linger`), nul
 var gone_until := 0             ## ms of the clock of the page: his body goes then
 var gone_s := -1                ## the seconds that the mark shows
 var ride: Ride
+var works := false              ## he kneels at the work of his profession (`jobs`)
 var last_hit := {}              ## {part, point, way, w, t}: the push of the ragdoll
 var walker: Object              ## his steps (`audio`)
 
@@ -144,11 +145,19 @@ func state(world: World, delta: float) -> Actor.State:
 		seat_state(vehicles, st, seat.c, seat.s, lean, yaw, not alive)
 		position = st.position
 		return st
+	var works := world.module(&"works")
+	if works and works.get("nests") != null:
+		st.grips = works.nests.grips_of(id)
 	if not swims:
 		st.ladder = ladder_at(world.player, position)
 	st.on_floor = not st.ladder.is_empty() or _on_ground(world, delta)
 	_step_thrown(st, delta)
 	st.sill = _sill_height(world)
+	if works and not prone and not swims and velocity.length_squared() < 0.25 and actor:
+		if CoverClips.ready(actor.body):
+			st.task = &"LiftKneel"
+		else:
+			CoverClips.make(actor.body, world.get_tree())
 	return st
 
 

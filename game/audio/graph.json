@@ -17,7 +17,7 @@
 "rain": 0.65,
 "outIndoors": [0.3, 650, 0.15],
 "indoorsGlide": 0.4,
-"master": 0.8,
+"master": 0.7,
 "limiter": {"threshold": -6, "knee": 3, "ratio": 12, "attack": 0.002, "release": 0.15},
 "clear": ["bubbles", "choke"],
 "farVoices": 8,

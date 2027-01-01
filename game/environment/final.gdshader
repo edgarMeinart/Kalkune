@@ -15,6 +15,7 @@ uniform vec2 sharp = vec2(0.1, 0.4);      // the radius where the blur begins an
 uniform bool fxaa = false;
 uniform float retro_lines = 0.0;          // the height of the picture in large pixels; 0 = the normal look
 uniform bool retro_dither = true;         // few colours with an ordered dither
+uniform float quiet = 0.0;                // 0..1: the quiet mode, the rim of the picture is pale and dark
 uniform float clear = 0.0;                // the radius of the lens of a magnifying sight: in it the pixels stay small
 
 // exact inverse of the code of the renderer, also far above 1. A pixel that is no number is black: its exponent has all bits. Not isnan():
@@ -117,7 +118,9 @@ void fragment() {
 	c = mix(vec3(l), c, 0.8);                                                              // muted colour
 	c *= mix(vec3(0.93, 0.98, 1.05), vec3(1.03, 1.0, 0.95), smoothstep(0.02, 0.5, l));      // cool shadows, warmer lights
 	c = mix(c, vec3(l) * vec3(0.98, 1.0, 1.02), 0.04);
-	c *= mix(1.0, 0.8, smoothstep(0.45, 1.05, length(q)));                                  // vignette
+	float rim = quiet * smoothstep(0.28, 0.95, length(q));
+	c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.94, 1.0, 1.05), 0.72 * rim);
+	c *= mix(1.0, 0.8, smoothstep(0.45, 1.05, length(q))) * (1.0 - 0.34 * rim);            // vignette
 	if (!retro) c += (noise(FRAGCOORD.xy + fract(seconds) * 91.7) - 0.5) * 0.012 * (0.4 + l);            // film grain
 	c = keep_flames(agx(max(c, vec3(0.0)) * exposure), seen);
 	c = mix(12.92 * c, 1.055 * pow(c, vec3(0.41666)) - 0.055, step(vec3(0.0031308), c));

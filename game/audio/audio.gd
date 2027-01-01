@@ -27,8 +27,18 @@ const AIR_MIN := 500.0
 const WALL: Array[float] = [0.45, 700.0]     ## a sound behind a wall: volume, cut-off
 const HIDDEN := 0.6                     ## the volume of a far battle behind a hill or a house
 const INSIDE_RPM := 700.0
-const FIRST := "^(step|door|wind|bird|tree|traffic|weapon|dry_fire|shell)"      ## the sounds of the first picture; all others before he meets somebody
+const FIRST := "^(step_(concrete|wood|grass|wet|wade|ladder)|door|wind_(loop|trees)|bird|tree_(crack|fall|snap)|traffic|weapon|dry_fire|shell$)"      ## the sounds of the first picture; all others before he meets somebody
 const LATE := "^(z|boss|siege|amb|call|dig)_"      ## the sounds of the siege, the ambushes and the calls: they load when the first one starts
+const PLACE_EVERY := 1.0                ## s: how long the answer of the place to a shot stays the same
+const TAIL_GAP := 0.11                  ## s: the tails of a burst melt into one
+const HARD: Array[String] = ["asphalt", "plaster", "brick", "tile"]      ## a blast on these throws stones
+const DEEP_DIRT: Array[int] = [6, 7]    ## kinds of the ground (destruction.gd) where a foot sinks in: sand, a crater
+const GRAVEL := 5
+const LEAVES := 7.0                     ## m: this near to trees the leaves lie (late October)
+const GEAR_FAR := 12.0                  ## m: the load of another man is heard up to here
+const OTHERS := 0.8                     ## the near shots of others leave room for the own gun
+const CASE_FAR := 7.0                   ## m
+const LOW_HP := 25
 const IMPACTS: Dictionary[String, String] = {"flesh": "hit_flesh", "armor": "hit_armor", "wood": "hit_wood", "glass": "hit_glass", "metal": "hit_metal"}
 
 var world: World
@@ -59,6 +69,10 @@ var _rain := 0.0
 var _ear := Transform3D()
 var _angles := PackedFloat32Array()
 var _own_steps: Walker
+var _tail := "tail_yard"
+var _tail_until := 0
+var _tail_at := 0
+var _hp := 100
 var _hisses: Array[Hiss] = []
 var _inside_at := 0.0
 var _hiss_at := 0.0
@@ -97,6 +111,13 @@ func setup(at: World) -> void:
 	ambience.name = "Ambience"
 	add_child(ambience)
 	ambience.setup(world, self)
+	get_viewport().gui_focus_changed.connect(_moved)
+
+
+## The keys or the gamepad go to another button of a page.
+func _moved(_to: Control) -> void:
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		play("ui_move")
 
 
 ## The player that makes the sounds heard: the page, or `GodotSound` without a page. `setup` calls it; a test without a world too.
@@ -302,10 +323,15 @@ func shot(w: int, at: Variant = null, quiet := false) -> void:
 	if layers.is_empty() and muffled == "":
 		return
 	if at == null:
+		if layers.get("mech"):
+			play(layers.mech, null, 1.0, 0.0, null, layers.get("mechRate", 1.0))
 		if muffled:
 			play(muffled)
 			return
 		play(layers.near, null, 1.0, 0.0, null, layers.rate)
+		_answer(null, layers.get("tail", 0.7))
+		if layers.get("case"):
+			_case(layers.case, ears() - Vector3(0, 1.5, 0))
 		if layers.get("clank"):
 			play("lmg_clank", null, layers.clank)
 		return
@@ -316,7 +342,10 @@ func shot(w: int, at: Variant = null, quiet := false) -> void:
 		var near := 1.0 - smoothstep(NEAR_END[0], NEAR_END[1], d)
 		var distant := smoothstep(FAR_START[0], FAR_START[1], d)
 		if near > 0.0:
-			play(layers.near, at, near, 0.0, null, layers.rate)
+			play(layers.near, at, near * OTHERS, 0.0, null, layers.rate)
+			_answer(at, near * layers.get("tail", 0.7))
+			if layers.get("case") and d < CASE_FAR:
+				_case(layers.case, at - Vector3(0, 1.3, 0))
 			if layers.get("clank"):
 				play("lmg_clank", at, near * layers.clank)
 		if layers.mid != layers.near:
@@ -332,7 +361,40 @@ func shot(w: int, at: Variant = null, quiet := false) -> void:
 		deafen((QUIET_EXPOSE if muffled else float(layers.expose)) * 0.6 * (1.0 - d / 5.0), d / SPEED, SHOT_DEAF_MAX)
 
 
-## A blast (`kind` = rocket, c4, grenade): the near and the far recording, and the ears dull when the sound arrives: more for
+## The empty case falls on the floor, to the right of the gun. It makes no sound on grass, earth and carpets.
+func _case(title: String, feet: Vector3) -> void:
+	if _own_steps == null or _own_steps.ground in ["grass", "soft"]:
+		return
+	play(title, feet + _ear.basis.x * randf_range(0.5, 1.4) - _ear.basis.z * randf_range(-0.4, 0.5), randf_range(0.5, 1.0), randf_range(0.42, 0.7))
+
+
+## The houses, the room or the open country answer a shot. The tails of a burst are one sound: not more than one in TAIL_GAP.
+func _answer(at: Variant, level: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _tail_at < int(TAIL_GAP * 1000.0) or level < 0.05:
+		return
+	_tail_at = now
+	if now >= _tail_until:
+		_tail_until = now + int(PLACE_EVERY * 1000.0)
+		_tail = answer_of(ears())
+	play(_tail, at, level)
+
+
+## The tail of a shot at `from`: in a room, between houses, or in the open. Eight looks round: walls within 55 m on three sides are a yard.
+func answer_of(from: Vector3) -> String:
+	if inside:
+		return "tail_room"
+	if world == null:
+		return "tail_yard"
+	var walls := 0
+	for i in 8:
+		var way := Vector3(cos(i * PI / 4.0), 0.07, sin(i * PI / 4.0))
+		if world.ray(from, from + way * 55.0, Site.LAYER_WORLD):
+			walls += 1
+	return "tail_yard" if walls >= 3 else "tail_field"
+
+
+## A blast (`kind` = rocket, c4, grenade, gl, gas, arty, claymore): the near and the far recording, and the ears dull when the sound arrives: more for
 ## C4, less behind a wall. `own` = the own rocket: the ears stay clear.
 func blast(kind: String, at: Vector3, own := false) -> void:
 	var b: Dictionary = _t.blasts[kind]
@@ -346,12 +408,24 @@ func blast(kind: String, at: Vector3, own := false) -> void:
 	play(b.near, at, (1.0 - 0.7 * far) * (0.35 if drowned else 1.0))
 	if b.get("over") and not drowned:
 		play(b.over, at, 1.0 - 0.5 * far)
-	if b.get("dirt") and not drowned and not indoors(at):
-		play("dirt_rain", at, 1.0, 0.7)
+	if not drowned and d < 180.0:
+		_rain_of(at, b.get("falls", 0.7), b.get("debris", 1.0))
 	if far > 0.0:
 		play(b.far, at, far * b.farGain)
 	if not own:
 		deafen(clampf(b.R / maxf(d, 1.0) - 0.25, 0.0, 1.2) * (0.4 if drowned or behind_wall(at, d) else 1.0), d / SPEED)
+
+
+## What a blast threw up comes down again: earth, stones, or sheet metal, as the ground is.
+func _rain_of(at: Vector3, after: float, level: float) -> void:
+	var on: String = "plaster"
+	if world:
+		var hit := world.ray(at + Vector3(0, 0.6, 0), at - Vector3(0, 1.6, 0), Site.LAYER_WORLD)
+		on = hit.surface if hit else "grass"
+	if indoors(at):
+		play("rubble_rain", at, 0.7 * level, 0.5 * after)
+	else:
+		play("metal_rain" if on == "metal" else "rubble_rain" if on in HARD else "dirt_rain", at, level, after)
 
 
 ## A blast in a hole of the dead: the earth takes the crack of it. A deep blow, and after `falls` s its clods rain down. `k` 1 = C4, 0.4 = a grenade.
@@ -526,8 +600,27 @@ func step(surface: String, at: Variant = null, level := 1.0) -> void:
 ## `at` = null for the own player; `deep` = the foot is in water.
 func foot(surface: String, feet: Vector3, at: Variant, level: float, deep: bool) -> void:
 	var env := world.module(&"environment")
-	var rain: bool = env != null and env.wet > 0.5 and surface not in ["wood", "grass"] and not indoors(feet) and not _on_loggia(feet)
-	play("step_wet" if deep or rain else Walker.STEPS.get(surface, "step_concrete"), at, level)
+	var rain: bool = env != null and env.wet > 0.5 and not indoors(feet) and not _on_loggia(feet)
+	var title := "step_wet" if deep else _step_of(surface, feet, rain)
+	play(title if has(title) else "step_grass" if surface == "grass" else "step_concrete", at, level)      # not all of them are there at the start
+
+
+## The sound of a foot on `surface`. The collision knows only 8 classes; the ground has its own kind, and its leaves and the rain count.
+func _step_of(surface: String, feet: Vector3, rain: bool) -> String:
+	var title: String = Walker.STEPS.get(surface, "step_concrete")
+	if surface in ["asphalt", "grass"]:
+		var hit := world.ray(feet + Vector3(0, 0.3, 0), feet - Vector3(0, 0.5, 0), Site.LAYER_WORLD)
+		var kind := int(hit.collider.get_meta("ground", -1)) if hit else -1
+		if kind == GRAVEL:
+			return "step_gravel"
+		if kind in DEEP_DIRT:
+			return "step_mud" if rain else "step_dirt"
+		if surface == "grass":
+			var plants := world.module(&"plants")
+			if plants and plants.has_method("trees_near") and not (plants.trees_near(feet.x, feet.z, LEAVES) as PackedVector3Array).is_empty():
+				return "step_leaves"
+			return "step_mud" if rain else title
+	return "step_wet" if rain and surface != "wood" else title
 
 
 ## The floor of a loggia of house 18 is under the roof: it stays dry.
@@ -568,9 +661,19 @@ func _process(delta: float) -> void:
 	_hearing(delta)
 	_doors()
 	_hiss(delta)
+	_danger()
 	var player := world.player
 	if player.active or player.keys:
 		_own_steps.move(player.position, delta, player.crouched, player.on_floor, player.on_ladder)
+
+
+## The music leans on the moment when the life of the own player becomes short.
+func _danger() -> void:
+	var weapons := world.module(&"weapons")
+	var hp: int = weapons.hp if weapons and weapons.get("hp") != null else 100
+	if hp > 0 and hp <= LOW_HP and _hp > LOW_HP:
+		play("music_danger")
+	_hp = hp
 
 
 ## Where the ears are, and the rain there.

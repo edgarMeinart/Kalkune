@@ -11,7 +11,6 @@ const FADE_OUT := 0.15
 const HOLD_MAX := 4.0        ## s: the breath is held at most
 const HOLD_TIRED := 3.0      ## s: the sway is heavier after it
 const LEGS_TIME := 0.25
-const PARTS: Array[String] = ["mag", "bolt", "cover"]
 
 ## What the player does in this frame.
 class Motion:
@@ -55,6 +54,7 @@ var _clip := ""
 var _clip_t := 0.0
 var _clip_dur := 0.0
 var _clip_fade := FADE_IN
+var _load: Arsenal.Load                ## of the clip of a reload: it can jump over rounds that are not missing
 var _idle_t := 0.0
 var _raise := 0.0
 var _legs := 0.0
@@ -155,7 +155,7 @@ func hold(number: int, mods: Array) -> void:
 	gun = fit.node
 	places = fit.S
 	add_child(gun)
-	for role in PARTS:
+	for role: String in Guns.roles(clips[Arsenal.poses(number)]):
 		var node := GunModels.part(gun, role)
 		if node:
 			_parts[role] = node
@@ -266,13 +266,27 @@ func play(title: String, dur := 0.0, fade := FADE_IN) -> bool:
 	_clip_t = 0.0
 	_clip_dur = dur if dur > 0.0 else float(set_[title].duration)
 	_clip_fade = fade
+	_load = null
 	return true
 
 
-## A reload in `dur` s; `empty`: it also works the bolt.
-func reload(empty: bool, dur: float) -> void:
+## The time in the clip `clip` after `t` s.
+func _clip_at(clip: Dictionary, t: float) -> float:
+	return _load.at(t) / _load.whole * float(clip.duration) if _load else t / _clip_dur * float(clip.duration)
+
+
+## A reload in `dur` s; `empty`: it also works the bolt. `load` = its rounds, when they go in one by one.
+func reload(empty: bool, dur: float, load: Arsenal.Load = null) -> void:
 	if not play("reload_empty" if empty else "reload", dur):
 		play("reload", dur)
+	if load and load.each > 0.0:
+		_load = load
+
+
+## The reload ends after the rounds that are in: `_load` has its new end.
+func cut_reload() -> void:
+	if _load and _clip.begins_with("reload"):
+		_clip_dur = _load.all
 
 
 func stop_reload() -> void:
@@ -385,10 +399,11 @@ func _step_clip(dt: float) -> void:
 	var clip: Dictionary = clips[Arsenal.poses(w)].clips[_clip]
 	var from := _clip_t
 	_clip_t += dt
-	var k := _clip_dur / float(clip.duration)
+	var was := _clip_at(clip, from)
+	var now := _clip_at(clip, _clip_t)
+	var jumps := _load != null and from <= _load.cut and _clip_t > _load.cut      # not the sounds of what it leaves out
 	for ev: Array in clip.events:
-		var at: float = ev[0] * k
-		if at > from and at <= _clip_t:
+		if ev[0] > was and ev[0] <= now and not jumps:
 			clip_event.emit(ev[1])
 	if _clip_t >= _clip_dur:
 		_clip = ""
@@ -403,10 +418,13 @@ func _place(e: float, bob := Vector2.ZERO) -> void:
 	var clip: Dictionary = {}
 	if _clip:
 		clip = clips[id].clips[_clip]
-		at = _clip_t / _clip_dur * float(clip.duration)
+		at = _clip_at(clip, _clip_t)
 		weight = clampf(minf(_clip_t / _clip_fade if _clip_fade > 0.0 else 1.0, (_clip_dur - _clip_t) / FADE_OUT), 0.0, 1.0) * (1.0 - 0.85 * e)
 	for role: String in _parts:
 		_parts[role].transform = _track(clip[role], at) if clip.has(role) else Transform3D.IDENTITY
+	for role: String in Guns.HIDDEN:
+		if _parts.has(role):
+			_parts[role].visible = Guns.shown(clip.get("show", {}), role, at)
 	if arms:
 		arms.call("pose", id, _idle_t, e, _clip, at, weight)
 		own = _hand_pose() * _grip
