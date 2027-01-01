@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_dis
 uniform sampler2D depth : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec2 sun = vec2(0.5);
 uniform float strength = 0.0;
+uniform vec3 tint = vec3(0.8, 0.704, 0.56);      // of the sun now: red when it is low
 
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 
@@ -17,6 +18,7 @@ void fragment() {
 		w *= 0.965;
 		uv += delta;
 	}
-	float fall = 1.0 - smoothstep(0.0, 0.9, length((SCREEN_UV - sun) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0)));
-	ALBEDO = vec3(0.8, 0.704, 0.56) * acc / 40.0 * strength * fall;
+	// wide and weak, and a strong part near the sun: what the air throws forward
+	float away = length((SCREEN_UV - sun) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0)), fall = (1.0 - smoothstep(0.0, 1.3, away)) * 0.7 + 0.9 * exp(-7.0 * away * away);
+	ALBEDO = tint * pow(acc / 24.0, 1.4) * strength * fall;
 }

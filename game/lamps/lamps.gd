@@ -22,6 +22,8 @@ const HALO_MAX := 512
 const HALO_FAR := 80.0
 const STREET_HALO_FAR := 300.0             ## the lamps on posts: it fades in from there to 200 m
 const HALO_R := {"street": 2.6, "bulkhead": 1.0, "bulb_wall": 0.6, "bulb_ceiling": 0.6, "chandelier": 0.9, "abazhur": 0.8, "plafond": 0.8, "fluor_wood": 0.9, "fluor_flat": 0.9}
+const CONE := Vector3(7.0, 6.2, 1.0)       ## m: the width at the ground and the height of the light under a street lamp in fog and rain
+const CONE_LIGHT := 0.009
 const CLUSTER := 24.0                     ## m: the fixtures of a square are one draw
 const BODY_FAR := 40.0                    ## farther away only the shining glass is drawn, but a street lamp keeps its post at each distance
 const PANEL_OPEN := -1.74532925
@@ -1707,7 +1709,17 @@ func _place_halos(eye: Vector3) -> void:
 		var c: Vector3 = list[i][2] * (0.03 * k)
 		_halos.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * r), list[i][0]))
 		_halos.set_instance_color(i, Color(c.x, c.y, c.z, 1))
-	_halos.visible_instance_count = mini(HALO_MAX, list.size())
+	# the light of a street lamp stands in wet air as a cone
+	var n := mini(HALO_MAX, list.size())
+	for row: Array in list:
+		if n >= HALO_MAX:
+			break
+		if row[1] == HALO_R.street:
+			var c: Vector3 = row[2] * (CONE_LIGHT * k)
+			_halos.set_instance_transform(n, Transform3D(Basis.from_scale(CONE), row[0]))
+			_halos.set_instance_color(n, Color(c.x, c.y, c.z, 0.75))
+			n += 1
+	_halos.visible_instance_count = n
 
 
 func _build_beacon() -> void:

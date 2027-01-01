@@ -7,6 +7,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 - The whole map is built again: scenes from four flights over it, the real trees of the open land, two places to fight, eight blocks of flats with the typical project, no invisible walls on roads. [Details](changelog/2027-01-01-whole-map.md)
 - Eight blocks of flats of Lower Kalkūni (Ķieģeļu iela 6, 8, 10, 12, 16, 17, 18, 19) have the flats, the stairs and the basement of Kalkūnes iela 16 behind their own walls. A player goes in from the street. [Details](changelog/2027-01-01-typical-houses.md)
 - The houses of the town show their age: damp and mud at the foot, streaks under eaves and windows, fallen plaster, peeled paint, moss and rust on the roofs. [Details](changelog/2027-01-01-town-age.md)
+- All tracers fly as a piece of light, the flash lights the smoke of a shot, a cone of light hangs under the street lamps in fog and rain, embers rise over burning fuel, and the rays of the sun have its colour. [Details](changelog/2027-01-01-night-fire.md)
 - Six more cars stand beside the streets, at 165 places: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - The meadows are no green carpet any more: stands of dead straw, darker damp hollows. Ploughed fields are brown, not black. [Details](changelog/2027-01-01-meadows.md)
 - In the inventory the prices of the guns no longer lie over their names: 25 guns have room. [Details](changelog/2027-01-01-eight-guns.md)
