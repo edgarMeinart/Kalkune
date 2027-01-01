@@ -17,6 +17,11 @@ const BUDGET_FAR := 900           ## for the collision that is farther than SOLI
 const SOLID_NEAR := 150.0
 const BUDGET_FIRST := 14000       ## before the game begins
 const BUDGET_NEAR := 6000         ## while the ground near the player is missing
+const BUDGET_MOST := 20000
+const SHARE := 0.12               ## of the last frame: a computer that draws slowly has the same share of its time for new tiles, not the same µs
+const SHARE_NEAR := 0.35          ## … while the ground near the player is missing, and until all is there for the first time
+const WALK := 32.0                ## m: so far before a player who walks the collision comes first
+const BESIDE := 4.0               ## m: the fences so near to the player count
 const PLAN_TICK := 0.25
 const AHEAD := 1.5                ## s of the way of the player
 const URGENT := 60.0              ## m
@@ -58,6 +63,8 @@ var _back: Dictionary[String, Array] = {}  ## key -> [faults, time of the next t
 var _ready_packs: Array[Array] = []
 var _making := ""
 var _until := 0
+var _budget := BUDGET
+var _full := false                 ## all that the camera wants was there once
 var _squares := TownSquares.new()
 var _step := 0
 var _began := 0
@@ -568,12 +575,25 @@ func _unload(tile: TownTile, follows := false) -> void:
 	tile_unloaded.emit(tile.key)
 
 
+## µs of a frame for new tiles. `delta` = the last frame (s).
+static func budget_of(delta: float, near: bool) -> int:
+	return clampi(int(delta * 1e6 * (SHARE_NEAR if near else SHARE)), BUDGET_NEAR if near else BUDGET, BUDGET_MOST)
+
+
 ## The nearest squares of the collision first: the bodies of the tiles and the boxes of the things.
 func _build_solids(eye: Vector3) -> void:
-	while Time.get_ticks_usec() < _until and not _squares.is_empty():
-		if _squares.reach() > SOLID_NEAR and Time.get_ticks_usec() > _until - BUDGET + BUDGET_FAR:
+	var began := Time.get_ticks_usec()
+	var way := Vector3(velocity.x, 0, velocity.z)
+	if way.length() > 0.5:
+		way = way.normalized() * maxf(WALK, way.length() * AHEAD)
+	while not _squares.is_empty():
+		var now := Time.get_ticks_usec()
+		# the other work of the frame does not take the time of the walls round the player
+		if now >= _until and not (now < began + BUDGET_NEAR and _squares.is_near(eye)):
 			return
-		var job := _squares.next(eye)
+		if _full and _squares.reach() > SOLID_NEAR and now > _until - _budget + _budget * BUDGET_FAR / BUDGET:
+			return
+		var job := _squares.next(eye, way)
 		if job.is_empty():
 			return
 		if not is_instance_valid(job[0]):      # its tile went away
@@ -606,7 +626,9 @@ func _process(delta: float) -> void:
 		velocity = player.velocity
 	var urgent := not ready_at(eye.x, eye.z, eye.y)
 	_step = began
-	_until = began + (BUDGET_FIRST if not _live else BUDGET_NEAR if urgent else BUDGET)
+	_budget = budget_of(delta, urgent or not _full) if _live else BUDGET_FIRST
+	_until = began + _budget
+	_full = _full or _live and settled()
 	_plan_time -= delta
 	if _plan_time <= 0.0 and _live:
 		_plan_time = PLAN_TICK
@@ -733,8 +755,10 @@ func _light_lamps(delta: float, eye: Vector3) -> void:
 	_lamp_time -= delta      # a dip of the lamps (`lamps.dipped`) sets it to 0
 	if _lamp_time > 0.0:
 		return
-	_lamp_time = 0.25
+	_lamp_time = 0.11      # a worn lamp drops out for a tenth of a second
 	var lamps := _world.module(&"lamps")
+	var net := _world.module(&"net")
+	var time: float = net.server_time() if net else 0.0
 	var hour := fposmod(clock(), 24.0)
 	var on := night() if hour >= 16.6667 or hour < 7.3333 else 0.0
 	var near: Array[Array] = []
@@ -754,7 +778,7 @@ func _light_lamps(delta: float, eye: Vector3) -> void:
 		if light.visible:
 			light.position = near[i][1][0]
 			light.light_color = near[i][1][1]
-			light.light_energy = 30.0 / PI * on * clampf((end - near[i][0]) / LAMP_FADE, 0.0, 1.0) * (lamps.dim(light.position) * (0.0 if lamps.cut_at(light.position) < 0 else 1.0) if lamps else 1.0)
+			light.light_energy = 30.0 / PI * on * clampf((end - near[i][0]) / LAMP_FADE, 0.0, 1.0) * (lamps.dim(light.position) * lamps.worn(light.position, time) * (0.0 if lamps.cut_at(light.position) < 0 else 1.0) if lamps else 1.0)
 
 
 # ---------------------------------------------------------------- what the other modules ask
@@ -771,11 +795,12 @@ func built(x: float, z: float) -> bool:
 	return _built.has(key_at(x, z))
 
 
-## The collision under the point is there: the site, a loaded tile, or a place without a tile.
+## The collision under the point is there: the site, a loaded tile, or a place without a tile. With the height `y` a body stands there:
+## then the rooms, walls and fences beside it count too, also those of the next tile.
 func ready_at(x: float, z: float, y := NAN) -> bool:
 	if meta.is_empty():
 		return true
-	if not is_nan(y) and not houses.ready_at(Vector3(x, y + 0.5, z)):
+	if not is_nan(y) and not (houses.ready_at(Vector3(x, y + 0.5, z)) and _stands_at(x, z)):
 		return false
 	if in_site(x, z, -8.0):
 		return true
@@ -783,6 +808,21 @@ func ready_at(x: float, z: float, y := NAN) -> bool:
 	if not _built.has(key):
 		return true
 	return tiles.has(key) and tiles[key].solid_at(x, z) or _old.has(key) and _old[key].solid_at(x, z)
+
+
+# What can stop a body at the point is there. A tile whose better load comes stays until then.
+func _stands_at(x: float, z: float) -> bool:
+	for job in _squares.round_at(x, z, BESIDE):
+		if job[0] is TownThings.Layer and is_instance_valid(job[0].tile) and not job[0].tile.dead and not _old.has(job[0].key):
+			return false
+	for dx: float in [-BESIDE, BESIDE]:
+		for dz: float in [-BESIDE, BESIDE]:
+			var key := key_at(x + dx, z + dz)
+			if key == key_at(x, z) or not _built.has(key) or _old.has(key) or in_site(x + dx, z + dz):
+				continue
+			if not (tiles[key].solid_at(x + dx, z + dz) if tiles.has(key) else _back.has(key)):      # without the host he does not wait for it
+				return false
+	return houses.walls_at(Vector3(x, 0, z), tiles, _old)
 
 
 ## The height of the ground; NAN where no tile is loaded.

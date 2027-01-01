@@ -21,6 +21,7 @@ const TAKE_S := 0.28              ## s of the eye on its way to the gun and back
 const SMOKES := 45.0              ## of heat: the barrel smokes after a burst
 const CASES := 40.0               ## m
 const HEAR_TURN := 30.0           ## m
+const FOLK := 60000               ## the ids of the survivors begin here
 const BROKEN := WorksLayout.STUMP ## with this stage the wall does not hold the gun
 
 class Post:
@@ -225,13 +226,40 @@ func _on_shot(ev: Dictionary) -> void:
 	if _bullets():
 		shots.on_shot(ev)
 	_audio(&"shot", [NestShots.W, VehicleKind.vec(ev.o)])
-	if post == null:
-		return
+	if post:
+		_fired(post, VehicleKind.vec(ev.o), VehicleKind.vec(ev.d))
+
+
+func _fired(post: Post, muzzle: Vector3, way: Vector3) -> void:
 	post.n = maxi(0, post.n - 1)
 	_warm(post)
 	if post.gun:
 		post.gun.kick()
-		_flame(post, VehicleKind.vec(ev.o), VehicleKind.vec(ev.d))
+		_flame(post, muzzle, way)
+
+
+## The gun that survivor `id` of a squad has, with its picture.
+func _post_of(id: int) -> Post:
+	for post: Post in posts.values():
+		if post.by == id and post.gun:
+			return post
+	return null
+
+
+func has_gun(id: int) -> bool:
+	return _post_of(id) != null
+
+
+func muzzle_of(id: int) -> Vector3:
+	return _post_of(id).gun.mark("muzzle")
+
+
+## Survivor `id` fires a round (`fshot`): the server knows already what it hits, so the bullet is only a picture.
+func fires(id: int, muzzle: Vector3, way: Vector3) -> void:
+	if _bullets():
+		shots.show_one(id, muzzle, way)
+	_audio(&"shot", [NestShots.W, muzzle])
+	_fired(_post_of(id), muzzle, way)
 
 
 ## The grips of the gun that player `id` has, for his hands; [] = he has none.
@@ -278,7 +306,7 @@ func usable(from: Vector3, to: Vector3) -> Dictionary:
 		var dist := minf(from.distance_to(at), from.distance_to(to))
 		if p.stage >= BROKEN:
 			return {}                 # the builder says what to do: new sacks
-		if post.by:
+		if post.by and post.by < FOLK:      # a person of a squad gives the gun to a player
 			var players := _world.module(&"players")
 			var words := I18n.text("works.gun.taken", {"name": players.name_of(post.by) if players else ""})
 			return {"dist": dist, "dead": true, "rank": UseKey.REST, "parts": [{"icon": "kpvt", "cls": "ban"}, {"text": words}], "text": words}
@@ -429,8 +457,11 @@ func _step(post: Post, delta: float, eye: Vector3, zoom: float) -> void:
 		var to := Vector2(0.0, NestGun.DROOP)
 		var players := _world.module(&"players")
 		var who: RemotePlayer = players.get_player(post.by) if post.by and players else null
-		if who:
-			to = Vector2(clampf(wrapf(who.yaw - _front(post), -PI, PI), -_arc(post), _arc(post)), clampf(who.pitch, -deg_to_rad(post.def.down), deg_to_rad(post.def.up)))
+		var folk := _world.module(&"folk") if post.by >= FOLK else null
+		var one: Survivor = folk.all.get(post.by) if folk else null
+		if who or one:
+			var look_ := Vector2(who.yaw, who.pitch) if who else one.view()
+			to = Vector2(clampf(wrapf(look_.x - _front(post), -PI, PI), -_arc(post), _arc(post)), clampf(look_.y, -deg_to_rad(post.def.down), deg_to_rad(post.def.up)))
 		elif post.by == 0:
 			to.x = gun.turn           # as the last gunner left it
 		gun.aim(to, NestGun.TURN if post.by else 0.8, delta)

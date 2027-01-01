@@ -82,7 +82,7 @@ static func strength(wide: float) -> int:
 ## A vehicle hits a trunk of the diameter `wide` at the angle `a` with `v` m/s: [the speed that it keeps, or -1 when the tree
 ## stops it, the new angle of the tree].
 static func ram(kind: int, mass: float, v: float, wide: float, a := 0) -> Array:
-	var k := PUSH[kind]
+	var k := push_of(kind)
 	var moment := 1.6e6 * wide ** 3 * (1.0 - minf(a, FELLED) / 70.0)      # N m; a tree that leans is weaker
 	var need: float = 0.5 * moment * k.soft
 	var have := 0.5 * mass * v * v
@@ -99,7 +99,15 @@ static func blown(radius: float, dist: float, wide: float) -> int:
 
 ## The new angle of a bush after a vehicle went over it.
 static func pressed(kind: int, a: int) -> int:
-	return maxi(a, roundi(a + (FELLED - a) * PUSH[kind].keep))
+	return maxi(a, roundi(a + (FELLED - a) * push_of(kind).keep))
+
+
+## How vehicle kind `kind` pushes a tree: that of the two of PUSH, or of its row in `VehicleKind.ROWS`.
+static func push_of(kind: int) -> Dictionary:
+	if kind < PUSH.size():
+		return PUSH[kind]
+	var own := VehicleKind.trees_of(kind)
+	return own if own else PUSH[0]
 
 
 static func dir_of(x: float, z: float) -> int:
@@ -691,7 +699,7 @@ func vehicle(id: int, kind: int, own: bool, mass: float, pose: Transform3D, velo
 
 
 func _drive_into(kind: int, mass: float, at: Vector3, side: Vector2, velocity: Vector3, delta: float) -> Vector3:
-	var push := PUSH[kind]
+	var push := push_of(kind)
 	var middle := Vector2(at.x + velocity.x * delta * 2.0, at.z + velocity.z * delta * 2.0)
 	for t in _trees.near(middle.x, middle.y, push.half.y + 2.5):
 		var wide := 2.0 * t.r
@@ -725,7 +733,7 @@ func _press(id: int, kind: int, own: bool, at: Vector3, side: Vector2, velocity:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	if speed < 0.3:
 		return
-	var push := PUSH[kind]
+	var push := push_of(kind)
 	var half: Vector2 = push.half
 	var ahead := 1.0 if velocity.x * side.y - velocity.z * side.x >= 0.0 else -1.0      # the front or the rear leads
 	var way := Vector2(side.y, -side.x) * ahead

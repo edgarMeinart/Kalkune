@@ -148,7 +148,7 @@ static func kmh(c: Chassis) -> float:
 
 
 static func car_kind() -> VehicleKind:
-	return models().car
+	return models().kind(0)
 
 
 static var _models: VehicleModels

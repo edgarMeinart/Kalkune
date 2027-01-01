@@ -64,7 +64,7 @@ void vertex() {
 			pos.xz += off * tall * t * t + s * CUSTOM1.x * wide * 0.5;
 			pos.y += tall * t * (1.0 - 0.25 * t * min(dot(off, off), 1.0));
 			// the colour of the ground below (env_surface: the same rules), darker at the root
-			vec3 color = mix(soil * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, wx.r + (clump - 0.5) * 0.35) * 0.8);
+			vec3 color = env_meadow(xz, mix(soil * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, wx.r + (clump - 0.5) * 0.35) * 0.8));
 			float mac = 0.65 * env_value(xz * 0.09 + vec2(0.0, root.y * 0.21)) + 0.35 * env_value(xz.yx * 0.31 + root.y * 0.47 + 17.0);
 			float far = smoothstep(REACH.y, REACH.z - 2.0, d);
 			color = mix(color, vec3(0.30, 0.235, 0.10), (1.0 - far) * g.b * t * smoothstep(0.35, 1.0, fract(rnd * 7.0)) * 0.7);      // dry tips in tall grass

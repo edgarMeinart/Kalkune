@@ -240,6 +240,19 @@ func solid_at(x: float, z: float) -> bool:
 	return true
 
 
+## The collision of what stands in `area` is there. What stands over the border of the tile is in the squares at its edge (solid.js).
+func solid_in(area: Rect2) -> bool:
+	if solid:
+		return true
+	var lo := TownSquares.square(clampf(area.position.x, rect.position.x, rect.end.x - 0.1), clampf(area.position.y, rect.position.y, rect.end.y - 0.1))
+	var hi := TownSquares.square(clampf(area.end.x, rect.position.x, rect.end.x - 0.1), clampf(area.end.y, rect.position.y, rect.end.y - 0.1))
+	for i in range(lo.x, hi.x + 1):
+		for k in range(lo.y, hi.y + 1):
+			if _left.has(Vector2i(i, k)):
+				return false
+	return true
+
+
 static func _classes() -> Array[String]:
 	return ["plaster", "brick", "wood", "metal", "tile", "soft", "asphalt", "grass"]
 

@@ -27,6 +27,7 @@ class Body:
 	var aim: Dictionary               ## gun -> {pos, quat}: the gun in the space of the actor
 	var hits: Dictionary[String, Dictionary] = {}      ## clip -> bone -> Animation track
 	var hands: Dictionary[String, Transform3D] = {}    ## gun -> the gun in the space of the right hand
+	var chests: Dictionary[String, Transform3D] = {}   ## gun -> the chest (spine_03) in the clips of this gun, in the space of the skeleton
 	var lines: Dictionary[String, Quaternion] = {}     ## gun -> its barrel to the look
 	var solid: Dictionary[String, Array] = {}          ## mesh -> [faces, uv of each corner] at rest
 	var pelvis: Dictionary[String, Transform3D] = {}   ## clip -> the pelvis of its first frame

@@ -5,6 +5,7 @@ extends RefCounted
 
 const FRIENDS := 30.0              ## m
 const SIDE := 34.0                 ## px of a picture over a head
+const THINGS := 12.0               ## m: what stands in the grass shows its picture so near
 
 var _world: World
 var _jobs: Node3D
@@ -22,7 +23,7 @@ func open(world: World, jobs: Node3D, hud: Node) -> void:
 	_jobs = jobs
 	_hud = hud
 	_row.visible = false
-	hud._dock(_row, Vector2(1, 1), Vector2(-50, -352), Vector2(1, 1), 10)
+	hud._dock(_row, Vector2(1, 1), Vector2(-490, -238), Vector2(1, 1), 10)
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_marks.draw.connect(_draw)
@@ -41,6 +42,7 @@ func step(aim: Dictionary) -> void:
 	if _hud == null:
 		return
 	var on: bool = _jobs.job != "" and _world.module(&"weapons").alive and _world.module(&"weapons").seat().is_empty()
+	_hud.bottle_icon = "tin" if _jobs.is_job("walker") else "bottle"
 	_show_row(on)
 	_show_work()
 	if on and aim.get("k", "") in ["bag", "lift", "fuse"] and not _ring:
@@ -56,6 +58,9 @@ func step(aim: Dictionary) -> void:
 			_lamps(view)
 	elif view:
 		_friends(view)
+	if view:
+		_things(view)
+		_raised(view)
 	_marks.queue_redraw()
 
 
@@ -73,6 +78,10 @@ func _show_row(on: bool) -> void:
 	_row.visible = on
 	if not on:
 		return
+	# on the left of the grenades, whose row has another width with each kind
+	var beside: Control = _hud._nades
+	if beside.visible:
+		_row.position = beside.position + Vector2(-_row.size.x * _row.scale.x - 30.0 * beside.scale.x, (beside.size.y * beside.scale.y - _row.size.y * _row.scale.y) / 2.0)
 	var wait := _wait()
 	var fires: bool = _jobs.has_spec("signalman") and _jobs.things.waits(_world.module(&"net").my_id)
 	var now := [_jobs.job, _jobs.spec, _jobs.charges, wait, fires, Binds.action_label(&"tool"), Binds.action_label(&"detonate")]
@@ -134,13 +143,31 @@ func _friends(camera: Camera3D) -> void:
 		var p: RemotePlayer = players.get_player(id) if players else null
 		if p == null or not p.alive or p.position.distance_to(eye) > FRIENDS:
 			continue
-		var head := p.position + Vector3(0, 2.25 if not p.crouched else 1.75, 0)
+		var w: Object = _jobs.works.get(id)
+		var head := p.position + Vector3(0, 1.45 if w else 1.75 if p.crouched else 2.2, 0)
 		if _world.touch(eye, head):
 			continue
-		var w: Object = _jobs.works.get(id)
 		_put(camera, JobBook.icon(_jobs.jobs[id][0]), head, SIDE)
 		if w:
 			_put(camera, JobBook.tool_icon(w.k), head + Vector3(0, 0.3, 0), SIDE * 1.3, (Time.get_ticks_msec() - w.from) / (w.seconds * 1000.0))
+
+
+## The bandages that the feldshers raised: all see them, also through the walls.
+func _raised(camera: Camera3D) -> void:
+	var folk := _world.module(&"folk")
+	for id: int in _jobs.raised.keys():
+		var n: Survivor = folk.all.get(id) if folk else null
+		if n == null or n.hp >= n.most or n.state == "dead" or Time.get_ticks_msec() > _jobs.raised[id]:
+			_jobs.raised.erase(id)
+		else:
+			_put(camera, "dressing", n.position + Vector3(0, 0.9 if n.state == "down" else 2.1, 0), SIDE * 1.5, clampf(n.hp / n.most, 0.0, 1.0))
+
+
+func _things(camera: Camera3D) -> void:
+	for id: int in _jobs.things.all:
+		var n: Object = _jobs.things.all[id]
+		if n.k != "fuse" and n.at.distance_to(camera.global_position) < THINGS:
+			_put(camera, JobBook.tool_icon(n.k), n.at + Vector3(0, 0.35, 0), SIDE * 0.8)
 
 
 func _wounds(camera: Camera3D) -> void:

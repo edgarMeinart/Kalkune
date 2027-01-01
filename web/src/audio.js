@@ -9,6 +9,7 @@
 //
 // All arguments are numbers and texts: the engine calls these functions.
 
+import { createTakes } from './takes.js';
 import GRAPH from '../../game/audio/graph.json';      // the numbers that the player of the app (game/audio/godot_sound.gd) has too
 
 const HRTF_RANGE = GRAPH.hrtf;      // m; a sound farther than this uses the cheap panner
@@ -27,7 +28,8 @@ const OUT_INDOORS = GRAPH.outIndoors;        // the open air in a house: volume,
 const MASTER = GRAPH.master;
 const CLEAR = new Set(GRAPH.clear);      // the own sounds that the water does not dull
 const FAR_VOICES = GRAPH.farVoices; // sounds of far battles at one time
-const DECODERS = 6;         // titles that are read at one time
+const READERS = 6;          // titles that are read at one time
+const BUDGET = 64e6;        // bytes of decoded sound that stay: 5.5 minutes
 
 const airCut = (d) => Math.max(AIR_MIN, OPEN * Math.exp(-d / AIR));
 
@@ -63,10 +65,9 @@ export function impulse(ctx, seconds, rt60, early, tail, damp) {
 
 /** `read(file)` gives the bytes of a sound file. */
 export function createAudio({ read, Context = globalThis.AudioContext }) {
-  const buffers = new Map();      // title -> AudioBuffer of each take
-  const lastTake = new Map(), loops = new Map(), queue = [], distant = [];
+  const loops = new Map(), queue = [], distant = [];
   const at = { x: 0, y: 0, z: 0 };      // the ears
-  let ctx = null, mix = {}, last = 0, reading = 0, place = 'yard', inside = false, volume = 1;
+  let takes = null, ctx = null, mix = {}, last = 0, reading = 0, place = 'yard', inside = false, volume = 1;
   let master, hearCut, hearGain, outVolume, ringBus, wetIn, places, outCut, outGain, outWet, rainGain, rainCut, humGain;
 
   const glide = (param, to, s, t = ctx.currentTime) => param.setTargetAtTime(to, t, s);
@@ -83,6 +84,7 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
   function open(table) {
     mix = JSON.parse(table);
     ctx = new Context({ latencyHint: 'interactive' });
+    takes = createTakes({ ctx, budget: BUDGET, fault: (text) => console.error(`audio: ${text}`) });
     // many shots at one time must not clip
     const limiter = new DynamicsCompressorNode(ctx, GRAPH.limiter);
     // the hearing: all sounds but the ringing of the ears go through it
@@ -106,27 +108,33 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
   }
 
   /** Reads all takes of a sound; `done(title, takes that came, fault)`. */
-  function load(title, takes, done) {
-    queue.push([title, takes, done]);
+  function load(title, count, done) {
+    queue.push([title, count, done]);
     more();
   }
   async function more() {
-    while (reading < DECODERS && queue.length) {
-      const [title, takes, done] = queue.shift();
+    while (reading < READERS && queue.length) {
+      const [title, count, done] = queue.shift();
       reading++;
       let fault = '';
-      const got = (await Promise.all(Array.from({ length: takes }, (_, i) => read(`${title}${takes > 1 ? `_${i + 1}` : ''}.ogg`).then((b) => ctx.decodeAudioData(b))
-        .catch((e) => { fault = `${title}: ${e?.message ?? e}`; })))).filter(Boolean);
+      const got = (await Promise.all(Array.from({ length: count }, (_, i) => read(`${title}${count > 1 ? `_${i + 1}` : ''}.ogg`).catch((e) => { fault = `${title}: ${e?.message ?? e}`; })))).filter(Boolean);
+      const there = got.length ? await takes.add(title, got) : 0;
       reading--;
-      if (got.length) buffers.set(title, got);
-      for (const [name, to] of [['rain_loop', rainCut], ['under_loop', humGain]]) {
-        if (title !== name || !got.length) continue;
-        const source = new AudioBufferSourceNode(ctx, { buffer: got[0], loop: true });
-        source.connect(to);
-        source.start();
-      }
-      done(title, got.length, fault);
+      for (const name in beds) bed(name);
+      done(title, there, fault);
     }
+  }
+
+  // the rain and the hum of the water: one loop each, from the first time that it is heard
+  const beds = { rain_loop: { level: 0 }, under_loop: { level: 0 } };
+  function bed(title, level = beds[title].level, seconds = 0) {
+    const b = beds[title], to = title === 'rain_loop' ? rainGain : humGain;
+    b.level = level;
+    if (seconds) glide(to.gain, level, seconds);
+    if (b.source || !level || !takes.has(title)) return;
+    b.source = new AudioBufferSourceNode(ctx, { loop: true });
+    b.source.connect(title === 'rain_loop' ? rainCut : humGain);
+    takes.begin(b.source, takes.first(title));
   }
 
   function panner(x, y, z, ref, far) {
@@ -154,41 +162,31 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
     return { d, pan, air, send, wallCut, wallGain };
   }
 
-  function next(title, takes) {
-    let i = Math.floor(Math.random() * takes.length);
-    if (i === lastTake.get(title)) i = (i + 1) % takes.length;      // not the same take two times in sequence
-    lastTake.set(title, i);
-    return takes[i];
-  }
-
   /**
    * One take. `placed` = it sounds at x, y, z; else it is a sound of the own player. `delay` in s (the way to the ears adds its own).
    * `moves` = it goes to tx, ty, tz while it plays. `wall` = one is between it and the ears.
    */
   function play(title, placed, x, y, z, level, delay, moves, tx, ty, tz, rate, wall) {
-    const takes = buffers.get(title);
-    if (!takes || ctx.state !== 'running') return;
-    const [loud, ref, far] = mix[title];
-    const buffer = next(title, takes);
-    const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rate * (GRAPH.take[0] + Math.random() * GRAPH.take[1]) }), out = source.connect(gain(loud * level));
+    if (!takes.has(title) || ctx.state !== 'running') return;
+    const [loud, ref, far] = mix[title], take = takes.choose(title);
+    const source = new AudioBufferSourceNode(ctx, { playbackRate: rate * (GRAPH.take[0] + Math.random() * GRAPH.take[1]) }), out = source.connect(gain(loud * level));
     let start = ctx.currentTime + delay;
     if (placed) {
       const way = route(out, x, y, z, ref, far, wall, false);
       start += way.d / SOUND_SPEED;
-      if (moves) sweep(way.pan, [x, y, z], [tx, ty, tz], start, start + buffer.duration / source.playbackRate.value);
+      if (moves) sweep(way.pan, [x, y, z], [tx, ty, tz], start, start + take.seconds / source.playbackRate.value);
     } else {
       const clear = CLEAR.has(title);
       out.connect(clear ? ringBus : master);
       if (ref > 0 && !clear) out.connect(gain(REVERB[place].own)).connect(wetIn);      // not the sounds of the HUD
     }
-    source.start(start);
+    takes.begin(source, take, start);
   }
 
   /** One take of a battle far away. `heard` = its volume at the ears, `open` = 1, or the part that comes round a hill or a wall. The loudest FAR_VOICES stay. */
   function far(title, x, y, z, heard, rate, open) {
-    const takes = buffers.get(title);
-    if (!takes || ctx.state !== 'running') return false;
-    const [, ref, most] = mix[title], buffer = next(title, takes), now = ctx.currentTime, d = away(x, y, z), start = now + d / SOUND_SPEED, end = start + buffer.duration / rate;
+    if (!takes.has(title) || ctx.state !== 'running') return false;
+    const [, ref, most] = mix[title], now = ctx.currentTime, d = away(x, y, z), start = now + d / SOUND_SPEED, take = takes.choose(title), end = start + take.seconds / rate;
     heard *= open;
     for (let i = distant.length - 1; i >= 0; i--) if (distant[i].end < now) distant.splice(i, 1);
     const beside = distant.filter((o) => o.end > start && o.start < end);
@@ -196,12 +194,12 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
       const weak = beside.reduce((a, b) => (b.heard < a.heard ? b : a));
       if (weak.heard >= heard) return false;
       glide(weak.level.gain, 0, GRAPH.farFade[0], Math.max(now, start - GRAPH.farFade[1]));
-      weak.source.stop(Math.max(now, start) + GRAPH.farFade[1]);
+      takes.halt(weak.source, Math.max(now, start) + GRAPH.farFade[1]);
       distant.splice(distant.indexOf(weak), 1);
     }
-    const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rate }), level = gain(heard / open * Math.max(d, ref) / ref);
+    const source = new AudioBufferSourceNode(ctx, { playbackRate: rate }), level = gain(heard / open * Math.max(d, ref) / ref);
     route(source.connect(level), x, y, z, ref, most, open < 1 && open, false);
-    source.start(start);
+    takes.begin(source, take, start);
     distant.push({ start, end, heard, level, source });
     return true;
   }
@@ -217,10 +215,9 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
    * low when the ears are in a house. `fade` s: the fade in. No delay of the way: such a sound has no moment that the eyes see. The number of it, or 0.
    */
   function voice(title, placed, x, y, z, looped, level, cut, fade, rate, outdoor, moves, tx, ty, tz) {
-    const takes = buffers.get(title);
-    if (!takes || ctx.state !== 'running') return 0;
-    const [loud, ref, far] = mix[title], buffer = takes[Math.floor(Math.random() * takes.length)], now = ctx.currentTime;
-    const source = new AudioBufferSourceNode(ctx, { buffer, loop: looped, playbackRate: rate }), g = gain(fade > 0 ? 0 : loud * level), lp = lowpass(cut);
+    if (!takes.has(title) || ctx.state !== 'running') return 0;
+    const [loud, ref, far] = mix[title], take = takes.choose(title), now = ctx.currentTime;
+    const source = new AudioBufferSourceNode(ctx, { loop: looped, playbackRate: rate }), g = gain(fade > 0 ? 0 : loud * level), lp = lowpass(cut);
     if (fade > 0) glide(g.gain, loud * level, fade / 3);
     source.connect(g).connect(lp);
     let pan = null, send = null;
@@ -229,10 +226,9 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
       send = gain(wetOf(ref, away(x, y, z)));
       lp.connect(pan).connect(outdoor ? outCut : master);
       lp.connect(send).connect(outdoor ? outWet : wetIn);
-      if (moves) sweep(pan, [x, y, z], [tx, ty, tz], now, now + buffer.duration / rate);
+      if (moves) sweep(pan, [x, y, z], [tx, ty, tz], now, now + take.seconds / rate);
     } else lp.connect(outdoor ? outCut : master);
-    source.start(now, looped ? Math.random() * buffer.duration : 0);
-    return keep({
+    const id = keep({
       mix(v, c, s) {
         glide(g.gain, loud * v, s / 3);
         if (c > 0) glide(lp.frequency, c, s / 3);
@@ -248,9 +244,11 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
       wall() {},
       stop(s) {
         glide(g.gain, 0, s / 3);
-        source.stop(ctx.currentTime + s + 0.05);
+        takes.halt(source, ctx.currentTime + s + 0.05);
       },
     }, source);
+    takes.begin(source, take, now, looped ? Math.random() * take.seconds : 0);
+    return id;
   }
 
   /**
@@ -258,15 +256,13 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
    * is heard higher, one that goes away lower (Doppler).
    */
   function loop(title, x, y, z, wall) {
-    const takes = buffers.get(title);
-    if (!takes) return 0;
-    const [loud, ref, far] = mix[title], source = new AudioBufferSourceNode(ctx, { buffer: takes[0], loop: true });
+    if (!takes.has(title)) return 0;
+    const [loud, ref, far] = mix[title], source = new AudioBufferSourceNode(ctx, { loop: true });
     const line = new DelayNode(ctx, { maxDelayTime: LINE }), level = gain(loud);
     const way = route(source.connect(level).connect(line), x, y, z, ref, far, wall, true);
     let delay = Math.min(LINE - 0.1, way.d / SOUND_SPEED), t = ctx.currentTime;
     line.delayTime.value = delay;
-    source.start();
-    return keep({
+    const id = keep({
       mix(v) { glide(level.gain, loud * v, 0.05); },
       move(px, py, pz) {
         const now = ctx.currentTime, dt = Math.max(1e-3, now - t), d = away(px, py, pz);
@@ -284,8 +280,10 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
         glide(way.wallCut.frequency, on ? OCC_CUT : OPEN, 0.1);
         glide(way.wallGain.gain, on ? OCC_GAIN : 1, 0.1);
       },
-      stop() { source.stop(ctx.currentTime + delay); },      // the sound on its way still arrives
+      stop() { takes.halt(source, ctx.currentTime + delay); },      // the sound on its way still arrives
     }, source);
+    takes.begin(source, takes.first(title));
+    return id;
   }
 
   return {
@@ -321,14 +319,14 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
       glide(rainCut.frequency, on ? RAIN_INDOORS[1] : OPEN, GRAPH.indoorsGlide);
     },
     /** 0 = no rain. */
-    rain(level) { glide(rainGain.gain, (level > 0 ? GRAPH.rain + level : 0) * (inside ? RAIN_INDOORS[0] : 1) * mix.rain_loop[0], GRAPH.indoorsGlide); },
+    rain(level) { bed('rain_loop', (level > 0 ? GRAPH.rain + level : 0) * (inside ? RAIN_INDOORS[0] : 1) * mix.rain_loop[0], GRAPH.indoorsGlide); },
     /** The hearing: the cut-off and the volume of all but the ringing. */
     hearing(cut, level) {
       glide(hearCut.frequency, cut, GRAPH.hearingGlide);
       glide(hearGain.gain, level, GRAPH.hearingGlide);
     },
     /** The hum of the water. */
-    under(on) { glide(humGain.gain, on ? mix.under_loop[0] : 0, GRAPH.underGlide); },
+    under(on) { bed('under_loop', on ? mix.under_loop[0] : 0, GRAPH.underGlide); },
     /** The ears ring after a loud sound of the strength 0..1: a high whistle that drifts a little, with a recording over it. */
     ring(strength) {
       const R = GRAPH.ring, now = ctx.currentTime, len = R.seconds[0] + R.seconds[1] * strength, loud = mix.ear_ring[0] * strength, g = gain(0);
@@ -343,11 +341,10 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
         osc.start(now);
         osc.stop(now + len + 1);
       }
-      const takes = buffers.get('ear_ring');
-      if (!takes) return;
-      const source = new AudioBufferSourceNode(ctx, { buffer: takes[0] });
+      if (!takes.has('ear_ring')) return;
+      const source = new AudioBufferSourceNode(ctx);
       source.connect(gain(loud)).connect(ringBus);
-      source.start(now);
+      takes.begin(source, takes.first('ear_ring'), now);
     },
     /** The option of the player, 0..1. */
     volume(v) {
@@ -356,6 +353,6 @@ export function createAudio({ read, Context = globalThis.AudioContext }) {
     },
     /** For tests: all loops end, and their state. */
     hush() { for (const one of loops.values()) one.stop(0.3); loops.clear(); },
-    state: () => JSON.stringify({ context: ctx?.state ?? 'none', rate: ctx?.sampleRate ?? 0, sounds: buffers.size, loops: loops.size, place }),
+    state: () => JSON.stringify({ context: ctx?.state ?? 'none', rate: ctx?.sampleRate ?? 0, loops: loops.size, place, ...takes?.size() }),
   };
 }
