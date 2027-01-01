@@ -149,7 +149,7 @@ async function run() {
 
     // the place: beside the strongpoint, toward the breach
     const { p: sp } = sector.sp, breach = sector.breach.map((b) => (Array.isArray(b) ? b : b.p)), placed = [];
-    for (const [i, digit] of ['Digit6', 'Digit5'].entries()) {
+    for (const [i, digit] of ['Digit7', 'Digit6'].entries()) {
       const b = breach[0], d = Math.hypot(b[0] - sp[0], b[2] - sp[2]), way = [(b[0] - sp[0]) / d, (b[2] - sp[2]) / d];
       let done = false;
       for (const [far, aside] of [[9, 0], [12, 3], [7, -4], [15, 0], [11, 7], [18, -5], [5, 6]]) {
@@ -405,7 +405,7 @@ async function held() {
       await ask('player.set("pitch", -0.55)');
       await press('KeyY');
       await Bun.sleep(400);
-      await press('Digit6');
+      await press('Digit7');
       await Bun.sleep(1200);
       const why = await ask('module("works").builder.why');
       say(`${Math.hypot(x - sp[0], z - sp[2]).toFixed(0)} m from the strongpoint:`, why || 'good', '|', await ask('module("works").builder._says.text'));
@@ -471,7 +471,7 @@ async function strangers() {
     await stand(shop.x - 31 * Math.sin(shop.yaw), shop.z - 31 * Math.cos(shop.yaw), [shop.x - 34 * Math.sin(shop.yaw), shop.z - 34 * Math.cos(shop.yaw)], 0);
     await press('KeyY');
     await Bun.sleep(400);
-    await press('Digit6');
+    await press('Digit7');
     await Bun.sleep(1200);
     say('the outline 34 m from the dealer:', await ask('module("works").builder._says.text'));
     await snap('outline-zone');
@@ -480,7 +480,7 @@ async function strangers() {
     await stand(X, Z + 2, [X, Z], 0);
     await press('KeyY');
     await Bun.sleep(400);
-    await press('Digit6');
+    await press('Digit7');
     await Bun.sleep(1200);
     say('the outline on the meadow:', (await ask('module("works").builder._says.text')) || 'no words');
     await page.click();

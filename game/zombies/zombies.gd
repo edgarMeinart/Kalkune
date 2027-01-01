@@ -214,7 +214,7 @@ func hit(from: Vector3, to: Vector3, seen: Array[Dictionary] = []) -> Dictionary
 
 
 ## The own bullet of the gun `gun` hit `target` (of `hit`): the wound at once; the server answers with `zhurt`. Returns `land.z`.
-func shot(target: Dictionary, way: Vector3, gun := "") -> Array:
+func shot(target: Dictionary, way: Vector3, gun := "", flinches := true) -> Array:
 	var z := all[target.id]
 	if BossEntrance.shut(z, _now()):       # the ground takes the bullet
 		_effects.particles({"n": 6, "p": target.position, "jitter": 0.05, "dir": -way, "cone": 0.7, "speed": [1.0, 3.0], "tile": ZombieEffects.Tile.CHIP, "color": BossEntrance.EARTH, "size": 0.03, "life": 0.8, "gravity": 1.0, "drag": 0.4})
@@ -223,9 +223,10 @@ func shot(target: Dictionary, way: Vector3, gun := "") -> Array:
 	var k := minf(1.8, float(Guns.list[w].get("flinch", 1.0)) if w >= 0 else 1.0)
 	if not Options.opts.lessGore:
 		horde.wound(z.body, target.get("mark", target.position), target.part, 0.045 if target.part == "head" else 0.055)
-	z.body.flinch(target.part, way, k)
-	if target.part == "head":
-		_effects.sound("z_gore", target.position, 0.7)
+	if flinches:            # not for each pellet of a shot
+		z.body.flinch(target.part, way, k)
+		if target.part == "head":
+			_effects.sound("z_gore", target.position, 0.7)
 	_last_hits[z.id] = {"part": target.part, "way": way, "point": target.position, "w": w, "t": _clock}
 	return [z.id, ZombieKinds.wire(target.part)]
 
@@ -1643,11 +1644,17 @@ func _see_player() -> void:
 	p.eye = 0.3 if player.prone else 0.8 if player.crouched else 1.4
 
 
+## The night of the senses of the dead: the hours of the lamps in the halls, as `is_dark` of the server.
+static func is_dark(hour: float) -> bool:
+	var h := fposmod(hour, 24.0)
+	return h < 7.33 or h >= 16.67
+
+
 ## The dead see a torch from far away; the server knows the other lights.
 func _tell_torch() -> void:
 	var weapons := _world.module(&"weapons")
 	var environment := _world.module(&"environment")
-	brain.night = environment != null and environment.night > 0.5
+	brain.night = environment != null and is_dark(environment.hour)
 	var on: bool = weapons != null and weapons.has_method("torch_on") and weapons.torch_on()
 	if on != _torch and _net and _net.mode == "play":
 		_torch = on
@@ -1792,12 +1799,13 @@ func _wander(z: Zombie, delta: float, eye: Vector3) -> void:
 	z.position = z.draw
 	if z.look_in > 0.0:
 		return
-	z.look_in = 0.15 if near else randf_range(0.8, 1.2)
+	var last := ZombieBrain.look_again(z) - z.look_in
+	z.look_in = ZombieBrain.look_again(z) if near else randf_range(0.8, 1.2)
 	_stand(z)
 	if near and _feeds(z):
 		_lay_food(z)
-	if near and (z.act != Act.SLEEP or z.draw.distance_squared_to(brain.prey.feet) < 4.0):
-		brain.watch(z, 0.15)
+	if near and z.act != Act.NONE and (z.act != Act.SLEEP or z.draw.distance_squared_to(brain.prey.feet) < 4.0 or z.noticed > 0.0):
+		brain.watch(z, last)
 
 
 ## The clip of a resident that stays at its place.
@@ -1837,7 +1845,8 @@ func _on_activity(ev: Dictionary) -> void:
 		if z == null:
 			continue
 		z.does(row.slice(1))
-		z.noticed = 0.0
+		if z.act == Act.HUNT or z.act < Act.LISTEN:
+			z.noticed = 0.0
 		z.unseen = 0.0
 		z.attack = {}
 		if z.act < Act.LISTEN:              # at home again: no page moves it
@@ -1903,6 +1912,15 @@ func _show_role(eye: Vector3) -> void:
 	_role_label.show()
 
 
+## In the snare of a poacher (#311): it stays, turns its body to and fro and hits nobody.
+func _pulls_at_wire(z: Zombie, step: float) -> void:
+	z.velocity = Vector3.ZERO
+	z.attack = {}
+	if z.mode != Mode.IDLE:
+		brain.set_mode(z, Mode.IDLE)
+	z.yaw += 1.1 * step * sin(Time.get_ticks_msec() / 1000.0 * 3.1 + z.id)
+
+
 func _simulate(z: Zombie, delta: float, eye: Vector3) -> void:
 	# near ones think 30 times in a second, those from 25 m 7 to 15 times, from 40 m 5 to 7 times, from 70 m 4 to 5 times. The sight of a gun counts.
 	var far := z.position.distance_squared_to(eye) / (horde.zoom * horde.zoom)
@@ -1921,6 +1939,9 @@ func _simulate(z: Zombie, delta: float, eye: Vector3) -> void:
 	z.wait = minf(z.wait + delta, maxf(step, 3.0 * STEP))
 	while z.wait >= step - 1e-6:
 		z.wait -= step
-		brain.think(z, step)
+		if z.snared > Time.get_ticks_msec():
+			_pulls_at_wire(z, step)
+		else:
+			brain.think(z, step)
 		z.thought = true
 	z.draw = z.draw.lerp(z.position, minf(delta / maxf(step - z.wait, delta), 1.0) if slow or ring else 1.0 - exp(-20.0 * delta))

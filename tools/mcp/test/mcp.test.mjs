@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Api } from '../api.mjs';
-import { Bot, walkAt } from '../bot.mjs';
+import { Bot, pelletWay, walkAt } from '../bot.mjs';
 import { make } from '../tools.mjs';
 import { ROOT, WORLD, height, place, route } from '../world.mjs';
 import { fake } from './fake.mjs';
@@ -136,6 +136,11 @@ test('a dead of the land is where the server and the page have it', async () => 
   for (const { walk, t, at } of await Bun.file(join(ROOT, 'game/tests/data/walk.json')).json()) walkAt(walk, t).forEach((v, i) => expect(v).toBeCloseTo(at[i], 6));
 });
 
+test('the pellets of a bot fly as those of the page and of the server', () => {
+  // the numbers of PATTERN in game/tests/test_weapons.gd
+  for (const [s, i, want] of [[7, 0, [0.60486, 0.00554, -0.79631]], [7, 5, [0.61311, 0.01041, -0.78993]], [123456, 8, [0.60241, 0.02431, -0.79782]]])
+    pelletWay([0.6, 0, -0.8], s, i, { pellets: 9, spread: 0.026 }).forEach((c, k) => expect(c).toBeCloseTo(want[k], 4));
+});
 test('documents, data and the prompt need no server', async () => {
   expect((await call('data_get', { name: 'arsenal', path: 'guns.ak74m.dmg' })).value.value).toBe(17);
   expect((await call('data_get', { name: 'arsenal', path: 'guns.nothing' })).text).toContain('ak74m');

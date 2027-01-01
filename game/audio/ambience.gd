@@ -4,6 +4,9 @@ extends Node
 ## and dogs at night, the roads far away and single cars on them, the shore, the stream, and the flats: a TV, a radio, talk,
 ## dishes, a baby behind the doors of the stair hall and through the lit windows in the evening. A flat door that opens
 ## hushes the flat. Each client has its own birds and neighbours.
+## Late October: the trees are bare, so the wind whistles in them and their stems creak. The trains run on the real line (the
+## rails of the map). In a house the room, the stair hall and the cellar have a tone of their own, the frame creaks and the pipes
+## knock, and the rain is heard on the roof, on the pane and in the gutter.
 
 const TICK := 0.25                ## s: a look at the place of the ears
 const HUSH := 90.0                ## s: a flat stays silent after its door was open
@@ -41,6 +44,21 @@ const CAR_SPEED := 13.0
 const CAR_NEAR := 40.0
 const CAR_FAR := 450.0
 const DOG_RATE := 1.2
+const GROVE_LOOPS: Array[String] = ["wind_bare_loop", "wind_trees_loop", "wind_bare_loop"]      ## of the slots: most trees have no leaves
+const CREAK_RATE := 2.2           ## creaks of a full group in a minute of full wind
+const PECK_RATE := 0.25
+const KNOCK_RATE := 1.0           ## a loose sheet of a roof in a minute of full wind
+const ROOSTER: Array[float] = [5.0, 9.5, 0.8]      ## hours, calls a minute
+const TRAIN_EVERY := 420.0        ## s between trains, on the average
+const TRAIN_FAR := 3200.0         ## m: a line farther away than this is not heard
+const TRAIN_SPEED := 14.0
+const HOUSE_RATE: Array[float] = [0.7, 2.0]      ## creaks of a house in a minute: by day, at night
+const PIPE_RATE := 0.5
+const DROP_RATE := 7.0            ## drops in a cellar
+const TONES: Dictionary[String, String] = {"room": "room_tone_loop", "stair": "stair_tone_loop", "cellar": "cellar_tone_loop"}
+const ROOF_NEAR := 5.0            ## m from the ears to the roof: the rain on it is heard
+const PANE_NEAR := 7.0
+const GUTTER_NEAR := 18.0
 ## The traffic of each hour (0..1): night, the morning rush, the day, the evening rush, the evening.
 const HOURS: Array[float] = [0.08, 0.05, 0.05, 0.05, 0.1, 0.3, 0.7, 1, 1, 0.75, 0.6, 0.6, 0.65, 0.6, 0.6, 0.7, 0.9, 1, 0.9, 0.65, 0.45, 0.3, 0.2, 0.12]
 const EVENTS_DAY := 2.2           ## events of a flat in a minute
@@ -109,6 +127,17 @@ var _wait := 0.0
 var _second := 0.0
 var _next_car := 5.0
 var _last_event := 0.0
+var _rails: Array[Array] = []                 ## [from, to]
+var _gutters := PackedVector3Array()          ## the downpipes beside the street doors
+var _next_train := 60.0
+var _tone: Voice
+var _tone_of := ""
+var _on_roof: Voice
+var _on_pane: Voice
+var _on_leaves: Voice
+var _in_gutter: Voice
+var _room := ""                               ## room, stair, cellar; "" = the open air
+var _roof := INF                              ## m from the ears to the roof above them
 var _loops: Array[Voice] = []
 var _hush_left := 0.0
 
@@ -161,6 +190,12 @@ func _find() -> void:
 		if TRAFFIC.has(r.cls):
 			for i in range(0, r.pts.size() - 3, 2):
 				_roads.append([Vector2(r.pts[i], r.pts[i + 1]) / 10.0, Vector2(r.pts[i + 2], r.pts[i + 3]) / 10.0, r.cls])
+	for r: Dictionary in places.town.get("rails", []):
+		for i in range(0, r.pts.size() - 3, 2):
+			_rails.append([Vector2(r.pts[i], r.pts[i + 1]) / 10.0, Vector2(r.pts[i + 2], r.pts[i + 3]) / 10.0])
+	for d in _world.site.doors:
+		if d.kind == "entrance":
+			_gutters.append(d.closed * d.box.get_center() + d.closed.basis.x.normalized() * 2.4)
 	for w: Dictionary in places.town.water:
 		for ring: Array in w.rings:
 			var line := PackedVector2Array()
@@ -450,8 +485,9 @@ func _update_trees(ears: Vector3) -> void:
 		best.weight = row[2]
 		best.trees.assign(row[3])
 		best.at = row[1] + Vector3(0, 5, 0)
-	for g in _groves:
-		g.voice = _follow(g.voice, "wind_trees_loop", g.at, wind * minf(1.0, g.weight / TREE_FULL) if g.on else 0.0, 0.001, randf_range(0.9, 1.1))
+	for i in _groves.size():
+		var g := _groves[i]
+		g.voice = _follow(g.voice, GROVE_LOOPS[i], g.at, wind * minf(1.0, g.weight / TREE_FULL) if g.on else 0.0, 0.001, randf_range(0.9, 1.1))
 
 
 ## The nearest point of each kind of road, and the roads for single cars.
@@ -526,10 +562,18 @@ func _birds(ears: Vector3, day: float, rain: float, t: float) -> void:
 	var by_day := smoothstep(0.2, 0.7, day) * (1.0 - 0.85 * minf(1.0, rain))
 	var night := day < 0.1 and (t > 18.0 or t < 6.0)
 	var now := func(per_minute: float) -> bool: return randf() < per_minute / 60.0 * TICK
+	if t > ROOSTER[0] and t < ROOSTER[1] and now.call(ROOSTER[2]):
+		_far("rooster_far", ears, 150.0, 600.0, 0.0)
+	if now.call(KNOCK_RATE * maxf(0.0, wind - 0.25)):
+		_far("metal_knock", ears, 25.0, 110.0, 5.0)
 	for g in _groves:
 		if not g.on or g.trees.is_empty():
 			continue
 		var full := minf(1.0, g.weight / TREE_FULL)
+		if now.call(CREAK_RATE * full * wind * wind):
+			_once("tree_creak", g.trees.pick_random() + Vector3(0, 2.5, 0), {"outdoor": true, "rate": randf_range(0.85, 1.1)})
+		if by_day > 0.0 and now.call(PECK_RATE * full * by_day):
+			_once("woodpecker", g.trees.pick_random() + Vector3(0, 7, 0), {"outdoor": true, "rate": randf_range(0.95, 1.08)})
 		var at: Vector3 = g.trees.pick_random() + Vector3(randf_range(-2, 2), randf_range(4, 9), randf_range(-2, 2))
 		if by_day > 0.0 and now.call(BIRD_RATE * full * by_day):
 			_once(_choose(BIRDS), at, {"outdoor": true, "rate": randf_range(0.93, 1.07)})
@@ -539,6 +583,108 @@ func _birds(ears: Vector3, day: float, rain: float, t: float) -> void:
 		_far("bird_crow" if randf() < 0.6 else "bird_jackdaw", ears, 60.0, 250.0, 15.0)
 	if (t > 19.0 or t < 6.5) and now.call(DOG_RATE):
 		_far("dog_far", ears, 150.0, 500.0, 0.0)
+
+
+## A train on the nearest line: 24 s of its way; before it some of them blow the horn.
+func _train(ears: Vector3) -> void:
+	var p := Vector2(ears.x, ears.z)
+	var best := TRAIN_FAR
+	var at := Vector2.ZERO
+	var way := Vector2.ZERO
+	for r in _rails:
+		var near := Geometry2D.get_closest_point_to_segment(p, r[0], r[1])
+		var d := near.distance_to(p)
+		if d < best and r[0].distance_squared_to(r[1]) > 1.0:
+			best = d
+			at = near
+			way = (r[1] - r[0]).normalized()
+	if way == Vector2.ZERO:
+		return
+	var run := way * TRAIN_SPEED * 12.0 * (-1.0 if randf() < 0.5 else 1.0)
+	if randf() < 0.6:
+		_once("train_horn", Vector3(at.x - run.x * 2.0, 3, at.y - run.y * 2.0), {"outdoor": true, "rate": randf_range(0.97, 1.03)})
+	_once("train_far", Vector3(at.x - run.x, 2, at.y - run.y), {"outdoor": true, "to": Vector3(at.x + run.x, 2, at.y + run.y)})
+
+
+## Where the ears are in a house: a room, a stair hall, a cellar; "" = the open air.
+func _room_of(ears: Vector3) -> String:
+	if not _audio.inside:
+		return ""
+	var places: Places = _world.module(&"map").places
+	var feet := ears.y - 1.6
+	var meta := _world.meta
+	var cellar := feet < -1.6
+	if Places.in_any(meta.k18.boxes, ears.x, ears.z):
+		cellar = places.level_18(feet) == "B1"
+	elif Places.in_any(meta.k14.boxes, ears.x, ears.z):
+		cellar = places.level_14(ears.x, ears.z, feet) == "B1"
+	elif not (ears.x > -2.0 and ears.x < 66.0 and ears.z > -2.0 and ears.z < 12.0):
+		cellar = false
+	return "cellar" if cellar else "stair" if _lamps and _hall_at(ears) else "room"
+
+
+## A loop that fits the place or is silent: `title` at `level`, 0 stops it.
+func _hold(v: Voice, title: String, at: Variant, level: float, cut := 20000.0) -> Voice:
+	if level <= 0.01:
+		if v:
+			v.stop(1.5)
+		return null
+	if v == null or not v.is_playing():
+		return _loop(title, at, {"loop": true, "volume": level, "cut": cut, "fade": 2.0})
+	if at is Vector3:
+		v.move(at, 1.0)
+	v.set_mix(level, cut, 1.5)
+	return v
+
+
+## The tone of the room, and the rain on the roof, the pane, the leaves and in the gutter.
+func _update_house(ears: Vector3, rain: float) -> void:
+	_room = _room_of(ears)
+	if _room != _tone_of:
+		_tone = _hold(_tone, "", null, 0.0)
+		_tone_of = _room
+	if _room:
+		_tone = _hold(_tone, TONES[_room], null, 1.0)
+	var vehicles := _world.module(&"vehicles")
+	var in_car: bool = vehicles != null and vehicles.seat_state().get("view", "") == "fp"
+	_roof = INF
+	if rain > 0.0 and _room in ["room", "stair"]:
+		var hit := _world.ray(ears + Vector3(0, 40, 0), ears, Site.LAYER_WORLD)
+		_roof = ears.distance_to(hit.position) if hit else INF
+	_on_roof = _hold(_on_roof, "rain_roof_loop", null, rain * (0.8 if in_car else 0.9 * clampf(1.3 - _roof / ROOF_NEAR, 0.0, 1.0)), 6000.0 if in_car else 3500.0)
+	var pane := Vector3.INF
+	var gutter := Vector3.INF
+	if rain > 0.0 and _room == "room":
+		for w in _panes:
+			if w.at.distance_squared_to(ears) < minf(PANE_NEAR * PANE_NEAR, pane.distance_squared_to(ears)):
+				pane = w.at
+	if rain > 0.0 and _room == "":
+		for g in _gutters:
+			if g.distance_squared_to(ears) < minf(GUTTER_NEAR * GUTTER_NEAR, gutter.distance_squared_to(ears)):
+				gutter = g
+	_on_pane = _hold(_on_pane, "rain_pane_loop", pane if pane.is_finite() else ears, rain if pane.is_finite() else 0.0)
+	_in_gutter = _hold(_in_gutter, "gutter_loop", gutter if gutter.is_finite() else ears, 0.4 + 0.6 * rain if gutter.is_finite() else 0.0)
+	var green := 0.0
+	for g in _groves:
+		if g.on:
+			green = maxf(green, minf(1.0, g.weight / TREE_FULL) * (1.0 - smoothstep(15.0, 45.0, g.at.distance_to(ears))))
+	_on_leaves = _hold(_on_leaves, "rain_leaves_loop", null, rain * green if _room == "" and not in_car else 0.0)
+
+
+## The house itself: its frame cools and creaks, most of all at night and in the wind, the riser knocks, a cellar drips.
+func _house(ears: Vector3, night: bool) -> void:
+	if _room == "":
+		return
+	var now := func(per_minute: float) -> bool: return randf() < per_minute / 60.0 * TICK
+	var beside := func(up: float) -> Vector3:
+		var a := Vector2.from_angle(randf() * TAU) * randf_range(2.5, 7.0)
+		return ears + Vector3(a.x, up, a.y)
+	if now.call(HOUSE_RATE[1 if night else 0] * (0.6 + wind)):
+		_once("house_creak", beside.call(randf_range(0.5, 2.5)), {"volume": randf_range(0.5, 1.0), "rate": randf_range(0.85, 1.1)})
+	if now.call(PIPE_RATE * (1.6 if _room == "cellar" else 1.0)):
+		_once("house_pipe", beside.call(randf_range(-2.0, 1.5)), {"volume": randf_range(0.4, 1.0), "rate": randf_range(0.92, 1.08)})
+	if _room == "cellar" and now.call(DROP_RATE):
+		_once("cellar_drop", beside.call(-1.3), {"volume": randf_range(0.4, 1.0), "rate": randf_range(0.85, 1.15)})
 
 
 func _loop(title: String, at: Variant, options: Dictionary) -> Voice:
@@ -592,11 +738,16 @@ func _process(delta: float) -> void:
 	_second -= TICK
 	if _second <= 0.0:
 		_second = 1.0
-		_works = [_update_trees.bind(ears), _update_roads.bind(ears, level), _update_shore.bind(ears), _update_stream.bind(ears)]
+		_works = [_update_trees.bind(ears), _update_roads.bind(ears, level), _update_shore.bind(ears), _update_stream.bind(ears), _update_house.bind(ears, env.rain if env else 0.0)]
 	_next_car -= TICK
 	if _next_car <= 0.0:
 		_next_car = -log(1.0 - randf()) * CAR_EVERY / maxf(0.05, level)
 		_pass(level)
+	_next_train -= TICK
+	if _next_train <= 0.0:
+		_next_train = 90.0 - log(1.0 - randf()) * TRAIN_EVERY
+		_train(ears)
+	_house(ears, t > 22.0 or t < 6.0)
 	_birds(ears, 1.0 - env.night if env else 1.0, env.rain if env else 0.0, t)
 	if _lamps:
 		_update_flats(ears, t, floori((hours - 4.0) / 24.0))

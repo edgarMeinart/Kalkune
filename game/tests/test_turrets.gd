@@ -241,7 +241,7 @@ func test_a_server_without_turrets_hears_nothing() -> bool:
 	t.equal(Shops.turret_goods(), [] as Array[String], "the dealer has none")
 	var builder: WorksBuilder = _world.module(&"works").builder
 	builder.open()
-	t.equal([builder.mode, builder.wheel.count()], [WorksBuilder.WHEEL, 4], "the wheel has only the walls")
+	t.equal([builder.mode, builder.wheel.count()], [WorksBuilder.WHEEL, 5], "the wheel has only the walls")
 	builder.end(true)
 	await _close()
 	return true
@@ -577,14 +577,14 @@ func test_a_player_places_one_with_his_keys() -> bool:
 	var builder: WorksBuilder = _world.module(&"works").builder
 	_world.player.camera.rotation.x = -0.7
 	builder._unhandled_input(_key(&"build"))
-	t.equal([builder.mode, builder.wheel.count()], [WorksBuilder.WHEEL, 7], "the wheel has the walls and the turrets")
-	builder.choose(4)
+	t.equal([builder.mode, builder.wheel.count()], [WorksBuilder.WHEEL, 8], "the wheel has the walls and the turrets")
+	builder.choose(5)
 	t.equal(builder.mode, WorksBuilder.WHEEL, "no Broom in the stock: the wheel stays")
-	var six := InputEventKey.new()
-	six.physical_keycode = KEY_6
-	six.pressed = true
-	builder._unhandled_input(six)
-	t.equal([builder.mode, builder.thing, _turrets.plan.k], [WorksBuilder.PLACE, _turrets.plan, 1], "the key 6 takes the machine gun")
+	var seven := InputEventKey.new()
+	seven.physical_keycode = KEY_7
+	seven.pressed = true
+	builder._unhandled_input(seven)
+	t.equal([builder.mode, builder.thing, _turrets.plan.k], [WorksBuilder.PLACE, _turrets.plan, 1], "the key 7 takes the machine gun")
 	await _steps(2)
 	builder._move_outline(0.2)
 	t.equal(builder.why, &"", "a good place in front of him")

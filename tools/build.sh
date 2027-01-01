@@ -16,7 +16,7 @@ mkdir build/web/models
 tar -C models --exclude=data.tar.gz -cf - . | tar -C build/web/models -xf -
 cp data/ui/guide.webp data/ui/evening.webp data/ui/wars.webp build/web/models/ui/
 cp data/ui/front.webp data/ui/front.woff2 data/ui/share.png build/web/
-tools/credits.mjs models build/web/models/ui/credits.json
+tools/credits.mjs models data/sfx build/web/models/ui/credits.json
 tools/textures.mjs build/web/models
 tools/later.mjs build/web/models      # what the first picture does not wait for
 cp data/sfx/*.ogg build/web/models/sfx/      # those that a script of ours makes

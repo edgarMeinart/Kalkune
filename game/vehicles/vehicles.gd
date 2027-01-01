@@ -274,13 +274,16 @@ func _load_kind(id: int) -> void:
 		push_warning("vehicles: no model of kind %d (%s), the Moskvich stands for it" % [id, title])
 		models.stand_in(id)
 	elif _is_built:
-		Shaders.grains(self, world.player.camera, models.cars[id].materials(0).values(), [])
+		var looks: Array[Material] = []
+		looks.assign(models.cars[id].materials(0).values())
+		Shaders.grains(self, world.player.camera, looks, [])
 	Files.over(&"vehicle")
 	for c: int in _late.keys():
 		var waits: Array = _late[c]
 		if int(waits[0].kind) == id:
 			_late.erase(c)
-			for ev: Dictionary in waits:
+			_park_on(waits[0])                # a row of `welcome` has no type
+			for ev: Dictionary in waits.slice(1):
 				_on_event(ev)
 
 
@@ -1221,7 +1224,7 @@ func _take_row(e: Dictionary) -> void:
 	v.put(Transform3D(Basis(Quaternion(q[0], q[1], q[2], q[3]).normalized()), VehicleKind.vec(e.p)))
 	v.auth = int(e.auth)
 	v.body.set_mine(v.auth != 0 and v.auth == me)
-	for s: int in e.seats.size():
+	for s: int in mini(e.seats.size(), v.seats.size()):      # the stand-in of a kind has only 5
 		v.seats[s] = int(e.seats[s])
 	v.hp = float(e.hp)
 	v.gun_broken = bool(e.get("gun", false))

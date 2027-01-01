@@ -55,16 +55,17 @@ class Face:
 
 	var _own: Array[ShaderMaterial] = []      ## a kind with instruments of its own: by day, with the light on
 	var _full: Array[float] = [RPM_MAX, SPEED_MAX]
-	var _sweep := Vector2(-SWEEP, SWEEP)
+	var _sweeps: Array[Vector2] = [Vector2(-SWEEP, SWEEP), Vector2(-SWEEP, SWEEP)]      ## of the two needles, rad from up
 
 	func _init(model: CarModel) -> void:
 		var parts := model.parts
 		_own = model.dash_materials()
 		if _own:
 			_full = [model.dash_extras.get("rpm_max", RPM_MAX), model.dash_extras.get("speed_max", SPEED_MAX)]
-			var sweep: Array = model.dash_extras.get("sweep", [-SWEEP, SWEEP])
-			_sweep = Vector2(sweep[0], sweep[1])
-			_angles = [_sweep.x, _sweep.x]
+			for i in 2:
+				var sweep: Array = model.dash_extras.get("sweep" if i else "sweep_tach", [-SWEEP, SWEEP])
+				_sweeps[i] = Vector2(sweep[0], sweep[1])
+				_angles[i] = sweep[0]
 		_face = _add(parts.dash_face, 40.0)
 		if parts.has("dash_live"):
 			_live_part = _add(parts.dash_live, 0.0)
@@ -122,7 +123,7 @@ class Face:
 			_dress()
 		var f := 1.0 - exp(-dt / NEEDLE_TAU)
 		for i in _needles.size():
-			_angles[i] += (lerpf(_sweep.x, _sweep.y, clampf((kmh if i else v.rpm) / _full[i], 0.0, 1.0)) - _angles[i]) * f
+			_angles[i] += (lerpf(_sweeps[i].x, _sweeps[i].y, clampf((kmh if i else v.rpm) / _full[i], 0.0, 1.0)) - _angles[i]) * f
 			# clockwise for the driver
 			_needles[i].transform = Transform3D(Basis(_parts[i].axis, -_angles[i]), _parts[i].hinge)
 		if own and _live_part:

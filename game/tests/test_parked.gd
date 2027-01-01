@@ -6,7 +6,7 @@ const HOME := [80.0, 0.0, 250.0, 0.0]
 
 func _row(c: int, kind: int, at: Array, more := {}) -> Dictionary:
 	var seats := []
-	seats.resize([5, 8, 2, 5, 7, 6, 5, 5, 5, 5, 5, 5][kind])
+	seats.resize([5, 8, 2, 5, 6, 6, 5, 5, 5, 5, 5, 5][kind])
 	seats.fill(0)
 	return {"t": "cpark", "c": c, "kind": kind, "home": at, "p": [at[0], 0.02, at[2]], "q": [0, 0, 0, 1], "seats": seats, "auth": 0, "hp": 500, "flat": 0, "glass": 0, "st": 0, "left": 0,
 		"lost": 0, "dents": [], "over": -1, "flood": 0, "deep": false, "arms": [], "paint": "2f62a3"}.merged(more, true)
@@ -24,7 +24,7 @@ func test_each_kind_has_its_numbers_and_drives() -> bool:
 	await _join()
 	var c: int = _v.list.size()
 	# the kind, its seats, km/h after 12 s: at least and at most
-	for plan: Array in [[2, 2, 25.0, 36.0], [3, 5, 60.0, 150.0], [4, 7, 40.0, 100.0], [5, 6, 30.0, 90.0],
+	for plan: Array in [[2, 2, 25.0, 36.0], [3, 5, 60.0, 150.0], [4, 6, 40.0, 100.0], [5, 6, 30.0, 90.0],
 			[6, 5, 60.0, 150.0], [7, 5, 50.0, 130.0], [8, 5, 60.0, 145.0], [9, 5, 45.0, 120.0], [10, 5, 70.0, 180.0], [11, 5, 60.0, 160.0]]:
 		var id: int = plan[0]
 		_net.event.emit(_row(c, id, HOME, {"auth": 7}))
@@ -60,6 +60,20 @@ func test_a_number_comes_again_as_another_kind() -> bool:
 	_net.event.emit({"t": "cbase", "c": c, "home": HOME, "paint": "2f5d8a"})
 	await _pass(0.2)
 	t.equal([_v.list[c].kind.id, _v.list[c].visible], [0, true], "and a Moskvich of a base again")
+	return true
+
+
+func test_a_later_page_waits_for_the_model() -> bool:
+	await _join()
+	_v.models.cars.erase(4)
+	_v._loading.erase(4)
+	var row := _row(5, 4, HOME, {"seats": [9, 0, 0, 0, 0, 0], "hp": 300, "fuel": 20.0})
+	row.erase("t")
+	_net.event.emit({"t": "welcome", "id": 7, "cars": [], "parked": [row], "places": [[HOME[0], HOME[2]]]})
+	_net.event.emit({"t": "cdmg", "c": 5, "hp": 250, "flat": 1, "glass": 0, "by": 0})
+	await _pass(1.5)
+	var v: Vehicle = _v.list[5]
+	t.equal([v.kind.id, v.off, v.seats[0], v.hp, v.flat, v.fuel], [4, false, 9, 250.0, 1, 20.0], "the van as the server has it")
 	return true
 
 

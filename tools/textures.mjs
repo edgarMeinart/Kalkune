@@ -15,9 +15,10 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url))), DIR = join(ROOT, 
 /** The largest side of a texture in px. trees.glb, the zombies and the BTR are as their makers made them, as in the old game. */
 export const CAPS = {
   'k16.glb': 256, 'kvartal.glb': 256, 'chars_m.glb': 256, 'chars_f.glb': 256, 'lights.glb': 256, 'town_parts.glb': 256, 'detail_parts.glb': 256,
-  'weapons.glb': 512, 'arsenal.glb': 512, 'attachments.glb': 512, 'c4.glb': 512, 'sacks.glb': 512, 'turrets.glb': 1024, 'car.glb': 1024,
+  'weapons.glb': 512, 'arsenal.glb': 512, 'attachments.glb': 512, 'c4.glb': 512, 'sacks.glb': 512, 'turrets.glb': 1024, 'nest.glb': 1024, 'car.glb': 1024,
 };
-const SMOOTH = 'car.glb';                                // it keeps its look (requirement 74)
+const capOf = (name) => CAPS[name] ?? (VEHICLE.test(name) ? 1024 : 0);
+const VEHICLE = /^(car|veh_\w+)\.glb$/;                  // the cars keep their smooth look (requirement 74)
 const LEAVES = /^k16_(pond_willow|treeline)$/;           // the trees too: these textures stay as they are
 const NEAREST = 9728;
 
@@ -65,7 +66,7 @@ export function smallModels(to = OUT, seen = []) {
     before += statSync(from).size;
     if (to !== OUT || !existsSync(at) || statSync(at).mtimeMs < Math.max(code, statSync(from).mtimeMs)) {
       const file = readFileSync(from), streams = [];
-      writeFileSync(at, tight(CAPS[name] ? small(file, CAPS[name], name === SMOOTH) : file, streams));
+      writeFileSync(at, tight(capOf(name) ? small(file, capOf(name), VEHICLE.test(name)) : file, streams));
       seen.push([name, streams]);
     }
     after += statSync(at).size;

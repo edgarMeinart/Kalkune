@@ -120,6 +120,10 @@ func _sounds(dt: float, far: float) -> void:
 			slip += 0.15 * v.velocity.length()
 	var skid := clampf((slip - 2.0) / 4.0, 0.0, 1.0)
 	_loop("skid", k.sounds.skid, skid > 0.02 and far < 150.0, v.position, skid)
+	var goes := v.velocity.length()
+	var earth := wheels[0].earth > 0.3
+	_loop("gravel", "gravel_roll_loop", goes > 1.5 and earth and far < 70.0, v.position, clampf(goes / 12.0, 0.1, 1.0), 0.85 + goes / 60.0)
+	_loop("rattle", "truck_rattle_loop", k.rattles and goes > 1.0 and far < 90.0, v.position, clampf(goes / 12.0, 0.1, 1.0) * (1.0 if earth else 0.45), 0.85 + goes / 50.0)
 	_loop("horn", k.sounds.horn, v.horn and v.st == 0 and far < 400.0, v.position)
 	_loop("fire", "car_fire_loop", v.st == 1, v.position)
 	if k.armour:

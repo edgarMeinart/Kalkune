@@ -167,11 +167,11 @@ static func _curve(turn: float) -> Array:
 
 
 func test_a_piece_has_its_sacks_the_same_on_each_page() -> bool:
-	for k in 4:
+	for k in 5:
 		var a := _alone(7, k)
 		var b := _alone(7, k)
-		t.equal(a.size(), int(WorksLayout.WALLS.kinds[k].sacks), "%s has the sacks of its price" % Sacks.KINDS[k])
-		t.check(range(a.size()).all(func(i: int) -> bool: return a[i].pose == b[i].pose and a[i].shape == b[i].shape and a[i].four == b[i].four), "%s is the same twice" % Sacks.KINDS[k])
+		t.equal(a.size(), int(WorksLayout.WALLS.kinds[k].sacks), "%s has the sacks of its price" % WorksLayout.WALLS.kinds[k].id)
+		t.check(range(a.size()).all(func(i: int) -> bool: return a[i].pose == b[i].pose and a[i].shape == b[i].shape and a[i].four == b[i].four), "%s is the same twice" % WorksLayout.WALLS.kinds[k].id)
 		var other := _alone(8, k)
 		t.check(range(a.size()).any(func(i: int) -> bool: return a[i].pose != other[i].pose), "another number looks different")
 	return true
@@ -301,7 +301,7 @@ func test_the_server_changes_a_wall() -> bool:
 	t.equal([sacks, _works.pieces[2].rows], [12, 3], "half of a site")
 	_works.take({"t": "bgone", "l": [[1, 0], [2, 0]]})
 	await _settle()
-	t.equal([_works.pieces.size(), _works.cells.size(), _works.get_child_count()], [0, 0, 2], "nothing but the builder and the falling sacks stays")
+	t.equal([_works.pieces.size(), _works.cells.size(), _works.get_child_count()], [0, 0, 3], "nothing but the builder, the guns and the falling sacks stays")
 	await _close()
 	return true
 
@@ -326,7 +326,7 @@ func test_a_wall_stops_a_round() -> bool:
 			if sand > 0.0 and comes.call(sand):
 				through.append(Arsenal.guns[w].id)
 		var ap: bool = not comes.call(28.0).is_empty()
-		t.equal([through, ap], [[] as Array[String] if hp > 120.0 else ["svd", "pkp"] as Array[String], hp <= 180.0], "with %d of 240 health" % hp)
+		t.equal([through, ap], [[] as Array[String] if hp > 120.0 else ["svd", "pkp", "mosin", "dp27"] as Array[String], hp <= 180.0], "with %d of 240 health" % hp)
 		var big: Dictionary = comes.call(60.0)
 		t.check(big and absf(big.at.z - WorksLayout.THICK / 2.0) < 0.02 and big.sand > 27.0, "the heavy gun comes out on the other side: %s" % big)
 	_close()
@@ -357,7 +357,7 @@ func test_a_car_breaks_through() -> bool:
 
 ## A wall that loses health loses sacks and never gets one, and what lies on the ground stays where it fell.
 func test_a_wall_only_gets_lower() -> bool:
-	for k in 4:
+	for k in 5:
 		var kind: Dictionary = WorksLayout.WALLS.kinds[k]
 		var before := []
 		var lay := []

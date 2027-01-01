@@ -45,6 +45,12 @@ class Stats:
 	var kick := Vector3.ZERO ## rad: up, ± to the sides, drift to the right
 	var scope: Dictionary    ## the row of a magnifying sight, or {}
 	var flight := Ballistics.MAX_FLIGHT
+	var pellets := 0         ## of a shotgun: `dmg` is that of one of them
+	var cone := 0.0          ## rad: the pellets fly in it
+	var near := 0.0          ## m: so far a pellet keeps its damage; it falls to the part `far` at the range
+	var far := 1.0
+	var bolt := false        ## after a shot the hand works the bolt: that is in its clip `fire`, and a reload waits for it
+	var lob := 0.0           ## m/s: it throws grenades
 
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://weapons/arsenal.json"))
 static var guns: Array = data.guns
@@ -52,6 +58,8 @@ static var slots: Array = data.slots
 static var mods: Dictionary = data.mods
 static var gear: Array = data.gear
 static var _stats: Dictionary[String, Stats] = {}
+## The server knows so many guns (`welcome.weapons`): an older one does not sell the last ones.
+static var known := guns.size()
 
 
 ## The size of the stain of blood that gun `w` leaves.
@@ -80,9 +88,55 @@ static func is_blade(w: int) -> bool:
 	return w == KATANA
 
 
+## A launcher: its grenades fly in an arc and burst where they hit.
+static func is_lobber(w: int) -> bool:
+	return w >= 0 and w < guns.size() and guns[w].has("lob")
+
+
 ## A gun that the player chooses for a main place.
 static func is_main(w: int) -> bool:
-	return is_bullet(w) and not is_pistol(w) or is_flamer(w) or is_saw(w)
+	return is_bullet(w) and not is_pistol(w) or is_flamer(w) or is_saw(w) or is_lobber(w)
+
+
+## The gun whose row of sounds the hands use for gun `w`: those after the chainsaw have their own.
+static func sounds(w: int) -> String:
+	return guns[w].id if w > CHAINSAW else poses(w)
+
+
+## A reload that puts `missing` rounds into gun `w`. Of a gun that takes them one by one the clip plays up to the last of them and jumps to its end.
+class Load:
+	var all := 0.0           ## s of it
+	var first := 0.0         ## s until the first round is in, or the magazine is full
+	var each := 0.0          ## s between two rounds, 0 = all at once
+	var cut := INF           ## s: here the clip jumps …
+	var jump := 0.0          ## … so far
+
+	## The time in the clip after `t` s.
+	func at(t: float) -> float:
+		return t + jump if t > cut else t
+
+	## Only `n` rounds go in: it ends after the last of them.
+	func stop_after(n: int, most: int) -> void:
+		jump = each * (most - n)
+		cut = first + each * (n - 1) + AFTER
+		all = whole - jump
+
+	var whole := 0.0
+	const AFTER := 0.25
+
+
+static func load_of(w: int, m: Array, missing: int) -> Load:
+	var g: Dictionary = guns[w]
+	var out := Load.new()
+	out.whole = effective(w, m).reload
+	out.all = out.whole
+	out.first = out.whole
+	if g.has("each"):
+		out.first = g.first
+		out.each = g.each
+		if missing < int(g.mag):
+			out.stop_after(missing, int(g.mag))
+	return out
 
 
 ## The gun whose poses and clips the hands use for gun `w`.
@@ -123,7 +177,7 @@ static func options(w: int, s: int) -> Array[int]:
 		var can: bool
 		match s:
 			SKIN: can = true
-			AMMO: can = is_bullet(w)
+			AMMO: can = is_bullet(w) and not guns[w].has("pellets")
 			MAG: can = guns[w].has("ext")
 			_: can = all[i].id in fit
 		if can:
@@ -170,6 +224,12 @@ static func effective(w: int, m: Array) -> Stats:
 	e.k = g.get("k", 0.0)
 	e.zero = g.get("zero", 0.0)
 	e.quiet = g.get("quiet", false)
+	e.pellets = int(g.get("pellets", 0))
+	e.cone = g.get("spread", 0.0)
+	e.near = g.get("near", 0.0)
+	e.far = g.get("far", 1.0)
+	e.lob = g.get("lob", 0.0)
+	e.bolt = g.get("bolt", false)
 	e.bipod = g.get("built", {}).get("under", "") == "bipod"
 	var pitch := 1.0
 	var side := 1.0
@@ -205,6 +265,8 @@ static func effective(w: int, m: Array) -> Stats:
 		e.kick = Vector3(g.kick[0] * pitch, g.kick[1] * side, g.kick[2] * side)
 	if is_bullet(w):
 		e.angle = Ballistics.zero_angle(e.v0, e.k, e.zero)
+	elif e.lob > 0.0:
+		e.angle = 0.5 * asin(Ballistics.G * e.zero / (e.lob * e.lob))
 	_stats[key] = e
 	return e
 
