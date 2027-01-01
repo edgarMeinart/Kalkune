@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- All tracers fly as a piece of light, the flash lights the smoke of a shot, a cone of light hangs under the street lamps in fog and rain, embers rise over burning fuel, and the rays of the sun have its colour. [Details](changelog/2027-01-01-night-fire.md)
 - Six more cars stand beside the streets, at 165 places: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - The meadows are no green carpet any more: stands of dead straw, darker damp hollows. Ploughed fields are brown, not black. [Details](changelog/2027-01-01-meadows.md)
 - In the inventory the prices of the guns no longer lie over their names: 25 guns have room. [Details](changelog/2027-01-01-eight-guns.md)

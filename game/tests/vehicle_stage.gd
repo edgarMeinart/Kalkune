@@ -91,7 +91,7 @@ class Weapons extends Node:
 		var bright := 0
 		var all := 0
 
-		func streak(_a: Vector3, _b: Vector3, is_bright: bool, _seconds := 0.0) -> void:
+		func streak(_a: Vector3, _b: Vector3, is_bright: bool, _seconds := 0.0, _heavy := 1.0) -> void:
 			all += 1
 			bright += int(is_bright)
 
