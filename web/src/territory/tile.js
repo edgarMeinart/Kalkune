@@ -395,7 +395,7 @@ function waterCells(pack, meshes, tile) {
 }
 
 /** The ground as triangles for the module `plants`: that with grass, 'bare' (nothing grows there: it lies over grass), '' = the waters. */
-function grassFaces(pack, meshes) {
+export function grassFaces(pack, meshes) {
   const out = [];
   for (const material of [...GRASS, 'bare', '']) {
     const faces = [], colors = [];
