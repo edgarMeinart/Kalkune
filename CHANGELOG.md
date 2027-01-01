@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - Two new places to fight: the sleeper depot on the railway sidings, with a track-laying crane and a work train, and the farm yard in Randene, with a hay loft, a grain hangar and a pump house. Both have light at night. [Details](changelog/2027-01-01-places.md)
+- The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
 
