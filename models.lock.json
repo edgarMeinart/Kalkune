@@ -2,11 +2,11 @@
  "release": "models",
  "files": {
   "anims_f.glb": {
-   "sha256": "4fdfd6f85b2df415f890ea726b93052abb58e5ef7ec23e386a3efffb393efd42",
-   "size": 1552672
+   "sha256": "0336dcf244fd72c26acc5b766a0fe127a5acb33d97956ba5cf3dace6a689d7a8",
+   "size": 1552636
   },
   "anims_m.glb": {
-   "sha256": "4316a8e2e58623e5c166fac602cd42d27f94ae83b7a19c99bddf5369414a98e8",
+   "sha256": "0fd86ae3176ce5f2db0eebec91c50e831a94093ebc49ea2c33f5a3610463a107",
    "size": 1542796
   },
   "arsenal.glb": {
@@ -74,8 +74,8 @@
    "size": 234411
   },
   "data.tar.gz": {
-   "sha256": "62fc38178ff8752a7c263f0d39308b58947c63da408cff25dd4cc01debe0f07f",
-   "size": 35122153
+   "sha256": "e92f0ab0644a6d6c085e3c585943ec2d8fe5713d8293246dda53a1d9272e94db",
+   "size": 35105918
   },
   "detail_parts.glb": {
    "sha256": "20062c7012d556c45dc9677ea10e6c27e4e0cfa52c4b96141064e76f22efd41c",
