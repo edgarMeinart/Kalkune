@@ -46,7 +46,7 @@ func _go() -> void:
 		player.flies = true                    # until the ground is there
 		var ready := func() -> bool: return territory.ready_at(p.x, p.y) and _parked(p) != null and vehicles.ground_ready(_parked(p).position)
 		if not await _until(ready, WAIT_S):
-			_say({"fault": "no vehicle at %s" % p, "ready": territory.ready_at(p.x, p.y)})
+			_say({"fault": "no vehicle at %s" % p, "ready": territory.ready_at(p.x, p.y), "at": str(player.position), "alive": _net.alive, "sent": str(Vector3(_net._sent.decode_s32(1), _net._sent.decode_s32(5), _net._sent.decode_s32(9)) / 100.0), "places": territory.things.places.size(), "late": vehicles._late.size(), "list": vehicles.list.size(), "off": vehicles.list.filter(func(v: Node3D) -> bool: return v.off).size()})
 			continue
 		var v := _parked(p)
 		player.flies = false
@@ -57,9 +57,10 @@ func _go() -> void:
 		var hidden: bool = things.places.any(func(q: Vector2) -> bool: return q.distance_to(p) < 1.0)
 		_say({"stands": v.c, "kind": v.kind.id, "hp": v.hp, "up": snappedf(v.basis.y.y, 0.01), "over": snappedf(v.position.y - vehicles.ground_at(v.position.x, v.position.z, v.position.y + 1.0), 0.01), "thing": not hidden, "gone": things._hidden.size()})
 		if _opt.has("look"):
-			for i in 25:
+			for i in (40 if p == _places[0] else 30):
 				await create_timer(1.0).timeout
-				_say({"c": v.c, "kind": v.kind.id, "driver": v.seats[0], "moved": snappedf(v.position.distance_to(start), 0.1), "kmh": snappedf(v.velocity.length() * 3.6, 0.1), "mine": v.is_mine()})
+				if v.seats[0] or i == 0:
+					_say({"c": v.c, "kind": v.kind.id, "driver": v.seats[0], "moved": snappedf(v.position.distance_to(start), 0.1), "kmh": snappedf(v.velocity.length() * 3.6, 0.1), "mine": v.is_mine()})
 			continue
 		_net.send({"t": "sit", "c": v.c, "s": 0})
 		if not await _until(func() -> bool: return v.seats[0] == _net.my_id, 5.0):

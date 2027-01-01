@@ -202,6 +202,8 @@ func _dress_car() -> void:
 		d.hinge = parts[title].hinge
 		d.axis = parts[title].axis
 		d.swing = -DOOR_SWING if title.ends_with("L") else DOOR_SWING
+		if d.hinge.z > _model.door_boxes[title].get_center().z:      # the hinge at its rear edge
+			d.swing = -d.swing
 		d.node = _mesh(parts[title], materials.body)
 		add_child(d.node)
 		doors[title] = d
