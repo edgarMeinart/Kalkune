@@ -39,7 +39,7 @@ static func starts(kind: int) -> Array:
 			else:
 				row.from = [2, 3] if ZombiesOnCars.data().slots[key.x][key.y].has("turret") else [int(c.start)]
 			_starts[key.x].append(row)
-	return _starts[kind]
+	return _starts[kind] if kind >= 0 else []
 
 
 ## The ring round the vehicle `v` for one who sits in seat `s`.
@@ -48,7 +48,7 @@ static func of(v: Vehicle, s: int) -> CarRing:
 	r.car = v
 	r.pose = v.transform
 	r.half = v.kind.half
-	if v.kind.armour:                   # no door opens: they only stand round it
+	if v.kind.clips != 0:                # no door opens: they only stand round it
 		var box := ZombieHulls.box(v.kind)
 		r.pose = v.transform.translated_local(Vector3(0, 0, box.get_center().z))
 		r.half = box.size / 2.0
@@ -84,7 +84,7 @@ func share(all: Dictionary[int, Zombie], mine: Callable, before: CarRing, free :
 		elif not z.boss() and not z.crawls() and z.target == 0 and not z.seeks():
 			near.append(z)
 	for i in spots.size():
-		if i == (0 if car.kind.armour else STAY):
+		if i == (0 if car.kind.clips != 0 else STAY):
 			_send_up(near, back, before, free)
 		if near.is_empty():
 			return
@@ -107,7 +107,7 @@ func share(all: Dictionary[int, Zombie], mine: Callable, before: CarRing, free :
 func _send_up(near: Array[Zombie], back: Transform3D, before: CarRing, free: Callable) -> void:
 	var shift := back * car.transform              # the ring of a BTR has another middle
 	var taken: Array[int] = []
-	for row: Dictionary in starts(car.kind.id):
+	for row: Dictionary in starts(car.kind.clips):
 		if not row.has("at") or row.slot in taken or not free.call(row.slot):
 			continue
 		var start: Vector3 = shift * Vector3(row.at.x, 0, row.at.y)

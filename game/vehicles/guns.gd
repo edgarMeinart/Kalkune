@@ -333,7 +333,7 @@ func on_shot(ev: Dictionary) -> void:
 	var players: Node = vehicles.world.module(&"players")
 	var who: Object = players.get_player(int(ev.id)) if players else null
 	var c: int = who.seat.get("c", -1) if who else -1
-	if vehicles.has_vehicle(c) and vehicles.kind(c) == 1:
+	if vehicles.has_vehicle(c) and vehicles.armoured(c):
 		var v: Vehicle = vehicles.list[c]
 		v.arms[k] = maxi(0, v.arms[k] - 1)
 		_flame(v, k, from, way)

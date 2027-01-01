@@ -13,16 +13,12 @@ const LOST_WINDSHIELD := 1 << 4
 const WINDOW_DROP := 0.45
 const DOOR_SWING := 1.22
 const DOOR_LIFE := 10.0                      ## s: a door that flew off leaves the physics
-const SEAT_PANE: Array[int] = [2, 3, 4, -1, 5]
 const SEAT_MOVE := 0.12                      ## s: a player who left a seat and has another one of the same BTR by then only moved
 const BROKEN := 30.0                         ## hp: with so little a car does not drive (`BROKEN` of mounts.rs: fists leave so much)
 const RISES_S := 1.3                        ## players put it back on its wheels
 const CALM_S := 4.0                         ## after a Brute its landing is no crash
 const LIMP := 0.4                            ## of its hp: with less the engine smokes, also that of a wreck
 const SKIN_FAR := 60.0                       ## m: nearer than this a mark on a BTR lies on its plates
-# the parts of the body for a bullet: the engine bay and the fuel tank
-const ENGINE_BOX := AABB(Vector3(-0.40, 0.30, -1.70), Vector3(0.80, 0.55, 0.90))
-const TANK_BOX := AABB(Vector3(-0.55, 0.20, 1.35), Vector3(0.90, 0.25, 0.50))
 const YAW_RATE := PI / 3.0                   ## rad/s: the turret
 const PITCH_RATE := PI / 4.0
 const PITCH_MIN := -PI / 45.0
@@ -48,7 +44,7 @@ class Pane:
 	var target := 0.0
 
 var c: int
-var base := false                            ## a car of a base (`cbase`) …
+var base := false                            ## it comes and goes: a car of a base (`cbase`), a parked vehicle (`cpark`) …
 var off := false                             ## … that is not there now
 var loaded := false                          ## the car of a convoy: boxes on its roof, and the server drives it
 var kind: VehicleKind
@@ -81,6 +77,7 @@ var handbrake := false
 var reverse := false
 var stalled := false
 var asleep := true
+var fuel := INF                              ## s that the engine still runs; INF = nobody counts
 var flood := 0.0
 var deep := false
 var track := PoseTrack.new()
@@ -105,6 +102,7 @@ var wakes: Dictionary[int, float] = {}
 var bases: Array[Vector2] = []               ## of the wheels: a dent moves them
 
 var _models: VehicleModels
+var _model: CarModel                         ## null for the BTR
 var fumes := 0.0                             ## 0..1: the smoke of the shots in the hull of a BTR
 var _rock := Vector2.ZERO                    ## the blows of the dead rock the car: rad, rad/s (only the picture)
 var gun_broken := false                      ## a Brute broke the gun of the BTR: it does not turn and does not fire
@@ -151,7 +149,8 @@ func _init(module: Node, models: VehicleModels, number: int, k: VehicleKind) -> 
 		susp.append(k.connect_y - k.radius)
 	body = Chassis.new(k, number, module)
 	effects = VehicleEffects.new(self)
-	if k.id == 0:
+	if not k.armour:
+		_model = models.cars[k.id]
 		_dress_car()
 	else:
 		arms = [50, 250]
@@ -183,8 +182,8 @@ func _mesh(part: VehicleModels.Part, material: Material, shadow := true, far := 
 
 
 func _dress_car() -> void:
-	var parts := _models.car_parts
-	materials = _models.car_materials(c)
+	var parts := _model.parts
+	materials = _model.materials(c)
 	_whole = _mesh(parts.whole, materials.body)
 	add_child(_whole)
 	_body_mesh = _mesh(parts.body, materials.body)
@@ -194,15 +193,17 @@ func _dress_car() -> void:
 	var pane_node := _mesh(parts.glass, materials.glass, false)
 	pane_node.sorting_offset = 0.5
 	add_child(pane_node)
-	for i in 6:
+	for i in CarModel.PANES:
 		panes.append(Pane.new())
-	for i in 4:
-		var title := VehicleModels.DOORS[i]
+		panes[i].gone = _model.panes[i] == null
+	for title in _model.doors:
 		var d := Door.new()
 		d.title = title
 		d.hinge = parts[title].hinge
 		d.axis = parts[title].axis
 		d.swing = -DOOR_SWING if title.ends_with("L") else DOOR_SWING
+		if d.hinge.z > _model.door_boxes[title].get_center().z:      # the hinge at its rear edge
+			d.swing = -d.swing
 		d.node = _mesh(parts[title], materials.body)
 		add_child(d.node)
 		doors[title] = d
@@ -213,8 +214,9 @@ func _dress_car() -> void:
 	_steering = _mesh(parts.steering, materials.wheel, false, 40.0)      # a dent does not reach it
 	_steer_axis = parts.steering.axis
 	add_child(_steering)
-	dash = Dash.Face.new(_models)
-	add_child(dash)
+	if parts.has("dash_face"):
+		dash = Dash.Face.new(_model)
+		add_child(dash)
 	_show_whole()
 
 
@@ -361,7 +363,7 @@ func set_seat(s: int, id: int, quiet := false) -> void:
 			horn = false
 	if quiet or before == id:
 		return
-	if kind.id == 0:
+	if not kind.armour:
 		open_door(s, 0.35)
 	elif id == 0:
 		_moved.append([before, s, SEAT_MOVE])
@@ -418,7 +420,7 @@ func break_pane(i: int, at: Variant = null, way := Vector3.ZERO) -> void:
 	if i < 0 or i >= panes.size() or panes[i].gone:
 		return
 	var p := panes[i]
-	var place: Vector3 = at if at != null else transform * _models.pane_middle[i]
+	var place: Vector3 = at if at != null else transform * _model.pane_middle[i]
 	if i == 0:                                # the laminated windshield cracks and stays; bullets go through
 		if at != null:
 			effects.crack(place, -way if way else -basis.z, not p.crack)
@@ -450,7 +452,7 @@ func set_damage(ev: Dictionary) -> void:
 		for i in kind.wheels.size():
 			if (bits >> i) & 1 and not (flat >> i) & 1:
 				_idle = 0.0
-				vehicles.sound("tire_burst", transform * Vector3(kind.wheels[i].x, kind.radius, kind.wheels[i].y))
+				vehicles.sound("tire_burst", transform * Vector3(kind.wheels[i].x, kind.wheel_radius(i), kind.wheels[i].y))
 		flat = bits
 	_tell_body()
 
@@ -469,7 +471,7 @@ func add_dent(d: Dent) -> void:
 	dents.append(d)
 	_show_dents()
 	for i in bases.size():
-		var at := Vector3(bases[i].x, kind.radius, bases[i].y)
+		var at := Vector3(bases[i].x, kind.wheel_radius(i), bases[i].y)
 		var to := d.bend(at)
 		bases[i] += 0.6 * Vector2(to.x - at.x, to.z - at.z)
 	_bend_hulls()
@@ -479,7 +481,8 @@ func add_dent(d: Dent) -> void:
 
 func _show_dents() -> void:
 	VehicleModels.show_dents(materials, dents)
-	dash.bend(dents)
+	if dash:
+		dash.bend(dents)
 
 
 func _bend_hulls() -> void:
@@ -497,7 +500,7 @@ func set_lost(mask: int, fly: bool, speed := 17.0) -> void:
 	lost |= mask
 	if fresh & LOST_WINDSHIELD and panes and not panes[0].gone:
 		if fly:
-			_shatter(panes[0], transform * _models.pane_middle[0], basis * Vector3(0, 0.5, -2))
+			_shatter(panes[0], transform * _model.pane_middle[0], basis * Vector3(0, 0.5, -2))
 		panes[0].gone = true
 		effects.drop_marks()
 	for i in 4:
@@ -506,9 +509,11 @@ func set_lost(mask: int, fly: bool, speed := 17.0) -> void:
 		if fly:
 			break_pane(i + 2)
 		panes[i + 2].gone = true
+		if not doors.has(VehicleModels.DOORS[i]):
+			continue
 		var d := doors[VehicleModels.DOORS[i]]
 		if fly:
-			_fly_door(d, i, speed)
+			_fly_door(d, speed)
 		d.lost = true
 		_show_whole()
 	_panes_dirty = true
@@ -517,9 +522,9 @@ func set_lost(mask: int, fly: bool, speed := 17.0) -> void:
 	_tell_body()
 
 
-func _fly_door(d: Door, i: int, speed: float) -> void:
+func _fly_door(d: Door, speed: float) -> void:
 	var out := basis.x * signf(d.hinge.x)
-	var box := _models.door_boxes[i]
+	var box := _model.door_boxes[d.title]
 	var leaf := RigidBody3D.new()
 	leaf.collision_layer = 32
 	leaf.collision_mask = Site.LAYER_WORLD | Chassis.LAYER_SHELL
@@ -530,7 +535,7 @@ func _fly_door(d: Door, i: int, speed: float) -> void:
 	leaf.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	leaf.set_meta("surface", "metal")
 	leaf.add_child(Chassis._box(AABB(box.position - box.get_center(), box.size)))
-	var mesh := _mesh(_models.car_parts[d.title], materials.body.duplicate())      # later dents do not reach it
+	var mesh := _mesh(_model.parts[d.title], materials.body.duplicate())      # later dents do not reach it
 	mesh.position = -box.get_center()
 	leaf.add_child(mesh)
 	vehicles.add_child(leaf)
@@ -573,8 +578,9 @@ func mend() -> void:
 			d.node.transform = _door_pose(d)
 	_show_whole()
 	_idle = 0.0
-	for p in panes:
-		p.gone = false
+	for i in panes.size():
+		var p := panes[i]
+		p.gone = _model.panes[i] == null
 		p.crack = false
 		p.drop = 0.0
 		p.target = 0.0
@@ -583,7 +589,8 @@ func mend() -> void:
 		_show_dents()
 		_bend_hulls()
 	bases = kind.wheels.duplicate()
-	if kind.id == 0:
+	fuel = INF
+	if not kind.armour:
 		_shell = null
 	over = 0.0
 	flood = 0.0
@@ -595,11 +602,11 @@ func mend() -> void:
 
 
 func _burnt_look(on: bool) -> void:
-	if kind.id == 0:
+	if not kind.armour:
 		for title: String in ["body", "wheel", "glass"]:
 			materials[title].set_shader_parameter("burnt", 1.0 if on else 0.0)
 		for i in 4:
-			(_wheels[i] as MeshInstance3D).mesh = _models.car_parts[("bare_" if on else "wheel_") + VehicleModels.WHEELS[i]].mesh
+			(_wheels[i] as MeshInstance3D).mesh = _model.parts[("bare_" if on else "wheel_") + VehicleModels.WHEELS[i]].mesh
 		if on:
 			for p in panes:
 				p.gone = true
@@ -832,7 +839,7 @@ func is_shut_in(garages: Node, eye: Vector3) -> bool:
 ## The engine smokes: it burns, it is a wreck, or little of it is left.
 ## So beaten that its engine does not run.
 func broken() -> bool:
-	return not kind.armour and hp <= BROKEN
+	return not kind.armour and (hp <= BROKEN or fuel <= 0.0)
 
 
 func smokes() -> bool:
@@ -882,7 +889,7 @@ func _move_doors(dt: float) -> void:
 		if d.a == d.target:
 			continue
 		d.a = move_toward(d.a, d.target, dt / (0.5 if kind.armour else 0.35))
-		_panes_dirty = _panes_dirty or kind.id == 0
+		_panes_dirty = _panes_dirty or not kind.armour
 		if d.node:
 			d.node.transform = _door_pose(d)
 		_show_whole()
@@ -927,16 +934,16 @@ func _door_pose(d: Door) -> Transform3D:
 func _draw_parts(dt: float, far: float) -> void:
 	var vf := -velocity.dot(basis.z)
 	for i in spin.size():
-		var r := kind.flat_radius if (flat >> i) & 1 else kind.radius
+		var r := kind.wheel_radius(i, (flat >> i) & 1 == 1)
 		spin[i] = fmod(spin[i] + vf / r * dt, TAU)
 		if i < _wheels.size() and _wheels[i]:
-			var tyre := Basis.from_scale(Vector3(1, 0.85, 1)) if (flat >> i) & 1 and st != 2 and kind.id == 0 else Basis.IDENTITY
+			var tyre := Basis.from_scale(Vector3(1, 0.85, 1)) if (flat >> i) & 1 and st != 2 and not kind.armour else Basis.IDENTITY
 			_wheels[i].transform = Transform3D(Basis(Vector3.UP, kind.steer_by[i] * steer) * tyre * Basis(Vector3.RIGHT, -spin[i]),
-				Vector3(bases[i].x, kind.connect_y - susp[i] + r - kind.radius, bases[i].y))
+				Vector3(bases[i].x, kind.connect_of(i) - susp[i] + r - kind.wheel_radius(i), bases[i].y))
 	if _steering and far < 40.0:
-		if kind.id == 0:
+		if not kind.armour:
 			var turn := Basis(_steer_axis, steer * 8.0)
-			_steering.transform = Transform3D(turn, _models.car_parts.steering.hinge - turn * _models.car_parts.steering.hinge)
+			_steering.transform = Transform3D(turn, _model.parts.steering.hinge - turn * _model.parts.steering.hinge)
 		else:
 			_steering.basis = _steer_rest * Basis(Vector3.BACK, steer * 8.0)
 	if dash:
@@ -946,11 +953,11 @@ func _draw_parts(dt: float, far: float) -> void:
 		var rear := VehicleModels.LAMP_REAR.srgb_to_linear() * (2.0 if braking else 0.6 if lights else 0.0)
 		materials.lamp_front.set_shader_parameter("glow", Vector3(front.r, front.g, front.b))
 		materials.lamp_rear.set_shader_parameter("glow", Vector3(rear.r, rear.g, rear.b))
-	if _panes_dirty and kind.id == 0:
+	if _panes_dirty and not kind.armour:
 		_panes_dirty = false
 		var list := PackedVector4Array()
 		for i in panes.size():
-			var d: Door = doors[VehicleModels.DOORS[i - 2]] if i >= 2 else null
+			var d: Door = doors.get(VehicleModels.DOORS[i - 2]) if i >= 2 else null
 			list.append(Vector4(float(panes[i].gone), WINDOW_DROP * panes[i].drop, d.a * d.swing if d else 0.0, 0.0))
 		materials.glass.set_shader_parameter("panes", list)
 	if _turret:
@@ -1059,7 +1066,7 @@ func foot_points(s: int) -> Array[Vector3]:
 			p.y = kind.floor_y + 0.10
 			out.append(turret_point(p, false) if s == 2 else transform * p)
 		else:
-			out.append(transform * Vector3(kind.seats[s].x + 0.1 * side, kind.floor_y + 0.10, -0.55 if s < 2 else 0.43))
+			out.append(transform * (kind.seats[s] + Vector3(0.1 * side, 0, -0.636 if s < 2 else -0.516).rotated(Vector3.UP, kind.seat_yaw[s])) * Vector3(1, 0, 1) + Vector3(0, kind.floor_y + 0.10, 0))
 	return out
 
 
@@ -1077,14 +1084,14 @@ func head_under(s: int, lean: bool) -> bool:
 
 ## The feet of a player who leaves seat `s`: a free place beside the vehicle.
 func exit_point(s: int) -> Vector3:
-	var left := s == 0 or s == 2 or s == 3
+	var left := kind.seats[s].x < 0.0 or s == 0 or kind.id == 0 and s == 3
 	var z := kind.seats[s].z
 	var tries: Array[Vector2] = []
-	if kind.exits:
+	if s < kind.exits.size() and kind.exits[s] != Vector3.ZERO:
 		var e := kind.exits[s]
 		tries = [Vector2(e.x, e.z), Vector2(-e.x, e.z), Vector2(e.x, 0), Vector2(-e.x, 0), Vector2(0, kind.box_z + kind.half.z + 0.7), Vector2(0, kind.box_z - kind.half.z - 0.7)]
 	else:
-		tries = [Vector2(kind.exit_l.x if left else kind.exit_r.x, z), Vector2(kind.exit_r.x if left else kind.exit_l.x, z), Vector2(0, kind.half.z + 0.6)]
+		tries = [Vector2(kind.exit_l.x if left else kind.exit_r.x, z), Vector2(kind.exit_r.x if left else kind.exit_l.x, z), Vector2(0, kind.box_z + kind.half.z + 0.6)]
 	# a vehicle on its side or its roof: its frame is far above the ground
 	var reach := 2.4 if basis.y.y > 0.5 else 3.6
 	for t in tries:
@@ -1121,14 +1128,14 @@ func door_point(s: int) -> Vector3:
 
 func shell() -> TriangleMesh:
 	if _shell == null:
-		_shell = _models.shell_of(dents, lost)
+		_shell = _model.shell_of(dents, lost)
 	return _shell
 
 
 ## What a ray meets: the panes before the first solid part, and that part. See `ray` of the module.
 func ray(from: Vector3, way: Vector3, length: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var middle := transform * Vector3(0, kind.box_y, 0)
+	var middle := transform * Vector3(0, kind.box_y, kind.box_z if not kind.armour else 0.0)
 	var along := (middle - from).dot(way)
 	if along < -kind.sphere or along > length + kind.sphere or (from + way * along).distance_squared_to(middle) > kind.sphere * kind.sphere:
 		return out
@@ -1146,7 +1153,7 @@ func ray(from: Vector3, way: Vector3, length: float) -> Array[Dictionary]:
 	if solid and solid.kind == "body" and not kind.armour:
 		# the engine bay and the fuel tank behind the panel, within 1 m
 		var p: Vector3 = o + d * solid.dist
-		solid.part = 1 if _behind(ENGINE_BOX, p, d) else 2 if _behind(TANK_BOX, p, d) else 0
+		solid.part = 1 if _behind(kind.engine_box, p, d) else 2 if _behind(kind.tank_box, p, d) else 0
 	elif solid and solid.kind == "body" and _far < SKIN_FAR:
 		_on_skin(solid, o, d)
 	for i in panes.size():
@@ -1155,13 +1162,13 @@ func ray(from: Vector3, way: Vector3, length: float) -> Array[Dictionary]:
 		var from_pane := o
 		var way_pane := d
 		var turn := Transform3D.IDENTITY
-		if i >= 2:
+		if i >= 2 and doors.has(VehicleModels.DOORS[i - 2]):
 			turn = _door_pose(doors[VehicleModels.DOORS[i - 2]])
 		turn.origin.y -= WINDOW_DROP * panes[i].drop
 		if turn != Transform3D.IDENTITY:
 			from_pane = turn.affine_inverse() * o
 			way_pane = turn.basis.inverse() * d
-		hit = _models.panes[i].intersect_ray(from_pane, way_pane)
+		hit = _model.panes[i].intersect_ray(from_pane, way_pane)
 		if hit.is_empty():
 			continue
 		var t := from_pane.distance_to(hit.position)
@@ -1199,8 +1206,8 @@ static func _behind(box: AABB, p: Vector3, d: Vector3) -> bool:
 
 # a cylinder across the vehicle: its tread, then the two flat sides
 func _ray_wheel(w: int, o: Vector3, d: Vector3, length: float) -> Dictionary:
-	var r := kind.flat_radius if (flat >> w) & 1 else kind.radius
-	var hub := Vector3(bases[w].x, kind.connect_y - susp[w] + r - kind.radius, bases[w].y)
+	var r := kind.wheel_radius(w, (flat >> w) & 1 == 1)
+	var hub := Vector3(bases[w].x, kind.connect_of(w) - susp[w] + r - kind.wheel_radius(w), bases[w].y)
 	var half := kind.wheel_w / 2.0
 	var p := o - hub
 	var best := INF
@@ -1308,7 +1315,7 @@ func hud() -> Dictionary:
 	return {
 		"kmh": absf(velocity.dot(basis.z)) * 3.6, "gear": "N" if not engine_on and rpm == 0.0 else kind.engine.names[gear],
 		"engine": maxf(0.0, roundf(hp / kind.hp * 100.0)), "braking": braking, "handbrake": handbrake, "flat": flat, "st": st, "stalled": stalled or broken(),
-		"flood": flood, "over": over > 0.0, "boom": maxf(0.0, burn_until - vehicles.clock()) if st == 1 else null,
+		"plan": kind.plan, "flood": flood, "over": over > 0.0, "boom": maxf(0.0, burn_until - vehicles.clock()) if st == 1 else null,
 	}
 
 

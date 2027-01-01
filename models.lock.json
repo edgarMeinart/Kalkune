@@ -149,6 +149,22 @@
    "sha256": "3a21c261c866a3fb3df9d2c983e0cbb3479566b2b376077d8e3fce7fbaf12ee2",
    "size": 1436836
   },
+  "veh_gaz53.glb": {
+   "sha256": "0a1de17d5faa7cae3064e67e250111c071d635d5828e7bf4f3292c46b0181611",
+   "size": 2923064
+  },
+  "veh_mtz80.glb": {
+   "sha256": "af6ba5990599e7e90abaedc2a1b8e913f25a414296fe1810b87ca1fb3294c906",
+   "size": 2601172
+  },
+  "veh_uaz452.glb": {
+   "sha256": "3a1405788333e28f3cf573dc01a6bb9552ae1acaded76493d02c07c570247831",
+   "size": 2677596
+  },
+  "veh_vaz2106.glb": {
+   "sha256": "ce86bd764e455a6383684792a315176f49ffe4469484058bb9e0fb3bfbb46a98",
+   "size": 2466116
+  },
   "weapons.glb": {
    "sha256": "06d2c49b586db88fb1a3cb2d1b868ff3cccfe015523f0cace62f6e9e31e83ed8",
    "size": 25888160
