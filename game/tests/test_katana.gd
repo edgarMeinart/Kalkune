@@ -211,8 +211,9 @@ func test_it_has_its_own_place() -> bool:
 	if fit:
 		fit.node.free()
 	_guns.inventory.toggle()
-	var rows := _guns.inventory._left.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == I18n.named(Arsenal.guns[Arsenal.KATANA].name))
-	t.check(rows.size() == 2 and _guns.inventory._bars.is_empty(), "in the inventory it is in his things and in the list, without the numbers of a gun")
+	var named := func(l: Label) -> bool: return l.text == I18n.named(Arsenal.guns[Arsenal.KATANA].name)
+	var rows := [_guns.inventory._left, _guns.inventory._rack].map(func(n: Node) -> int: return n.find_children("*", "Label", true, false).filter(named).size())
+	t.check(rows == [1, 1] and _guns.inventory._bars.is_empty(), "in the inventory it is in his things and on the rack, without the numbers of a gun")
 	_guns.inventory.close()
 	_guns.current = _guns.kit.k[0]
 	_guns._on_event({"t": "purse", "money": 100, "own": Arsenal.free_guns(), "gren": [1, 1, 1], "flares": 1})

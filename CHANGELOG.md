@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - A new wall in the wheel (Y): the machine gun nest, a half round of sandbags with a 12.7 mm machine gun behind a steel shield. Build it, press the use key and fire; a friend can take the gun after you. [Details](changelog/2027-01-01-nest.md)
+- The inventory (I) is a kit on tent canvas: all guns on one page with names and prices, a picture of each module, the world behind stays in view. [Details](changelog/2027-01-01-canvas-inventory.md)
 
 ## 2026-12-31
 
