@@ -39,6 +39,7 @@ class State:
 	var task_t := 0.0                   ## s since its start, for one that runs once
 	var face := Vector3.INF             ## the place that his head turns to
 	var pace := 1.0                     ## of the clips of a person who stands or kneels
+	var grips: Array[Transform3D] = []  ## his hands are at the grips of a mounted gun (`NestGun.grips`): left, right, −z = along the barrel
 	var ride := {}                      ## on the way into the seat: {k: 0 = beside the door .. 1 = sits, at, right}
 
 ## The eye of this frame: what it does not see is not animated.
@@ -63,6 +64,8 @@ class Extra:
 
 ## The one-shot clip of the gun.
 class Shot:
+	var load: Arsenal.Load            ## the rounds of a reload that go in one by one, null = all at once
+	var speed := 1.0                  ## s of the clip in a second
 	var title: String
 	var clip: Guns.Clip
 	var arms: Act
@@ -216,6 +219,7 @@ var phase := 0.0                        ## 0..1: where his quiet loops begin, so
 var far_sight := FAR                    ## m: farther away he is not drawn
 var _cover := 0.0                       ## 0 = upright .. 1 = hidden
 var _slung := false                     ## the gun is on his back
+var _grips: Array[Transform3D] = []     ## of a mounted gun in his hands
 var _face := Quaternion.IDENTITY        ## the turn of the head to `State.face`
 var _dropped: RigidBody3D
 var _dropped_t := 0.0
@@ -343,7 +347,7 @@ func set_weapon(w: int, mods: Array = []) -> void:
 			_stock = _stock_of(id)
 			_slid = 0.0
 			_palm = Transform3D.IDENTITY
-			for role: String in Guns.ROLES + (["chain", "chain_b", "run"] if Guns.id(w) == "chainsaw" else []):
+			for role: String in _guns.parts_of(id) + (["chain", "chain_b", "run"] if Guns.id(w) == "chainsaw" else []):
 				var part := Guns.find(_gun_node, role)
 				if part:
 					_gun_parts[role] = part
@@ -912,7 +916,8 @@ func _update_walking(delta: float, st: State, far: float) -> void:
 	var slung := _slung
 	var looked := _glass_on
 	_glass_on = _glass != null
-	_slung = full and st.task or st.calm and clip in ["Idle", "Walk", "Jog", "TurnL", "TurnR"] or _glass_on
+	_grips.assign([] if full else st.grips)
+	_slung = full and st.task or not _grips.is_empty() or st.calm and clip in ["Idle", "Walk", "Jog", "TurnL", "TurnR"] or _glass_on
 	full = full or _slung
 	_free = 0.0 if full or st.thrown else 1.0
 	_bent = move_toward(_bent, 1.0 if clip == "CoverRun" else 0.0, delta / 0.2)
@@ -920,7 +925,7 @@ func _update_walking(delta: float, st: State, far: float) -> void:
 		_melt(GLASS_TIME if looked != _glass_on else 0.25)
 		_base_key = ""
 	if _gun_node:
-		_gun_node.visible = not full or _slung and not (_glass_on and _stock == Vector3.INF)      # a pistol goes into its holster
+		_gun_node.visible = not full or _slung and not ((_glass_on or _grips) and _stock == Vector3.INF)      # a pistol goes into its holster
 	if clip == "Idle":
 		rate = st.pace
 	_swim_tilt(delta, st, full and st.swims, speed)
@@ -1186,7 +1191,7 @@ func _step_extras(delta: float) -> void:
 
 
 ## The clip `title` of the gun once, in `length` s (0: its own length).
-func _play_shot(title: String, length := 0.0, fade_in := FADE_IN) -> bool:
+func _play_shot(title: String, length := 0.0, fade_in := FADE_IN, load: Arsenal.Load = null) -> bool:
 	var clip: Guns.Clip = _guns.clips.get(gun, {}).get(title)
 	if clip == null or not has_clip("FP_%s_%s" % [gun, title]):
 		return false
@@ -1197,7 +1202,9 @@ func _play_shot(title: String, length := 0.0, fade_in := FADE_IN) -> bool:
 	_shot.length = length if length > 0.0 else clip.length
 	_shot.fade_in = fade_in
 	_shot.arms = play("FP_%s_%s" % [gun, title], true)
-	_shot.arms.speed = clip.length / _shot.length
+	_shot.load = load
+	_shot.speed = clip.length / (load.whole if load else _shot.length)
+	_shot.arms.speed = _shot.speed
 	# a reload of a player who lies has a clip of its own
 	if has_clip("Prone_%s_%s" % [gun, title]):
 		_shot.prone = play("Prone_%s_%s" % [gun, title], true)
@@ -1222,9 +1229,16 @@ func _step_shot(delta: float, p: float) -> float:
 		return 0.0
 	var before := _shot.t
 	_shot.t += delta
+	var load := _shot.load
+	var was := (load.at(before) if load else before) * _shot.speed
+	var now := (load.at(_shot.t) if load else _shot.t) * _shot.speed
+	var jumps := load != null and before <= load.cut and _shot.t > load.cut      # over the rounds that are not missing
+	if jumps:
+		for a: Act in [_shot.arms, _shot.prone]:
+			if a:
+				a.time += load.jump * _shot.speed
 	for e: Array in _shot.clip.events:
-		var at: float = e[0] * _shot.length / _shot.clip.length
-		if at > before and at <= _shot.t:
+		if e[0] > was and e[0] <= now and not jumps:
 			if e[1] == "round_in" or e[1] == "mag_in":
 				set_round(true)
 			clip_event.emit(e[1])
@@ -1261,7 +1275,7 @@ func _animate(delta: float, far: float, full: bool) -> void:
 	if _shot:                                    # a reload waits while the whole body climbs or swims, and goes on after it
 		for a: Act in [_shot.arms, _shot.prone]:
 			if a:
-				a.speed = 0.0 if full else _shot.clip.length / _shot.length
+				a.speed = 0.0 if full else _shot.speed
 				if full:
 					a.weight = 0.0
 	_step_extras(step)
@@ -1290,6 +1304,9 @@ func _place_gun(p: float) -> void:
 			var run: Array = _guns.prone.get("%s %s %s" % [body.key, gun, _shot.title], []) if _shot.prone and p > 0.5 else _shot.clip.way.get(body.key, [])
 			if run:
 				_gun_at = _gun_rest.interpolate_with(hand.affine_inverse() * _shot.clip.at(run, _shot.arms.time), _shot.w)
+		for role: String in Guns.HIDDEN:
+			if _gun_parts.has(role):
+				_gun_parts[role].visible = _shot != null and Guns.shown(_shot.clip.show, role, _shot.arms.time)
 		if _stroke and gun and _gun_places.has("muzzle"):      # the blade goes ahead of the hands
 			var a: float = _stroke.a
 			var k := _stroke_now.x * _stroke_now.y
@@ -1369,6 +1386,8 @@ func _post_pose(delta: float) -> void:
 		_shoulder(hand)
 	if _glass_on and _glass:
 		_look_through()
+	elif _grips and not _seated:
+		_hold_grips()
 	if _seated and _feet_k > 0.0 and _ankles.size() == 2:
 		var into := skeleton.global_transform.affine_inverse()
 		_leg_to("l", bone_pose(bones.foot_l).origin.lerp(into * _ankles[0], _feet_k))
@@ -1476,6 +1495,25 @@ func _look_through() -> void:
 		_arm_to(side, to, look * h[3])
 		if side == "r":
 			_glass_rest = to.affine_inverse() * middle
+	var bent := _bent_fingers()
+	for finger in bent:
+		skeleton.set_bone_pose_rotation(finger, bent[finger])
+
+
+## Both hands round the grips of a mounted gun, the head to the look.
+func _hold_grips() -> void:
+	var into := skeleton.global_transform.affine_inverse()
+	var look := into.basis.orthonormalized() * Basis.from_euler(Vector3(pitch, yaw, 0))
+	var face := look * Basis(Vector3.UP, PI) * skeleton.get_bone_global_rest(bones.head).basis
+	turn(bones.spine_02, Quaternion(look.x, -0.16))
+	for share: Array in [["neck_01", 0.5], ["head", 1.0]]:
+		var by := (face * bone_pose(bones.head).basis.inverse()).get_rotation_quaternion()
+		turn(bones[share[0]], Quaternion.IDENTITY.slerp(by, share[1]))
+	var data: Dictionary = _bodies.more.throw[body.key]
+	for i in 2:
+		var side: String = ["l", "r"][i]
+		var grip := into * _grips[i]
+		_arm_to(side, Transform3D(grip.basis.orthonormalized(), grip.origin) * NestView.grasp(data, side), look * Vector3(-0.8 if i == 0 else 0.8, -0.75, 0.2))
 	var bent := _bent_fingers()
 	for finger in bent:
 		skeleton.set_bone_pose_rotation(finger, bent[finger])
@@ -1665,16 +1703,22 @@ func _spring(bone: String) -> Spring:
 
 # ---------------------------------------------------------------- the gun
 
-## He changes the magazine; `empty` = the magazine had no round.
-func reload(empty: bool) -> void:
+## He changes the magazine; `empty` = the magazine had no round; `seconds` = the time of rounds that go in one by one, 0 = that of the gun.
+func reload(empty: bool, seconds := 0.0) -> void:
 	_drop_glass()
 	if _held:
 		_held_away = maxf(_held_away, 1.2)        # the next charge comes out of the bag
 	if gun.is_empty():
 		return
-	_busy = _reload
-	if not _play_shot("reload_empty" if empty else "reload", _reload):
-		_play_shot("reload", _reload)
+	var all := seconds if seconds > 0.0 else _reload
+	_busy = all
+	var load: Arsenal.Load = null
+	var g: Dictionary = Guns.list[_gun_number]
+	if seconds > 0.0 and g.has("each"):
+		load = Arsenal.load_of(_gun_number, Guns.default_mods(_gun_number), int(g.mag) - roundi((float(g.reload) - seconds) / g.each))
+		all = load.all
+	if not _play_shot("reload_empty" if empty else "reload", all, FADE_IN, load):
+		_play_shot("reload", all, FADE_IN, load)
 
 
 ## He looks at his gun: it comes up as when he takes it.

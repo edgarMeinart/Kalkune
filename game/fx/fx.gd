@@ -1,16 +1,16 @@
+class_name FxModule
 extends Node3D
 ## Shot and blast effects (fx.js, rubble.js, pits.js): marks on the surfaces, dust, chips, sparks, blood, muzzle flashes,
-## trails, fire and smoke, electric arcs. The atlases are fx/decals.png, fx/particles.png (4 x 4 tiles) and the flipbooks
-## of fx/volumes.png. `way` is the direction of the shot.
+## trails, fire and smoke, electric arcs. The atlases are fx/marks.webp (tools/marks.py), fx/particles.webp (4 x 4 tiles) and
+## the flipbooks of fx/blasts.webp (tools/flames.py). `way` is the direction of the shot.
 
-enum { SMOKE, DUST, SPARK, DROP, CHIP, GLITTER, SHARD, GLOW, FLASH_SIDE, FLASH_FRONT = 12, FIRE_BOOK = 16, SMOKE_BOOK, DUST_BOOK }
-const JET_TILE := FLASH_SIDE + 3               ## the side flash without the jets of a muzzle brake
+enum { SMOKE, DUST, SPARK, DROP, CHIP, GLITTER, SHARD, GLOW, SPLASH, LEAF, JET_TILE = 11, FLASH_FRONT, FIRE_BOOK = 16, SMOKE_BOOK, DUST_BOOK }
 ## The tiles of the marks.
 enum Mark { PLASTER_A, PLASTER_B, PLASTER_SOFT, BRICK, WOOD_A, WOOD_B, METAL, CERAMIC, ASPHALT, BLOOD_A, BLOOD_B, DROPS, SCORCH, CLOTH, SKIN, SCUFF }
 const HOLES: Dictionary[String, Array] = {"plaster": [0, 1], "soft": [2], "brick": [3], "wood": [4, 5], "metal": [6], "tile": [7], "asphalt": [8], "sandbag": [15], "grass": []}
 const HOLE_SIZE: Dictionary[String, float] = {"metal": 0.05, "asphalt": 0.08, "sandbag": 0.1}
 const PITS: Dictionary[String, int] = {"plaster": 0, "tile": 0, "asphalt": 0, "brick": 1, "wood": 2, "metal": 3}
-const DUSTS: Dictionary[String, int] = {"plaster": 0xcfcac0, "soft": 0x6b5d4f, "brick": 0xb0644a, "wood": 0x8a6a48, "metal": 0x8c8c8a, "tile": 0xd8d6d0, "asphalt": 0x5d5d5a, "sandbag": 0xb8a07a, "grass": 0x7a6a55}
+const DUSTS: Dictionary[String, int] = {"plaster": 0xcfcac0, "soft": 0x6b5d4f, "brick": 0xa3745e, "wood": 0x8a6a48, "metal": 0x8c8c8a, "tile": 0xd8d6d0, "asphalt": 0x5d5d5a, "sandbag": 0xb8a07a, "grass": 0x7a6a55}
 const CHIPS: Dictionary[String, int] = {"plaster": 0xe8e4dc, "soft": 0x6b5d4f, "brick": 0x8a3b26, "wood": 0xa07850, "metal": 0x9a9ea2, "tile": 0xf0f0ec, "asphalt": 0x3a3a38, "sandbag": 0xb79a6c, "grass": 0x4a3a28}
 const JET := 4.6
 const JET_DRAG := 6.0
@@ -32,33 +32,32 @@ var _smoke: FxParticles
 var _flame: FxParticles
 var _stains: Array[Dictionary] = []      ## drops on their way to the floor: {t, at, size}
 var _zaps: Array[Dictionary] = []
+var air: FxAir
 var _clock := 0.0
+var _open := 1.0                         ## the part of the wind at the blast that is made now: little under a roof
 
 
 func setup(game: World) -> void:
 	world = game
 	var images: Dictionary[String, Texture2D] = {}
-	for file: String in ["decals.png", "decals_n.png", "particles.png", "pits.webp", "pits_n.webp"]:
+	for file: String in ["pits.webp", "pits_n.webp"]:
 		images[file] = await picture("models/fx/" + file)
 		if images[file] == null:
 			return
-	var none := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)      # until the smoke is there
-	images["volumes.png"] = ImageTexture.create_from_image(none)
-	_mix = FxParticles.new(2200, FxParticles.Look.MIX, images["particles.png"], images["volumes.png"])
-	_add = FxParticles.new(2000, FxParticles.Look.ADD, images["particles.png"], images["volumes.png"])
-	_smoke = FxParticles.new(3200, FxParticles.Look.SMOKE, images["particles.png"], images["volumes.png"])
-	_fire = FxParticles.new(700, FxParticles.Look.FIRE, images["particles.png"], images["volumes.png"])
-	_flame = FxParticles.new(1500, FxParticles.Look.FIRE, images["particles.png"], preload("res://fx/flames.webp"))
-	marks = FxMarks.new(world, images["decals.png"], images["decals_n.png"], images["pits.webp"], images["pits_n.webp"])
+	var volumes := preload("res://fx/blasts.webp")
+	var atlas := preload("res://fx/particles.webp")
+	_mix = FxParticles.new(2200, FxParticles.Look.MIX, atlas, volumes)
+	_add = FxParticles.new(2000, FxParticles.Look.ADD, atlas, volumes)
+	_smoke = FxParticles.new(3200, FxParticles.Look.SMOKE, atlas, volumes)
+	_fire = FxParticles.new(700, FxParticles.Look.FIRE, atlas, volumes)
+	_flame = FxParticles.new(1500, FxParticles.Look.FIRE, atlas, preload("res://fx/flames.webp"))
+	marks = FxMarks.new(world, preload("res://fx/marks.webp"), preload("res://fx/marks_n.webp"), images["pits.webp"], images["pits_n.webp"])
 	soot = FxSoot.new(world, marks.flat_material(), Rect2(Mark.SCORCH % 4 * 0.25, Mark.SCORCH / 4 * 0.25, 0.25, 0.25))
 	rubble = FxRubble.new(world)
 	flashes = MuzzleFlash.new(false, 32)
-	for node: Node in [marks, soot, rubble, flashes, _smoke, _mix, _add, _fire, _flame]:
+	air = FxAir.new(world, self, atlas, volumes)
+	for node: Node in [marks, soot, rubble, flashes, _smoke, _mix, _add, _fire, _flame, air]:
 		add_child(node)
-	if Files.waits:
-		_load_smoke()
-	else:
-		await _load_smoke()
 	# `destruction` starts after this module
 	_listen.call_deferred()
 
@@ -78,15 +77,6 @@ func _listen() -> void:
 			destruction.connect(title, marks.recheck)
 			destruction.connect(title, soot.changed)
 			destruction.connect(title, rubble.changed)
-
-
-## The flipbooks of fire and smoke.
-func _load_smoke() -> void:
-	await Files.turn(&"smoke")
-	var volumes := await picture("models/fx/volumes.png")
-	Files.over(&"smoke")
-	for set_: FxParticles in [_mix, _add, _smoke, _fire] if volumes else []:
-		set_.material.set_shader_parameter("volumes", volumes)
 
 
 ## A picture of the page with its mipmaps.
@@ -115,8 +105,10 @@ func _process(delta: float) -> void:
 		return
 	_clock += delta
 	var light := ambient()
+	var blows := wind()
 	for set_: FxParticles in [_mix, _add, _fire, _smoke, _flame]:
-		set_.step(delta, light)
+		set_.step(delta, light, blows)
+	air.step(delta, light, blows)
 	marks.step()
 	soot.step()
 	rubble.step(world.player.camera.global_position)
@@ -125,6 +117,11 @@ func _process(delta: float) -> void:
 		if _clock >= _stains[i].t:
 			marks.add(_stains[i].at, SKY, Mark.DROPS, _stains[i].size)
 			_stains.remove_at(i)
+
+
+## s since the start, for what sways.
+func clock() -> float:
+	return _clock
 
 
 ## The light on smoke, dust and chips.
@@ -137,6 +134,19 @@ func ambient() -> Color:
 		return light
 	var k := lerpf(0.95, 0.06, float(environment.get("night")))
 	return Color(k, k, k)
+
+
+## The wind (m/s) that takes smoke along.
+func wind() -> Vector3:
+	var environment := world.module(&"environment")
+	var w: Vector3 = environment.wind if environment else Vector3(0.8, 0.35, 0.6)
+	return Vector3(w.x, 0.0, w.z) * w.y * 1.5
+
+
+## The linear colour `color` of a smoke that a fire lights with `fire` from inside: also at night it is not a black hole beside the flames.
+func _lit(color: Color, fire: float) -> Color:
+	var k := fire / maxf(0.06, ambient().r)
+	return Color(minf(color.r + k, 120.0), minf(color.g + 0.32 * k, 120.0), minf(color.b + 0.07 * k, 120.0))
 
 
 ## A short light, or a held one until `end()`: from the module `lamps`, without it a small light of this module.
@@ -221,12 +231,12 @@ func particles(spec: Dictionary) -> void:
 
 
 ## A cloud of a blast. `c0`, `c1` = its linear colour at birth and death; `book`: 0 fire, 1 smoke, 2 dust, −1 a disc of light;
-## `from` = the part of the book that is over at birth.
-func _cloud(set_: FxParticles, p: Vector3, v: Vector3, life: float, s0: float, s1: float, c0: Color, c1: Color, alpha: float, drag := 1.5, lift := 0.0, book := -1, from := 0.0) -> void:
-	var fill := 1.8 if book > 0 else 1.0
+## `from` = the part of the book that is over at birth; it is born `later` s from now; `stretch` s: how long its speed makes it.
+func _cloud(set_: FxParticles, p: Vector3, v: Vector3, life: float, s0: float, s1: float, c0: Color, c1: Color, alpha: float, drag := 1.5, lift := 0.0, book := -1, from := 0.0, later := 0.0, stretch := 0.0) -> void:
+	var fill := 1.8 if book > 0 else 1.45 if book == 0 else 1.0
 	var turn := randf_range(-1, 1) * (PI if book < 0 else 1.2 if book == 0 else 0.3)
 	set_.add(p, v, life, s0 * fill, s1 * fill, FxParticles.pack(c0), FxParticles.pack(c1), FxParticles.DISC if book < 0 else FIRE_BOOK + book,
-		Vector3(drag, -lift / 9.81, 0.0), Color(turn, from, -1.0 if randf() < 0.5 else 1.0, alpha))
+		Vector3(drag, -lift / 9.81, stretch), Color(turn, from, (-1.0 if randf() < 0.5 else 1.0) * (1.0 + _open), alpha), later)
 
 
 ## One cloud of smoke that the fog of the world does not hide: a column that is seen from far away. `color` is linear, the light of the day comes to it.
@@ -245,8 +255,18 @@ func _puff(p: Vector3, n: Vector3, color: int, count: int, soft := false) -> voi
 	particles({"n": count, "p": p, "v": n * 1.2, "spread": 0.6, "tile": DUST_BOOK, "color": color, "alpha": 0.45 if soft else 0.6, "size": [0.12, 0.45], "life": 0.9, "drag": 3.0})
 
 
-func _chips(p: Vector3, way: Vector3, color: int, count: int, size := 0.012) -> void:
-	particles({"n": count, "p": p, "dir": way, "cone": deg_to_rad(35), "speed": [1.8, 3.6], "tiles": [CHIP, SHARD], "color": color, "size": size, "life": 0.8, "gravity": 1.0, "drag": 0.6, "spin": 14.0, "hold": true})
+## The dust of a hit: thin jets that the bullet drives out of its hole along `out`, a cloud that rolls off them, and a veil that hangs there
+## for some seconds and sinks. `k` = how much, 1 = plaster.
+func _burst(p: Vector3, n: Vector3, out: Vector3, color: int, k: float) -> void:
+	var root := sqrt(k)
+	particles({"n": roundi(4.0 * root), "p": p, "dir": out, "cone": 0.28, "speed": [3.0, 11.0], "tile": DUST_BOOK, "color": color, "alpha": 0.65, "size": [0.05, 0.3 * root], "life": [0.25, 0.6], "drag": 7.0, "stretch": 0.09, "gravity": 0.1})
+	particles({"n": roundi(3.0 * root), "p": p + n * 0.03, "v": n * 0.9 * root, "spread": 0.7 * root, "tile": DUST_BOOK, "color": color, "alpha": 0.5, "size": [0.09, 0.5 * root], "size_jitter": 0.4, "life": [0.5, 1.1], "drag": 3.5, "gravity": 0.03, "spin": 0.5})
+	particles({"n": 1 + int(k > 0.6), "p": p + n * 0.08, "v": n * 0.3 + Vector3(0, -0.05, 0), "spread": 0.15, "tile": SMOKE_BOOK, "color": color, "alpha": 0.22 * minf(1.0, root), "size": [0.2, 1.1 * root], "life": [1.6, 3.2], "drag": 1.6, "gravity": 0.008, "spin": 0.3})
+
+
+## Pieces that fly off, fall and lie on the floor for some seconds.
+func _chips(p: Vector3, way: Vector3, color: int, count: int, size := 0.012, floor_y := -INF) -> void:
+	particles({"n": count, "p": p, "dir": way, "cone": deg_to_rad(40), "speed": [1.2, 4.6], "tiles": [CHIP, SHARD], "color": color, "size": size, "size_jitter": 0.7, "life": [5.0, 9.0] if floor_y > -1e8 else 0.9, "gravity": 1.0, "drag": 0.6, "spin": 14.0, "hold": true, "floor": floor_y})
 
 
 func _splinters(p: Vector3, way: Vector3, count: int, cone: float, speed: Array) -> void:
@@ -262,11 +282,23 @@ func sparks(p: Vector3, way: Vector3, count: int, speed: Array = [6.0, 9.0], siz
 func _hole(at: Vector3, normal: Vector3, surface: String, k: float, along: Vector3, stretch: float, thing: Node3D) -> void:
 	var tiles: Array = HOLES.get(surface, HOLES.plaster)
 	if tiles:
+		if along == Vector3.ZERO and absf(normal.y) < 0.7:
+			if surface == "wood":        # the grain of boards and doors stands
+				along = SKY
+			elif surface == "sandbag":   # the sand runs down
+				along = SKY.cross(normal)
 		marks.add(at, normal, tiles.pick_random(), HOLE_SIZE.get(surface, 0.07) * k, along, stretch, thing)
 
 
+## How much one hit of gun `w` throws out: a pellet little, the heavy gun of a vehicle much.
+static func _weight(w: int) -> float:
+	if w >= 100:            # VehicleGuns.FIRST: the KPVT, and the NSV on a wall; its PKT is as a PKP
+		return 1.0 if w == 101 else 2.5
+	return 0.35 if int(Arsenal.guns[w].get("pellets", 1)) > 1 else 1.0
+
+
 ## Bullet `w` hits a surface. `thing`: the leaf of a door or the car that the hole moves with.
-func impact(at: Vector3, normal: Vector3, surface: String, _w := 0, way := Vector3.ZERO, thing: Node3D = null) -> void:
+func impact(at: Vector3, normal: Vector3, surface: String, w := 0, way := Vector3.ZERO, thing: Node3D = null) -> void:
 	if marks == null:
 		return
 	if surface == "glass":        # a pane of the streets breaks: nothing is left that could have a hole
@@ -274,29 +306,67 @@ func impact(at: Vector3, normal: Vector3, surface: String, _w := 0, way := Vecto
 		return
 	if way == Vector3.ZERO:
 		way = -normal
-	_hole(at, normal, surface, 1.0, Vector3.ZERO, 1.0, thing)
+	var k := _weight(w)
+	_hole(at, normal, surface, 1.0 if k == 1.0 else 0.6 if k < 1.0 else 1.8, Vector3.ZERO, 1.0, thing)
 	var back := way.bounce(normal).normalized()
+	var out := (normal + back * 0.5).normalized()
 	var p := at + normal * 0.01
+	var under := floor_under(at + normal * 0.1, 8.0) + 0.006
 	match surface:
 		"metal":
-			sparks(p, back, 12)
-			_puff(p, normal, DUSTS.metal, 3, true)
+			sparks(p, back, ceili(14 * k), [5.0, 14.0], 0.022)
+			particles({"n": 5, "p": p, "dir": out, "cone": 1.1, "speed": [1.5, 5.0], "tile": SPARK, "color": 0xffb45a, "size": 0.012, "life": [0.35, 0.8], "gravity": 1.0, "drag": 0.5, "stretch": 0.02, "additive": true, "hold": true, "floor": under})
+			particles({"p": p + normal * 0.02, "tile": GLOW, "color": 0xffe0a8, "alpha": 2.0, "size": [0.16, 0.05], "life": 0.05, "additive": true})
+			_burst(p, normal, out, DUSTS.metal, 0.25 * k)
 		"wood":
-			_puff(p, normal, DUSTS.wood, 4, true)
-			_splinters(p, back, 6, 0.6, [1.5, 3.5])
+			_burst(p, normal, out, DUSTS.wood, 0.55 * k)
+			_splinters(p, back, ceili(9 * k), 0.7, [1.5, 5.5])
+			_chips(p, out, CHIPS.wood, 3, 0.016, under)
 		"tile":
-			_chips(p, back, CHIPS.tile, 8)
-			_puff(p, normal, DUSTS.tile, 4)
+			_burst(p, normal, out, DUSTS.tile, 0.7 * k)
+			_chips(p, out, CHIPS.tile, ceili(11 * k), 0.016, under)
+			particles({"n": 2, "p": p, "dir": out, "cone": 0.9, "speed": [2.0, 4.0], "tile": GLITTER, "color": 0xffffff, "alpha": 0.5, "size": 0.05, "life": 0.25, "gravity": 1.0, "additive": true})
 		"sandbag":
-			_puff(p, normal, DUSTS.sandbag, 2, true)
-			_sand(p, (normal + back * 0.4 + Vector3.UP * 0.3).normalized(), 6)
-		"asphalt", "grass":
-			_puff(p, normal, DUSTS[surface], 8, true)
-			if surface == "grass":
-				_chips(p, back, CHIPS.grass, 5, 0.02)
+			_burst(p, normal, out, DUSTS.sandbag, 0.5 * k)
+			_sand(p, (normal + back * 0.4 + Vector3.UP * 0.3).normalized(), 9)
+		"grass", "soft":
+			_earth(p, normal, out, surface == "grass", under, k)
+		"asphalt":
+			_burst(p, normal, out, DUSTS.asphalt, 0.9 * k)
+			_chips(p, out, CHIPS.asphalt, ceili(8 * k), 0.016, under)
+			if randf() < 0.35:
+				sparks(p, back, 4, [5.0, 10.0], 0.016)
 		_:
-			_puff(p, normal, DUSTS.get(surface, DUSTS.plaster), 10)
-			_chips(p, back, CHIPS.get(surface, CHIPS.plaster), 6)
+			_burst(p, normal, out, DUSTS.get(surface, DUSTS.plaster), 1.0 * k)
+			_chips(p, out, CHIPS.get(surface, CHIPS.plaster), ceili(8 * k), 0.014, under)
+			if randf() < 0.25:
+				sparks(p, back, 3, [5.0, 10.0], 0.014)
+	if normal.y > 0.7:
+		_splash(p, surface)
+
+
+## A bullet in the ground throws up a narrow fountain of earth, crumbs and torn grass.
+func _earth(p: Vector3, n: Vector3, out: Vector3, grown: bool, under: float, k: float) -> void:
+	var root := sqrt(k)
+	particles({"n": roundi(5.0 * root), "p": p, "dir": out, "cone": 0.16, "speed": [2.5 * root, 8.5 * root], "tile": DUST_BOOK, "color": 0x3b2d20, "alpha": 0.95, "size": [0.08, 0.34 * root], "life": [0.35, 0.75], "drag": 3.2, "gravity": 0.7, "stretch": 0.1})
+	particles({"n": roundi(3.0 * root), "p": p + n * 0.05, "v": n * 0.8, "spread": 0.5, "tile": DUST_BOOK, "color": DUSTS.grass, "alpha": 0.5, "size": [0.15, 0.8], "life": [0.9, 1.9], "drag": 2.5, "gravity": 0.01, "spin": 0.4})
+	particles({"n": ceili(12.0 * k), "p": p, "dir": out, "cone": 0.5, "speed": [1.5, 6.5], "tiles": [CHIP, SHARD], "color": 0x2c2016, "size": 0.024, "size_jitter": 0.8, "life": [4.0, 8.0], "gravity": 1.0, "drag": 0.4, "spin": 10.0, "hold": true, "floor": under})
+	if grown:
+		particles({"n": ceili(6.0 * k), "p": p, "dir": out, "cone": 0.8, "speed": [1.0, 4.0], "tile": SHARD, "color": 0x55632c, "size": 0.03, "life": [1.2, 2.2], "gravity": 0.6, "drag": 2.2, "spin": 9.0, "stretch": 0.25, "hold": true, "floor": under})
+
+
+## Water on the ground jumps up.
+func _splash(p: Vector3, surface: String) -> void:
+	var environment := world.module(&"environment")
+	var wet: float = environment.wet if environment else 0.0
+	if wet < 0.7 or surface == "wood" or _roofed(p):
+		return
+	particles({"n": 12 if surface == "asphalt" else 5, "p": p, "dir": SKY, "cone": 0.55, "speed": [1.5, 4.2], "tile": DROP, "color": 0xaeb8be, "alpha": 0.5, "size": 0.014, "size_jitter": 0.6, "life": [0.4, 0.8], "gravity": 1.0, "drag": 0.5, "stretch": 0.12})
+	particles({"n": 2, "p": p, "v": SKY * 1.4, "spread": 0.4, "tile": SMOKE_BOOK, "color": 0xa8b2b8, "alpha": 0.3, "size": [0.1, 0.5], "life": [0.35, 0.6], "drag": 3.0})
+
+
+func _roofed(p: Vector3) -> bool:
+	return not world.ray(p + SKY * 0.3, p + SKY * 30.0, Site.LAYER_WORLD).is_empty()
 
 
 ## A round comes out of a wall of sacks at `at`: no whole round, but its bits and the sand.
@@ -358,12 +428,19 @@ func blood(at: Vector3, way: Vector3, size := 0.35) -> void:
 		particles({"n": 6, "p": at, "spread": 0.6, "tile": SMOKE, "color": 0x6a645a, "alpha": 0.6, "size": [0.05, 0.25], "life": 0.3, "drag": 4.0})
 		return
 	var under := floor_under(at)
-	particles({"n": 6, "p": at, "spread": 0.6, "tile": SMOKE, "color": 0x7a0a0a, "alpha": 0.7, "size": [0.05, 0.25], "life": 0.3, "drag": 4.0})
-	particles({"n": 18, "p": at, "dir": way, "cone": deg_to_rad(25), "speed": [2.0, 5.0], "tile": DROP, "color": 0x5a0a0a, "size": 0.012, "life": 1.6, "gravity": 1.0, "drag": 0.3, "stretch": 0.02, "floor": under, "stain": true, "hold": true})
+	# a fine mist that hangs for a moment, torn threads, then the drops
+	particles({"n": 4, "p": at, "dir": way, "cone": 0.3, "speed": [1.5, 6.0], "tile": DUST_BOOK, "color": 0x6a0808, "alpha": 0.85, "size": [0.05, 0.28], "life": [0.2, 0.5], "drag": 6.0, "stretch": 0.07})
+	particles({"n": 3, "p": at, "v": way * 0.5 + SKY * 0.1, "spread": 0.5, "tile": SMOKE_BOOK, "color": 0x7a1010, "alpha": 0.4, "size": [0.07, 0.42], "life": [0.4, 0.9], "drag": 4.0})
+	particles({"n": 5, "p": at, "dir": way, "cone": 0.5, "speed": [2.0, 5.0], "tile": DROP, "color": 0x4c0606, "size": 0.014, "life": [0.3, 0.6], "gravity": 1.0, "drag": 1.0, "stretch": 1.1})
+	particles({"n": 18, "p": at, "dir": way, "cone": deg_to_rad(25), "speed": [2.0, 5.0], "tile": DROP, "color": 0x5a0a0a, "size": 0.012, "size_jitter": 0.7, "life": 1.6, "gravity": 1.0, "drag": 0.3, "stretch": 0.02, "floor": under, "stain": true, "hold": true})
 	particles({"n": 4, "p": at, "dir": -way, "cone": 0.6, "speed": [1.0, 2.5], "tile": DROP, "color": 0x5a0a0a, "size": 0.01, "life": 1.6, "gravity": 1.0, "drag": 0.3, "stretch": 0.02, "floor": under, "stain": true, "hold": true})
 	var hit := world.ray(at, at + way * 2.5, Site.LAYER_WORLD)
 	if hit:
-		marks.add(hit.position, hit.normal, Mark.BLOOD_A if randf() < 0.5 else Mark.BLOOD_B, size)
+		var flat: Vector3 = way - hit.normal * way.dot(hit.normal)
+		if absf(hit.normal.y) > 0.7 or flat.length() > 0.55:      # along the surface: a tail
+			marks.add(hit.position + flat * size * 0.3, hit.normal, Mark.BLOOD_B, size * 1.3, flat)
+		else:
+			marks.add(hit.position, hit.normal, Mark.BLOOD_A, size * 1.2, SKY.cross(hit.normal))      # it runs down
 
 
 ## A bullet hits the vest: dust of the cloth, fibres, a few sparks.
@@ -532,6 +609,7 @@ func blast(at: Vector3, kind: StringName, surface := "", normal := Vector3.ZERO,
 	var heat := kind == &"heat"
 	var power := 1.0 if heat else 2.0 if kind == &"car" else 3.0
 	var dug := ground >= 0
+	_open = 0.1 if _roofed(at + normal * 0.3) else 1.0
 	var of := Soil.GROUND[ground] if dug else Soil.wall(surface) if surface else {}
 	if dug:
 		_eject(of, at, power, SKY)
@@ -540,7 +618,7 @@ func blast(at: Vector3, kind: StringName, surface := "", normal := Vector3.ZERO,
 	if heat:
 		_shaped(at, jet, of)
 	else:
-		_ball(at, power, of)
+		_ball(at, power, of, kind == &"car")
 	if hole > 0.0:
 		var d0 := Soil.linear(of.dust[0] if of else 0xa49a8a)
 		var d1 := Soil.linear(of.dust[1] if of else 0xc9c2b6)
@@ -578,6 +656,7 @@ func blast(at: Vector3, kind: StringName, surface := "", normal := Vector3.ZERO,
 func column(at: Vector3, ground: int, k := 1.0) -> void:
 	if marks == null:
 		return
+	_open = 1.0
 	var root := sqrt(k)
 	var hot := at - SKY * 0.45
 	_cloud(_fire, hot, SKY * 1.5, 0.12, 0.45 * root, 1.0 * root, Soil.linear(0xfff0d0, 20.0), Soil.linear(0xff9a40, 4.0), 1.0)
@@ -603,7 +682,7 @@ func column(at: Vector3, ground: int, k := 1.0) -> void:
 
 
 func _debris(at: Vector3, normal: Vector3, surface: String) -> void:
-	particles({"n": 30, "p": at + normal * 0.05, "dir": normal, "cone": 1.2, "speed": [3.0, 9.0], "tiles": [CHIP, SHARD], "color": CHIPS.get(surface, CHIPS.plaster), "size": 0.03, "life": 1.4, "gravity": 1.0, "drag": 0.3, "spin": 12.0, "hold": true, "size_jitter": 0.6})
+	particles({"n": 44, "p": at + normal * 0.05, "dir": normal, "cone": 1.2, "speed": [3.0, 9.0], "tiles": [CHIP, SHARD], "color": CHIPS.get(surface, CHIPS.plaster), "size": 0.032, "life": [7.0, 14.0], "gravity": 1.0, "drag": 0.3, "spin": 12.0, "hold": true, "size_jitter": 0.75, "floor": floor_under(at + normal * 0.2, 20.0) + 0.01})
 
 
 ## The nearest surface round `at`: {position, normal, surface} or {}.
@@ -621,32 +700,77 @@ func _nearest(at: Vector3, r: float) -> Dictionary:
 
 # the cloud of what a blast throws out of the ground or of a wall that stands
 func _eject(spec: Dictionary, at: Vector3, power: float, n: Vector3) -> void:
-	var root := sqrt(power)
+	var k := sqrt(power / 3.0)
 	var d0 := Soil.linear(spec.dust[0])
 	var d1 := Soil.linear(spec.dust[1])
-	for i in int(20.0 * power * spec.cloud):
-		var way := _any()
-		if way.dot(n) < 0.0:
-			way = way.bounce(n)
-		way += n * (0.8 * spec.up + 0.5)
-		_cloud(_smoke, at + way * 0.2, way * randf_range(1.5, 6.0) * root * minf(1.2, spec.up + 0.2), randf_range(2.5, 6.0), 0.6 * power, randf_range(1.9, 3.7) * power * sqrt(spec.cloud), d0, d1, 0.75, 1.5, -0.5, 2)
+	var much := float(spec.cloud)
+	# jets of earth and splinters, long and narrow at first
+	for i in int(34.0 * k * much):
+		var way := _cone(n, 0.75)
+		_cloud(_smoke, at + way * 0.3, way * randf_range(7.0, 24.0) * k * minf(1.2, spec.up + 0.2), randf_range(1.0, 2.6), 0.4 * k, randf_range(1.2, 2.6) * k, _lit(d0, randf_range(0.0, 0.3)), d1, 0.85, 2.4, -3.0, 2, 0.0, 0.0, 0.045)
+	# the shock drives the dust along the surface
+	var x := n.cross(Vector3.RIGHT if absf(n.y) > 0.9 else SKY).normalized()
+	var y := n.cross(x)
+	var many := int(26.0 * k)
+	for i in many:
+		var a := (i + randf()) / many * TAU
+		var side := x * cos(a) + y * sin(a)
+		_cloud(_smoke, at + side * 0.5 * k + n * 0.15, (side + n * 0.08) * randf_range(9.0, 20.0) * k, randf_range(1.6, 3.8), 0.5 * k, randf_range(1.6, 3.0) * k, _lit(d0.lerp(d1, 0.5), 0.15), d1, 0.55, 3.4, 0.1, 2, 0.15)
+	# what hangs in the air
+	for i in int(11.0 * k * much):
+		_cloud(_smoke, at + _any() * 1.2 * k + n * 1.2 * k, _any() * 1.1 + n * randf_range(0.5, 2.4), randf_range(5.0, 11.0), 1.4 * k, randf_range(3.0, 5.2) * k, d0.lerp(d1, 0.6), d1, 0.4, 0.9, 0.0, 1, 0.2, randf_range(0.1, 0.5))
 
 
-# a short hot flash, a few fireballs that burn out into black soot, then the soot that stays
-func _ball(at: Vector3, power: float, of: Dictionary) -> void:
-	_cloud(_fire, at, Vector3.ZERO, 0.04, 0.6 * power, 1.7 * power, Soil.linear(0xfff0d0, 30.0), Soil.linear(0xffc070, 9.0), 1.0)
-	var root := sqrt(power)
-	for i in 2 + roundi(0.7 * power):
+## Burning or smoking pieces fly out of a blast, each with its tail of smoke. Their whole way is known at once: each puff waits for its time.
+func _streamers(at: Vector3, n: Vector3, count: int, k: float, color: Color, hot: float) -> void:
+	var under := floor_under(at + n * 0.5, 30.0)
+	for i in count:
+		var way := _cone(n, 1.05)
+		var v := way * randf_range(9.0, 21.0) * k
+		var step := randf_range(0.045, 0.06)
+		var last := at
+		for j in 13:
+			var t := step * (j + 1)
+			var p := at + v * t - SKY * 4.9 * t * t
+			if p.y < under:
+				break
+			_cloud(_smoke, p, (p - last) / step * 0.06 + _any() * 0.3, randf_range(0.7, 1.8), 0.16 * k, randf_range(0.5, 1.0) * k, _lit(color, hot * (1.0 - j / 13.0)), color * 1.6, 0.6 * (1.0 - j / 16.0), 1.6, 0.25, 1, 0.1, t)
+			last = p
+		particles({"p": at, "v": v, "tile": SHARD, "color": 0x1c1612, "size": 0.09 * k, "life": 2.2, "gravity": 1.0, "drag": 0.0, "spin": 14.0, "hold": true, "floor": under + 0.03})
+
+
+## Glowing bits that fly far, slow down and sink.
+func _cinders(at: Vector3, n: Vector3, count: int, k: float) -> void:
+	particles({"n": count, "p": at, "dir": n, "cone": 1.25, "speed": [3.0 * k, 24.0 * k], "tile": SPARK, "color": 0xff9a3c, "alpha": 2.6, "size": 0.024, "size_jitter": 0.6, "life": [0.5, 2.6], "gravity": 0.45, "drag": 1.9, "stretch": 0.028, "additive": true})
+
+
+# a flash, lumps of fire that fly apart, tear and go out, and the smoke that comes out of them and rises. `fuel` = a tank burns: more fire, black smoke
+func _ball(at: Vector3, power: float, of: Dictionary, fuel := false) -> void:
+	var k := sqrt(power / 3.0)
+	_cloud(_fire, at, Vector3.ZERO, 0.07, 3.0 * k, 9.0 * k, Soil.linear(0xfff0d0, 30.0), Soil.linear(0xffc070, 9.0), 1.0)
+	_cloud(_fire, at + SKY * 0.5, Vector3.ZERO, 0.32, 7.0 * k, 9.0 * k, Soil.linear(0xff9a40, 1.6), Soil.linear(0xff5a18, 0.3), 1.0)
+	var lumps := 13 if fuel else 10
+	for i in lumps:
 		var way := _any()
-		way.y = absf(way.y) * 0.6
-		var s0 := randf_range(1.2, 1.8) * power
-		_cloud(_fire, at + way * randf_range(0.05, 0.2) * power + SKY * 0.35 * power, way * randf_range(1.0, 3.0) * root, randf_range(0.9, 1.4) * root, s0, s0 * randf_range(1.6, 2.3),
-			Color(3.5, 3.5, 3.5), Color(1.6, 1.6, 1.6), 1.0, 2.5, 0.6, 0)
-	for i in int(12.0 * power):
+		way.y = absf(way.y) * 0.8 + 0.1
+		var core := i < 3
+		var s0 := randf_range(0.9, 1.5) * k
+		_cloud(_fire, at + way * 0.5 * k + SKY * 0.3 * k, way * (randf_range(1.0, 3.0) if core else randf_range(6.0, 15.0)) * k, randf_range(0.5, 0.95) * (1.7 if fuel else 1.0), s0, s0 * (3.4 if core else randf_range(1.9, 2.8)),
+			HOT * randf_range(0.8, 1.2), EMBER, 1.0, 4.5, 1.5, 0, randf_range(0.0, 0.1), randf() * 0.04)
+	var soot0 := Soil.linear(0x14110f) if fuel else Soil.linear(0x2a2420)
+	var soot1 := Soil.linear(0x2e2a27) if fuel else Soil.linear(0x6a635b)
+	if of:
+		soot1 = soot1.lerp(Soil.linear(of.dust[1], 0.8), 0.25 if fuel else 0.45)
+	for i in int((20.0 if fuel else 16.0) * k):
 		var way := _any()
-		var dusty := of and i % 2 == 1
-		_cloud(_smoke, at + way * 0.3 * power, way * randf_range(1.0, 4.0) * power, randf_range(3.0, 7.0), 0.9 * power, randf_range(2.6, 4.6) * power,
-			Soil.linear(of.dust[0], 0.6) if dusty else Soil.linear(0x1f1a16), Soil.linear(of.dust[1], 0.8) if dusty else Soil.linear(0x4e4842), 0.75, 1.2, 0.35, 1)
+		way.y = absf(way.y)
+		_cloud(_smoke, at + way * randf_range(0.6, 1.8) * k, way * randf_range(1.5, 5.5) * k, randf_range(2.6, 6.0), 1.0 * k, randf_range(2.6, 4.4) * k, _lit(soot0, randf_range(0.15, 0.9)), soot1, 0.8, 1.4, 0.9, 1, 0.0, randf_range(0.03, 0.22))
+	# the hot middle goes up as a column and takes the smoke with it
+	for i in int((16.0 if fuel else 10.0) * k):
+		var up := randf()
+		_cloud(_smoke, at + SKY * (0.8 + 1.6 * up) * k + _any() * 0.6 * k, SKY * lerpf(1.6, 5.2, up) * k + _any() * 0.5, randf_range(5.0, 10.0), 1.3 * k, lerpf(2.6, 5.4, up) * k, _lit(soot0, randf_range(0.1, 0.5)), soot1, 0.6, 0.55, 0.15, 1, 0.1, randf_range(0.15, 0.6))
+	_streamers(at + SKY * 0.3, SKY, int(9.0 * k), k, soot0 * 1.5, 0.8)
+	_cinders(at + SKY * 0.3, SKY, int(90.0 * k), k)
 
 
 # the blast of a shaped charge: its force goes into the jet
@@ -665,6 +789,8 @@ func _shaped(at: Vector3, jet: Vector3, of: Dictionary) -> void:
 		_cloud(_smoke, at - jet * 0.15, (x * cos(a) + y * sin(a)) * randf_range(6.0, 13.0) - jet * randf_range(1.0, 3.0), randf_range(1.8, 4.0), 0.45, randf_range(1.6, 2.6), ring0, ring1, 0.5, 4.5, 0.25, 1, 0.35)
 	for i in 5 if of else 9:       # the puff back
 		_cloud(_smoke, at - jet * 0.2, _any() * 1.2 - jet * randf_range(3.0, 9.0), randf_range(2.2, 4.7), 0.5, randf_range(1.9, 3.2), ring0, puff1, 0.55, 3.0, 0.4, 1, 0.25)
+	_streamers(at - jet * 0.2, -jet, 6, 0.6, Soil.linear(0x2a2624), 0.7)
+	_cinders(at - jet * 0.2, -jet, 50, 0.7)
 	for i in 8:            # behind the wall: smoke and dust into the room
 		_cloud(_smoke, at + jet * 0.5, _any() * 1.5 + jet * randf_range(4.0, 12.0), randf_range(1.5, 3.5), 0.4, randf_range(1.3, 2.1), Soil.linear(0x4a4642), Soil.linear(0xc9c2b6), 0.6, 3.5, 0.2, 2)
 
@@ -688,18 +814,30 @@ func _frag(at: Vector3, surface: String, normal: Vector3, splinters: int) -> voi
 		soot.add(near.position, near.normal, 2.2)
 		_debris(near.position, near.normal, near.surface)
 	var soft := surface in Ballistics.NADE_SOFT
-	var mud := 0x3f352a if soft else 0x77726a
+	_open = 0.1 if _roofed(at + SKY * 0.3) else 1.0
+	var mud := Soil.linear(0x3f352a if soft else 0x77726a)
+	var pale := Soil.linear(0x7d705c if soft else 0xa9a49a)
+	var black := Soil.linear(0x1d1a18)
+	var grey := Soil.linear(0x5c5650)
 	var middle := at + SKY * 0.35
-	particles({"n": 2, "p": middle, "tile": GLOW, "color": 0xffe9c0, "alpha": 5.0, "size": [1.6, 3.2], "life": 0.07, "additive": true, "size_jitter": 0.1})
-	particles({"n": 3, "p": middle, "tile": FIRE_BOOK, "color": 0xffd9a8, "alpha": 1.6, "spread": 2.0, "size": [0.7, 1.9], "life": 0.16, "additive": true})
-	particles({"n": 9, "p": middle, "dir": SKY, "cone": 1.4, "speed": [2.0, 6.0], "tile": SMOKE_BOOK, "color": 0x2b2926, "alpha": 0.85, "size": [0.7, 2.6], "life": [1.2, 2.4], "drag": 3.2, "spin": 0.6})
-	for i in 14:
-		var a := (i + randf()) / 14.0 * TAU
-		particles({"p": at, "dir": Vector3(cos(a), 0.12, sin(a)).normalized(), "cone": 0.12, "speed": [6.0, 11.0], "tile": DUST_BOOK, "color": mud, "alpha": 0.65, "size": [0.5, 2.8], "life": [1.6, 3.0], "drag": 3.6, "spin": 0.4})
-	particles({"n": 12, "p": at, "dir": SKY, "cone": 0.42, "speed": [5.0, 15.0], "tile": DUST_BOOK, "color": mud, "alpha": 0.8, "size": [0.45, 2.3], "life": [1.1, 2.3], "drag": 2.8, "gravity": 0.25, "spin": 0.5})
-	particles({"n": 70 if soft else 34, "p": at, "dir": SKY, "cone": 0.85, "speed": [5.0, 17.0], "tile": SHARD, "color": 0x241d15 if soft else 0x5d5851, "size": 0.06, "size_jitter": 0.8, "life": [1.1, 2.4], "gravity": 1.0, "drag": 0.3, "spin": 12.0, "hold": true, "floor": at.y - 0.1})
+	_cloud(_fire, middle, Vector3.ZERO, 0.06, 1.0, 4.2, Soil.linear(0xfff0d0, 26.0), Soil.linear(0xffc070, 6.0), 1.0)
+	for i in 5:      # TNT burns for a tenth of a second
+		var way := _cone(SKY, 1.5)
+		_cloud(_fire, middle + way * 0.15, way * randf_range(3.0, 9.0), randf_range(0.12, 0.24), 0.5, randf_range(1.0, 1.7), HOT, EMBER, 1.0, 5.0, 0.0, 0, randf_range(0.0, 0.2))
+	for i in 9:      # its black breath
+		var way := _cone(SKY, 1.3)
+		_cloud(_smoke, middle + way * 0.3, way * randf_range(2.0, 6.5), randf_range(1.2, 3.2), 0.5, randf_range(1.5, 2.7), _lit(black, randf_range(0.2, 0.8)), grey, 0.85, 2.6, 0.5, 1, 0.0, randf_range(0.0, 0.08))
+	for i in 18:      # a fountain, narrow jets first
+		var way := _cone(SKY, 0.6)
+		_cloud(_smoke, at + way * 0.1, way * randf_range(6.0, 17.0), randf_range(0.8, 1.9), 0.25, randf_range(0.7, 1.6), _lit(mud, 0.2), pale, 0.9, 2.6, -3.5, 2, 0.0, 0.0, 0.045)
+	for i in 20:      # the shock drives the dust over the ground
+		var a := (i + randf()) / 20.0 * TAU
+		_cloud(_smoke, at + SKY * 0.12, Vector3(cos(a), 0.06, sin(a)) * randf_range(7.0, 15.0), randf_range(1.3, 3.0), 0.3, randf_range(1.0, 2.0), _lit(mud, 0.1), pale, 0.6, 3.8, 0.1, 2, 0.1)
+	for i in 6:      # it hangs there
+		_cloud(_smoke, at + _any() * 0.6 + SKY * 0.9, _any() * 0.6 + SKY * 0.5, randf_range(4.0, 8.0), 1.0, randf_range(2.0, 3.4), mud.lerp(pale, 0.7), pale, 0.35, 0.9, 0.0, 1, 0.2, randf_range(0.05, 0.3))
+	particles({"n": 80 if soft else 46, "p": at, "dir": SKY, "cone": 0.85, "speed": [4.0, 17.0], "tiles": [SHARD, CHIP], "color": 0x241d15 if soft else 0x5d5851, "size": 0.055, "size_jitter": 0.85, "life": [6.0, 12.0], "gravity": 1.0, "drag": 0.3, "spin": 12.0, "hold": true, "floor": at.y - 0.02})
 	particles({"n": splinters, "p": middle, "dir": SKY, "cone": 1.5, "speed": [18.0, 60.0], "tile": SPARK, "color": 0xffd9a0, "alpha": 3.0, "size": 0.03, "life": [0.06, 0.24], "gravity": 0.4, "drag": 2.5, "stretch": 0.05, "additive": true})
-	particles({"n": 6, "p": middle, "spread": 1.2, "tile": SMOKE, "color": 0x6d6455 if soft else 0x9a968e, "alpha": 0.4, "size": [1.6, 5.0], "life": [4.0, 7.0], "drag": 1.0, "v": Vector3(0, 0.35, 0), "spin": 0.15})
+	_cinders(middle, SKY, 22, 0.7)
 
 
 # ---------------------------------------------------------------- electric arcs
@@ -772,5 +910,6 @@ func clear() -> void:
 	soot.clear()
 	for set_: FxParticles in [_mix, _add, _fire, _smoke, _flame]:
 		set_.clear()
+	air.clear()
 	_zaps.clear()
 	_stains.clear()

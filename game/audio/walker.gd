@@ -5,9 +5,11 @@ extends RefCounted
 
 const SWIM_DEPTH := 1.2      ## m of water over the feet: no steps, the strokes of a swimmer
 ## The sound of a foot on a surface; another one is a hard floor.
-const STEPS: Dictionary[String, String] = {"wood": "step_wood", "soft": "step_wood", "grass": "step_grass", "metal": "step_ladder"}
+const STEPS: Dictionary[String, String] = {"wood": "step_wood", "soft": "step_soft", "tile": "step_tile", "grass": "step_grass", "metal": "step_ladder"}
+const RUNS := 3.6            ## m/s: from here on the load of a man rattles
 
 var own := false
+var ground := ""             ## the surface of his last step
 var _audio: Node
 var _last := Vector3(INF, 0, 0)
 var _walked := 0.0
@@ -65,6 +67,8 @@ func move(feet: Vector3, delta: float, crouched: bool, on_floor: Variant = null,
 		_audio.play("jump")
 	if own and _in_air and floor_now and _fall < -3.0:
 		_audio.play("land", null, minf(1.0, -_fall / 8.0))
+		_audio.foot(_audio.floor_at(feet), feet, null, minf(1.0, -_fall / 6.0), deep > 0.0)
+		_audio.play("gear_run", null, minf(1.0, -_fall / 7.0))
 	_in_air = not floor_now
 	if not floor_now:
 		_fall = vy
@@ -77,4 +81,7 @@ func move(feet: Vector3, delta: float, crouched: bool, on_floor: Variant = null,
 	if deep > 0.15:
 		_audio.play("step_wade", at, clampf(speed / 4.0, 0.4, 1.0))
 		return
-	_audio.foot(_audio.floor_at(feet), feet, at, clampf(speed / 5.0, 0.3, 1.0) * (0.5 if crouched else 1.0), deep > 0.0)
+	ground = _audio.floor_at(feet)
+	_audio.foot(ground, feet, at, clampf(speed / 5.0, 0.3, 1.0) * (0.5 if crouched else 1.0), deep > 0.0)
+	if own or feet.distance_to(_audio.ears()) < _audio.GEAR_FAR:
+		_audio.play("gear_run" if speed > RUNS else "gear_walk", at, 0.4 if crouched else 1.0)

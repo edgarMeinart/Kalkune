@@ -46,6 +46,7 @@ var mode := ZombieKinds.Mode.WALK
 var shown := -1                      ## the mode whose clips run
 var body: ZombieBody
 var aside := Vector3.ZERO            ## m from `draw` to its body: a hull is where its arm would be (ZombieHulls)
+var snared := 0                       ## ms: the snare of a poacher holds it until then
 var held := ""                       ## the clip of a pull out of a car that runs (CarPulls), "" = none
 var track := Track.new()
 var way := PackedFloat32Array()      ## the next places to the player, 5 numbers each: x, y, z, door or −1, m that are left

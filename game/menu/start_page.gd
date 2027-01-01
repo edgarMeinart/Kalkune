@@ -45,6 +45,7 @@ var _about: Label
 var _problem: Label
 var _signed: VBoxContainer
 var _signed_name: Label
+var _job := Button.new()          ## the line of the record book (#311)
 var _list := Lines.new()
 var _langs := Lines.new()          ## the first page of a new player
 var _switch := HBoxContainer.new()  ## the languages of the menu
@@ -164,8 +165,38 @@ func _build_card() -> void:
 		b.pressed.connect(pressed.emit.bind(what[1]))
 		row.add_child(b)
 	_signed.visible = false
+	_job.flat = true
+	_job.tooltip_text = "job.open"
+	_job.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	for state: String in ["normal", "hover", "pressed"]:
+		_job.add_theme_stylebox_override(state, Stage.flat(Color(NIGHT, 0.6), Color(Glyphs.BRASS, 1.0 if state == "hover" else 0.55), 3, 4))
+	_job.add_theme_stylebox_override("focus", Stage.focus_box())
+	_job.flat = false
+	_job.pressed.connect(pressed.emit.bind("page:book"))
+	Stage.put(_fields, _job, NAME_X, 742, 440, 110)
+	show_job()
 	name_input.text_submitted.connect(func(_t: String) -> void: _submit())
 	code_input.text_submitted.connect(func(_t: String) -> void: _submit())
+
+
+## The profession of his last stamp, on the line that opens the book.
+func show_job() -> void:
+	for n in _job.get_children():
+		_job.remove_child(n)
+		n.queue_free()
+	var now := JobBook.chosen()
+	var pic := Glyphs.icon(JobBook.icon(now[0]) if now else "stamp", 80, "" if now else "dim")
+	_job.add_child(pic)
+	pic.position = Vector2(16, 15)
+	var book := Glyphs.icon("book", 64)
+	_job.add_child(book)
+	book.position = Vector2(360, 23)
+	var title := Glyphs.label("job.%s" % now[0] if now else "job.free", 32, 800, Glyphs.CREAM)
+	_job.add_child(title)
+	title.position = Vector2(112, 14)
+	var below := Glyphs.label("job.%s" % now[1] if now else "job.page", 28, 600, Glyphs.BRASS)
+	_job.add_child(below)
+	below.position = Vector2(112, 54)
 
 
 ## The languages by their own names, without flags: a player who took the wrong one finds his here in each language.
@@ -194,7 +225,7 @@ func _note(px: int, color: Color) -> Label:
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	n.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Stage.put(_fields, n, 30, 674, 500, 190)
+	Stage.put(_fields, n, 30, 666, 500, 72)
 	return n
 
 
@@ -209,13 +240,14 @@ func _build_list() -> void:
 	_add("kit", "menu.kit", false, _list)
 	_add("page:controls", "menu.controls", false, _list)
 	_add("page:guide", "menu.guide", false, _list)
+	_add("page:book", "job.page", false, _list)
 	_add("page:wars", "menu.wars", false, _list)
 	_add("page:settings", "menu.settings", false, _list)
 	_add("page:credits", "menu.credits", false, _list)
 	_add("page:envpage", "menu.env", false, _list)
 	_add("siege", "siege.start", false, _list)
 	_add("restore", "menu.restore", false, _list)
-	_paused_only = [_buttons["kit"], _buttons["page:envpage"]]
+	_paused_only = [_buttons["kit"], _buttons["page:book"], _buttons["page:envpage"]]
 
 
 func _line(color: Color) -> Label:
