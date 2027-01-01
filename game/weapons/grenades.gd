@@ -8,12 +8,18 @@ const KINDS: Array[Dictionary] = [
 	{"id": "f1", "r": 0.028, "radius": 14.0, "spin": 9.0, "hard": 0.36},
 	{"id": "rgd5", "r": 0.028, "radius": 9.0, "spin": 10.0, "hard": 0.4},
 	{"id": "rdg2", "r": 0.023, "radius": 0.0, "spin": 6.0, "hard": 0.25},
-	{"id": "flare", "r": 0.016, "radius": 0.0, "spin": 5.0, "hard": 0.25}]
+	{"id": "flare", "r": 0.016, "radius": 0.0, "spin": 5.0, "hard": 0.25},
+	{"id": "vog", "r": 0.02, "radius": 7.0, "spin": 0.0, "hard": 0.0},
+	{"id": "bottle", "r": 0.034, "radius": 0.0, "spin": 11.0, "hard": 0.0}]
 const SMOKE := 2
+const BOTTLE := 5              ## it breaks at the first thing that it meets, and the dead hear it: `bottle` and `clink` in place of `gren` and `gblast`
 const FLARE := 3               ## a hand flare: `hflare` in place of `gren`, it burns in the hand and where it lies
+const LOB := 4                 ## of a launcher: `lob` in place of `gren`, it bursts where it hits
+const LOB_S := 12.0            ## s: … or after so long
 const FLARE_S := 60.0
 const PUFFS := 11.0            ## of the smoke of a flare in a second
 const STEP := 1.0 / 120.0
+const BOTTLE_S := 8.0          ## s: the server said nothing of its end
 const TELL_V := 0.8            ## m/s: slower bounces are not told
 const HOLD_S := 2.5            ## s: a grenade without an answer of the server goes
 const SMOKE_S := 40.0
@@ -32,6 +38,7 @@ class Grenade:
 	var left := 0.0
 	var down: ZombieBurrows.Burrow = null      ## it rolls into this hole of the dead
 	var done := 0.0            ## s since its end, 0 = it flies
+	var broke := false         ## a bottle: in shards, at `p`
 	var laid := false
 	var axis := Vector3.RIGHT
 	var spin := 0.0
@@ -65,9 +72,11 @@ func _start(own: bool, k: int, o: Vector3, v: Vector3, fuse: float) -> Grenade:
 	g.end = fuse
 	g.spin = KINDS[k].spin
 	g.axis = (Vector3(-v.z, 0, v.x).normalized() + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * 0.35).normalized()
-	g.node = combat.models.held(KINDS[k].id)
+	g.node = combat.models.held("rdg2" if k == LOB else KINDS[k].id)      # a tube of 46 mm flies as the 40 mm grenade
 	if g.node == null:
 		g.node = Node3D.new()
+	elif k == LOB:
+		g.node.scale = Vector3(0.87, 0.75, 0.87)
 	for role: String in ["pin", "lever", "cap"]:        # it flies without them
 		var part := GunModels.part(g.node, role)
 		if part:
@@ -140,6 +149,45 @@ func launch(k: int, o: Vector3, v: Vector3) -> void:
 	waiting.append(_start(true, k, o, v, INF))
 
 
+## The event `lob`: a grenade left a launcher.
+func lob(ev: Dictionary, own: bool) -> void:
+	add({"id": ev.id, "by": ev.by, "k": LOB, "o": ev.o, "v": ev.v, "fuse": LOB_S}, own)
+
+
+## It flies nose first, without a bounce; the page of the shooter says where it bursts.
+func _fly_lob(g: Grenade, dt: float) -> void:
+	g.t += dt
+	if g.rest:
+		if g.own and g.id and g.done == 0.0:      # it hit something before the server had its number
+			g.end = 0.0
+		return
+	var from := g.p
+	g.v.y -= Ballistics.G * dt
+	g.p += g.v * dt
+	var way := from.direction_to(g.p)
+	var length := from.distance_to(g.p)
+	var hit: Dictionary = combat.trace.reach(from, way, length)
+	var body: Dictionary = combat.trace.living(from, from + way * (hit.dist if hit else length)) if g.own else {}
+	if g.own and body.is_empty():
+		combat.break_glass(from, hit.position if hit else g.p, way)
+	if body:
+		g.p = body.position
+	elif hit:
+		g.p = hit.position + hit.normal * 0.03
+	if body or hit:
+		g.rest = true
+		g.node.visible = false
+		if g.own and g.id:
+			g.end = 0.0
+	elif g.t > 0.05 and from.distance_to(combat.view.origin) < 80.0:
+		_puff(g.p, 0.03, 0.14, 0.35, 0.16)
+	g.node.position = g.p
+	if length > 1e-4:
+		var side := way.cross(Vector3.UP)
+		side = side.normalized() if side.length() > 1e-3 else Vector3.RIGHT
+		g.node.basis = Basis(side, way, side.cross(way)).scaled_local(Vector3(0.87, 0.75, 0.87))
+
+
 ## The event `gren`.
 func add(ev: Dictionary, own: bool) -> void:
 	var g: Grenade = null
@@ -156,6 +204,50 @@ func add(ev: Dictionary, own: bool) -> void:
 	flying[g.id] = g
 	if own and g.down:
 		_tell_down(g)
+	if g.broke:
+		_tell_clink(g)
+
+
+## The event `clink`: a bottle broke there. The own one broke already.
+func clink(ev: Dictionary) -> void:
+	var g: Grenade = flying.get(int(ev.id))
+	if g == null:
+		return
+	if not g.broke:
+		g.p = Combat.vec(ev.p)
+		_shatter(g, Vector3.UP)
+	_remove(g)
+
+
+# s of its flight; the page of the thrower says where it ends
+func _sail(g: Grenade, dt: float) -> void:
+	g.t += dt
+	if g.broke:
+		return
+	g.left += minf(dt, 0.1)
+	while g.left >= STEP:
+		g.left -= STEP
+		var h := Ballistics.step_grenade(g, STEP, combat.trace.reach)
+		if h:
+			_shatter(g, h.normal)
+			return
+	g.node.position = g.p
+	g.node.basis = Basis(g.axis, g.spin * dt) * g.node.basis
+
+
+func _shatter(g: Grenade, normal: Vector3) -> void:
+	g.broke = true
+	g.node.visible = false
+	combat.sound(&"glass", [g.p])
+	combat.sound(&"grenade_bounce", [g.p, true, 0.6])
+	for i in 3:
+		combat.fx_call(&"impact", [g.p + normal * 0.03, (normal + Vector3(randf_range(-0.6, 0.6), 0.2, randf_range(-0.6, 0.6))).normalized(), "glass", 0, -normal, null])
+	_tell_clink(g)
+
+
+func _tell_clink(g: Grenade) -> void:
+	if g.own and g.id:
+		combat.tell({"t": "clink", "id": g.id, "p": Combat.point(g.p)})
 
 
 func move(ev: Dictionary) -> void:
@@ -186,6 +278,9 @@ func clear() -> void:
 
 
 func _fly(g: Grenade, dt: float) -> void:
+	if g.k == LOB:
+		_fly_lob(g, dt)
+		return
 	g.t += dt
 	if g.down:
 		_roll(g, dt)
@@ -252,12 +347,20 @@ func step(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	for g in waiting.duplicate():
-		_fly(g, dt)
+		if g.k == BOTTLE:
+			_sail(g, dt)
+		else:
+			_fly(g, dt)
 		if g.t > HOLD_S:
 			_remove(g)
 	for g: Grenade in flying.values():
 		if g.k == FLARE:
 			_burn(g, dt)
+			continue
+		if g.k == BOTTLE:
+			_sail(g, dt)
+			if g.t > BOTTLE_S:
+				_remove(g)
 			continue
 		if g.done > 0.0:
 			g.done += dt
@@ -332,14 +435,14 @@ func end(ev: Dictionary) -> Vector3:
 	if k == SMOKE:
 		add_cloud(p, SMOKE_S)
 	else:
-		_blast(k, p)
+		_blast(k, p, g != null and g.k == LOB)
 	return p
 
 
-func _blast(k: int, p: Vector3) -> void:
+func _blast(k: int, p: Vector3, launched := false) -> void:
 	var ground := combat.trace.reach(p + Vector3(0, 0.15, 0), Vector3.DOWN, 0.8)
 	combat.flash("frag", p + Vector3(0, 0.4, 0))
-	combat.fx_call(&"blast", [p, &"frag" if k == 0 else &"rgd", ground.surface if ground else "", ground.normal if ground else Vector3.ZERO])
+	combat.fx_call(&"blast", [p, &"frag" if k == 0 or launched else &"rgd", ground.surface if ground else "", ground.normal if ground else Vector3.ZERO])
 	if p.distance_to(combat.view.origin) < SEEN:
 		var from := p + Vector3(0, 0.12, 0)
 		for i in int(RAYS * (1.0 if k == 0 else 0.6)):
@@ -349,7 +452,8 @@ func _blast(k: int, p: Vector3) -> void:
 			var hit := combat.trace.reach(from, way, KINDS[k].radius * 0.7)
 			if hit and hit.dist > 0.5:
 				combat.fx_call(&"impact", [hit.position, hit.normal, hit.surface, 0, way, hit.node])
-	combat.sound(&"grenade_blast", [p])
+	var audio := combat.world.module(&"audio")
+	combat.sound(&"blast", ["gl" if launched and audio and audio._t.blasts.has("gl") else "grenade", p])
 
 
 func add_cloud(p: Vector3, left: float) -> void:

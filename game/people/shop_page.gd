@@ -242,7 +242,7 @@ func rival(w: int) -> int:
 ## The five bars of a gun, 0.03..1: damage, rate, accuracy, range, magazine.
 static func bars(w: int) -> Array[float]:
 	var e: Variant = load(ARSENAL).effective(w, Guns.default_mods(w)) if ResourceLoader.exists(ARSENAL) else Guns.list[w]
-	var out: Array[float] = [e.dmg / 90.0, 0.067 / e.cd, 1.0 - e.ads / 0.0036, e.range / 400.0, sqrt(e.mag / 200.0)]
+	var out: Array[float] = [e.dmg * maxi(1, e.pellets if e is Object else 0) / 90.0, 0.067 / e.cd, 1.0 - e.ads / 0.0036, e.range / 400.0, sqrt(e.mag / 200.0)]
 	for i in out.size():
 		out[i] = clampf(out[i], 0.03, 1.0)
 	return out

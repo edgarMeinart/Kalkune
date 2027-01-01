@@ -23,6 +23,9 @@ const CHARGE := {"hole": 4.5, "reach": 2.5, "fuse_min": 3.0, "fuse_max": 60.0, "
 
 const THROW_OVER := 18.0
 const THROW_UNDER := 8.5
+## The bottle (#311): at most 12 m far over level ground, as `quiet.bottle.far` of the server.
+const BOTTLE_OVER := 9.8
+const BOTTLE_UNDER := 6.0
 const LIFT_OVER := 0.13
 const LIFT_UNDER := 0.3
 const NADE_DRAG := 0.012
@@ -51,6 +54,24 @@ static func step_bullet(b: Body, k: float, dt: float) -> void:
 		p += v * h
 	b.p = p
 	b.v = v
+
+
+## 0..1 from the number of a shot: the same on each page and on the server (`dice` of src/arsenal.rs).
+static func dice(s: int, i: int, k: int) -> float:
+	const M := 0xFFFFFFFF
+	var x := (s * 0x9E3779B1 + i * 0x85EBCA77 + k * 0xC2B2AE3D) & M
+	x = ((x ^ (x >> 15)) * 0x2C1B3C6D) & M
+	x = ((x ^ (x >> 12)) * 0x297A2D39) & M
+	return float(x ^ (x >> 15)) / 4294967296.0
+
+
+## The way of pellet `i` of `n` of shot `s` along `d`, in a cone of `cone` rad: the number of the shot is the seed of the pattern.
+static func pellet_way(d: Vector3, s: int, i: int, n: int, cone: float) -> Vector3:
+	var r := cone * sqrt((i + dice(s, i, 0)) / n)
+	var a := i * 2.399963 + dice(s, i, 1) * 1.2
+	var right := Vector3(-d.z, 0, d.x)
+	right = right.normalized() if right.length() > 1e-3 else Vector3.RIGHT
+	return (d + right * r * cos(a) + right.cross(d) * r * sin(a)).normalized()
 
 
 ## The angle (rad) of the barrel above the line of sight, so that the path meets the line again at `zero` m.

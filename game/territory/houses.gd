@@ -20,6 +20,7 @@ const LAMP_FAR := 40.0
 const HOLE_FAR := 150.0
 const HOLE_MAX := 32
 const HOLE_PAD := 80.0            ## m: a house stands so far over the border of its tile at most
+const HIT_R := 0.3                ## m round the middle of a hole: what was hit
 const SLAB_CUT := 0.35            ## a floor is cut only so far inside the sphere
 const REACH := 14.0               ## m: a real light
 const REAL := 1                   ## with a shadow: without one its light goes through the walls. The other lamps shine in the shader
@@ -154,6 +155,7 @@ var broken_doors: Dictionary[int, bool] = {}       ## the dead broke them: the f
 var switch_state: Dictionary[int, Array] = {}      ## key -> [on, game hour]
 var broken_panes: Dictionary[int, bool] = {}
 var broken_lamps: Dictionary[int, bool] = {}
+var circuits: Object                ## the module `lamps`: it knows what an electrician switched
 
 var _world: World
 var _files: TownFiles
@@ -461,6 +463,15 @@ static func _night(r: Room, d: int, out: PackedFloat64Array) -> void:
 		out.append_array([noon + 18.0 + 0.5 * _hash(r.key, d, 6), noon + 19.3 + 0.7 * _hash(r.key, d, 7)])
 
 
+## An electrician switched the circuit round `at`: its rooms look at once.
+func relight_near(at: Vector3, radius: float) -> void:
+	for house: House in houses.values():
+		if _far(house.box, at) <= radius:
+			for r in house.rooms:
+				if r.at.distance_squared_to(at) <= radius * radius:
+					_relight(r, hour())
+
+
 func _relight(r: Room, now: float) -> void:
 	var d := floori((now - 12.0) / 24.0)
 	var hours := PackedFloat64Array()
@@ -484,6 +495,9 @@ func _relight(r: Room, now: float) -> void:
 	var own: Array = switch_state.get(r.key, [])
 	r.on = own[0] if own and own[1] >= edge else on
 	var lit := r.on and not broken_lamps.has(r.key) and not (holes and sdf(r.at) < 0.0)
+	var cut: int = circuits.cut_at(r.at) if circuits else 0
+	if cut:
+		lit = cut > 0 and not broken_lamps.has(r.key)
 	if lit != r.lit:
 		r.lit = lit
 		_write(r)
@@ -893,6 +907,7 @@ func add_hole(at: Vector3, r: float) -> bool:
 	# what was in the hole is gone; the server does not count it as broken
 	var parts := blast_parts(at, r, r)
 	break_parts(parts.g, parts.l, Vector3.ZERO, true)
+	_cut_first(at)
 	_holes_changed([h])
 	return true
 
@@ -919,6 +934,23 @@ func _holes_changed(changed: Array[Vector4]) -> void:
 				_cut_bodies(c.tile, changed)
 	for tile: TownTile in _world.module(&"territory").tiles.values():
 		_cut_bodies(tile, changed)
+	if _uncut and not _cutting:
+		_cut_next()
+
+
+## What was hit opens before the other bodies in the reach of the hole: each one needs a frame, and the player sees the hole at once.
+func _cut_first(at: Vector3) -> void:
+	var ball := SphereShape3D.new()
+	ball.radius = HIT_R
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.transform.origin = at
+	query.collision_mask = Site.LAYER_WORLD
+	for hit in _world.get_world_3d().direct_space_state.intersect_shape(query, 128):      # one for each face
+		var body := hit.collider as StaticBody3D
+		if body and body.has_meta("house_cut") and _uncut.find(body) != 0:
+			_uncut.erase(body)
+			_uncut.push_front(body)
 
 
 static func _reached(box: AABB, by: Array[Vector4]) -> bool:
@@ -1087,10 +1119,11 @@ func set_door(key: int, angle: float) -> void:
 			_moving.append(d)
 
 
-## The switch on the ray, or null.
+## The switch on the ray, or null. Two switches can be 13 cm apart, or back to back in one wall: it is the one nearest to the ray of
+## those that look at the eye.
 func aim_switch(from: Vector3, to: Vector3) -> Room:
 	var best: Room = null
-	var near := SWITCH_FAR
+	var near := SWITCH_R
 	var way := (to - from).normalized()
 	for house: House in houses.values():
 		if _far(house.box, from) > SWITCH_FAR:
@@ -1099,8 +1132,9 @@ func aim_switch(from: Vector3, to: Vector3) -> Room:
 			if not r.shown or not r.has_switch:
 				continue
 			var t := (r.switch_at - from).dot(way)
-			if t > 0.0 and t < near and (from + way * t).distance_to(r.switch_at) < SWITCH_R:
-				near = t
+			var off := (from + way * t).distance_to(r.switch_at)
+			if t > 0.0 and t < SWITCH_FAR and off < near and (from - r.switch_at).dot(Vector3(sin(r.switch_turn), 0, cos(r.switch_turn))) > 0.0:
+				near = off
 				best = r
 	return best
 

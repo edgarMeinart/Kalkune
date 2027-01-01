@@ -15,7 +15,7 @@ const REACH := 0.25               ## m between two places of the ground (`ground
 const LEVEL := 0.02               ## less slope than this is flat: a box stands upright
 const INSIDE := 0.03              ## m from a box to the body of its shadow
 const DEEP := 0.15                ## m of a box in the ground
-enum { STRAIGHT, CORNER, LOW, EMBRASURE }
+enum { STRAIGHT, CORNER, LOW, EMBRASURE, NEST }
 enum { WHOLE, TORN, HALF, STUMP, HEAP }
 enum { FLAT, TIED, BENT, EMPTY }  ## Sacks.SHAPES
 
@@ -28,8 +28,13 @@ const WALLS := {
 		{"id": "straight", "energy": 40.0, "sacks": 24, "height": 1.1, "legs": [[-1.0, 0.0, 1.0, 0.0]]},
 		{"id": "corner", "energy": 40.0, "sacks": 18, "height": 1.1, "legs": [[0.0, 0.0, -0.53, 0.53], [0.0, 0.0, 0.53, 0.53]]},
 		{"id": "low", "energy": 15.0, "sacks": 12, "height": 0.55, "legs": [[-1.0, 0.0, 1.0, 0.0]]},
-		{"id": "embrasure", "energy": 50.0, "sacks": 30, "height": 1.45, "legs": [[-1.0, 0.0, 1.0, 0.0]], "slot": [0.5, 0.72, 1.26]}],
+		{"id": "embrasure", "energy": 50.0, "sacks": 30, "height": 1.45, "legs": [[-1.0, 0.0, 1.0, 0.0]], "slot": [0.5, 0.72, 1.26]},
+		NEST_KIND],
 }
+## The half round of sacks with a machine gun (`nests` of data/prices.json): 8 legs of one sack, the 4 in front lower than the shoulders.
+const NEST_KIND := {"id": "nest", "energy": 60.0, "sacks": 61, "price": 20, "height": 1.46, "tops": [1.46, 1.46, 1.1, 1.1, 1.1, 1.1, 1.46, 1.46],
+	"legs": [[-1.35, 0.0, -1.247, -0.517], [-1.247, -0.517, -0.955, -0.955], [-0.955, -0.955, -0.517, -1.247], [-0.517, -1.247, 0.0, -1.35], [0.0, -1.35, 0.517, -1.247], [0.517, -1.247, 0.955, -0.955], [0.955, -0.955, 1.247, -0.517], [1.247, -0.517, 1.35, 0.0]],
+	"gun": {"id": "nsv", "w": 103, "pivot": [0.0, 1.28, -0.7], "seat": 0.95, "muzzle": 1.04, "arc": 60.0, "down": 10.0, "up": 25.0, "dmg": 95.0, "cd": 0.08, "mag": 50, "reload": 6.0, "range": 1800.0, "sand": 45.0, "heat": 2.2, "cool": 12.0, "ready": 35.0}}
 
 ## What is at one end of a piece.
 class End:
@@ -50,6 +55,19 @@ static func rows_of(kind: Dictionary) -> int:
 	return roundi((float(kind.height) - LEVEL) / ROW)
 
 
+## It is a half circle round its place: `s` is a way along the arc.
+static func is_round(kind: Dictionary) -> bool:
+	return kind.has("tops")
+
+
+## The height of a whole piece at `s`.
+static func top_of(kind: Dictionary, s: float) -> float:
+	if not is_round(kind):
+		return kind.height
+	var n: int = kind.tops.size()
+	return kind.tops[clampi(int((s / half_of(kind) + 1.0) / 2.0 * n), 0, n - 1)]
+
+
 ## The stage of a piece with this part of its health.
 static func stage_of(share: float, walls: Dictionary) -> int:
 	for i in walls.stages.size():
@@ -66,6 +84,8 @@ static func standing(kind: Dictionary, stage: int, walls: Dictionary) -> int:
 ## Half of the length of the middle line.
 static func half_of(kind: Dictionary) -> float:
 	var l: Array = kind.legs[-1]
+	if is_round(kind):
+		return Vector2(l[2] - l[0], l[3] - l[1]).length() * kind.legs.size() / 2.0
 	return Vector2(l[2] - l[0], l[3] - l[1]).length() / (2.0 if kind.legs.size() == 1 else 1.0)
 
 
@@ -73,6 +93,13 @@ static func half_of(kind: Dictionary) -> float:
 static func on_line(kind: Dictionary, s: float) -> Transform3D:
 	if kind.legs.size() == 1:
 		return Transform3D(Basis.IDENTITY, Vector3(s, 0, 0))
+	if is_round(kind):
+		var r := -float(kind.legs[0][0])
+		var half := half_of(kind)
+		var a := clampf(s / half, -1.0, 1.0) * PI / 2.0
+		var out := Transform3D(Basis(Vector3.UP, -a), Vector3(sin(a), 0, -cos(a)) * r)
+		out.origin += out.basis.x * (s - clampf(s, -half, half))
+		return out
 	if s == 0.0:
 		return Transform3D.IDENTITY
 	var l: Array = kind.legs[1 if s > 0.0 else 0]
@@ -87,6 +114,11 @@ static func _side(kind: int, row: int, rows: int, free: bool, alone: bool, right
 	var odd := row % 2 == 1
 	var top := rows - 1 - row     # 0 = the top row of a whole piece
 	match kind:
+		NEST:
+			match row:
+				6: return [[1.32, 0], [1.84, 0]]
+				7: return [[1.21, 1], [1.6, 0], [1.97, 1]]
+			return [[0.527, 0], [1.054, 0], [1.581, 0], [1.97, 1]] if odd else [[0.264, 0], [0.791, 0], [1.318, 0], [1.845, 0]]
 		CORNER:
 			if free and top == 1:
 				return [[0.41, 1]]
@@ -115,6 +147,8 @@ static func _middle(kind: int, row: int, rows: int, alone: bool) -> bool:
 			return not odd or (alone and row == rows - 1)
 		EMBRASURE:
 			return odd and row < 4
+		NEST:
+			return odd and row < 6
 		STRAIGHT when alone and row == rows - 1:
 			return false
 	return odd
@@ -279,6 +313,12 @@ static func boxes(k: int, kind: Dictionary, stand: int, ends: Array[End]) -> Arr
 	var rows := rows_of(kind)
 	var half := half_of(kind)
 	var top := float(kind.height) if stand == rows else stand * ROW + LEVEL
+	if k == NEST:
+		var round_: Array[Array] = []
+		var n: int = kind.legs.size()
+		for i in n:
+			round_.append([lerpf(-half, half, float(i) / n), lerpf(-half, half, float(i + 1) / n), 0.0, minf(top, kind.tops[i])])
+		return round_
 	var side_rows := {LOW: rows - 1}.get(k, rows - 2) as int      # of a free end of a whole piece
 	var low := minf(top, side_rows * ROW + LEVEL)
 	var out: Array[Array] = []
