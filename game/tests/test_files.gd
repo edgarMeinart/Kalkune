@@ -24,7 +24,7 @@ func test_the_files_come_in_order_and_rest_in_a_fight() -> bool:
 	var fight := [true]
 	files.fights = func() -> bool: return fight[0]
 	# asked for in the wrong order, as the modules do it
-	for title: StringName in [&"soil", &"gear", &"rigs", &"guns", &"gear", &"sounds", &"zombies", &"rigs", &"smoke", &"bodies", &"btr", &"city", &"trees"]:
+	for title: StringName in [&"soil", &"gear", &"rigs", &"guns", &"gear", &"sounds", &"zombies", &"rigs", &"bodies", &"btr", &"city", &"trees"]:
 		_take(files, title)
 	for i in 5:
 		await tree.process_frame
@@ -32,7 +32,7 @@ func test_the_files_come_in_order_and_rest_in_a_fight() -> bool:
 	t.check(not files.is_whole(), "he does not join yet")
 	files.open_line()
 	await tree.create_timer(2.0).timeout
-	t.equal(_done, [&"sounds", &"zombies", &"bodies", &"guns", &"smoke", &"trees", &"btr", &"gear", &"gear", &"city", &"rigs", &"rigs"] as Array[StringName], "what the join and the horde need, also in a fight")
+	t.equal(_done, [&"sounds", &"zombies", &"bodies", &"guns", &"trees", &"btr", &"gear", &"gear", &"city", &"rigs", &"rigs"] as Array[StringName], "what the join and the horde need, also in a fight")
 	t.check(files.is_whole(), "he joins")
 	fight[0] = false
 	await tree.create_timer(1.2).timeout

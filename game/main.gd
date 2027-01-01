@@ -6,7 +6,7 @@ const MODULES: Array[StringName] = [&"net", &"environment", &"lamps", &"audio", 
 
 ## The files of the start in the order in which the modules take them (Files.prepare). What the first picture does not show waits in the line
 ## of `Files.turn`.
-const EARLY: Array[String] = ["raw models/fx/decals.png", "raw models/fx/decals_n.png", "raw models/fx/particles.png", "raw models/fx/pits.webp", "raw models/fx/pits_n.webp",
+const EARLY: Array[String] = ["raw models/fx/decals.png", "raw models/fx/pits.webp", "raw models/fx/pits_n.webp",
 	"raw models/drive-wear.webp", "flat models/lights.glb", "raw models/town_meta.json", "raw models/detail.json", "tile parts", "tile far", "tile site",
 	"flat models/trees.glb", "raw models/anims_meta.json", "body models/chars_m.glb", "flat models/weapons.glb", "flat models/attachments.glb",
 	"flat models/c4.glb", "raw models/weapon_anims.json", "flat models/car.glb"]

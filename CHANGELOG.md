@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- Blasts, hits on each surface, smoke and the air look real: fire that tears, smoke that the fire lights, pieces that stay, deep bullet holes, splashes of rain, drops from roofs, leaves, breath in the cold. [Details](changelog/2027-01-01-blasts-and-air.md)
+
 ## 2026-12-31
 
 - Eleven new enemies come in the great siege, for all players: from a sprinter and a bog frog to a giant and a swamp witch. [Details](changelog/2026-12-31-specialists-live.md)
