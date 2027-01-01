@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- The others see a profession from far away by the clothes. Each profession has its own way with the bottle, the torch, the shovel and the tag, and a signalman deceives the commander of the horde. [Details](changelog/2027-01-01-professions-2.md)
 - A player has a profession: track walker, electrician, poacher or feldsher. Each one has a tool with charges, two specializations and a page in the record book of the menu. [Details](changelog/2027-01-01-professions.md)
 - The quiet mode: crouch, and an eye shows how near the dead are to seeing you. A bottle leads them away, the sapper shovel kills one from behind in silence, and `Tab` marks a place for the team. [Details](changelog/2027-01-01-quiet-mode.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
