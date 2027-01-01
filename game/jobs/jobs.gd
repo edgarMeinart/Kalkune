@@ -25,6 +25,7 @@ var stamps := 0
 var jobs: Dictionary[int, Array] = {}        ## player -> [profession, specialization]
 var works: Dictionary[int, Work] = {}        ## who works now, the own player too
 var things: JobThings
+var outfits := JobOutfits.new()
 var hands: JobHands
 
 var _world: World
@@ -60,6 +61,9 @@ func _load() -> void:
 	if _combat and data:
 		_combat.models.add_file("job_kit", data)
 		things.dress()
+	var players := _world.module(&"players")
+	if players:
+		await outfits.load_all(get_tree(), players.bodies)
 	Files.over(&"gear")
 
 
@@ -357,6 +361,15 @@ func _person() -> Dictionary:
 
 # ---------------------------------------------------------------- the frame
 
+## The others wear their profession.
+func _dress() -> void:
+	var players := _world.module(&"players")
+	for id: int in players.list if players else {}:
+		var actor: Actor = players.list[id].actor
+		if actor and actor.get_meta(&"job", "") != job_of(id) and outfits.dress(actor, job_of(id)):
+			actor.set_meta(&"job", job_of(id))
+
+
 func _process(delta: float) -> void:
 	if rules.is_empty() or _combat == null or _combat.trace == null:
 		_hud.rest()
@@ -370,6 +383,7 @@ func _process(delta: float) -> void:
 	if _aim_in <= 0.0:
 		_aim_in = 0.2
 		_aim = target() if _may() and not _holds else {}
+		_dress()
 	_track(delta)
 	_hud.step(_aim)
 
