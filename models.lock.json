@@ -97,6 +97,14 @@
    "sha256": "375c44bc93a5dc84f06fba830ebdd1f9fbeb7a4bd6002fc9e7fcfaeaddde4b40",
    "size": 8069048
   },
+  "life_animals.glb": {
+   "sha256": "2dc9550dc68749a6a24d824736b7baa6a52a91ac3bb5be7a7fb34b535f1b12dc",
+   "size": 3407792
+  },
+  "life_props.glb": {
+   "sha256": "857d12f7acf11cc43b114be749f089b995ea42dca495f0d26838900f9d061b6b",
+   "size": 8389936
+  },
   "lights.glb": {
    "sha256": "ca01c67bd0b4f64a415c1f844756e5cfb35f0b6c86f3d213de8c07a954e9ff31",
    "size": 2533960

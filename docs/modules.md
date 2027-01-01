@@ -32,6 +32,7 @@ tests (`game/tests/test_<name>.gd`) and its own shader file. `world.ray` is the 
 | `ambush` | `ambush.js` | The ambushes on the road; see "Ambushes and survivors". |
 | `sectors` | new | The war for the sectors as the server tells it; see "The front" below. Without data of the server it is empty, and nothing of the front shows. |
 | `battles` | new | The battles far away in light, sound, figures and smoke; see "Battles far away" below. `far_shot(from, to)` for a shot that is too far for the flame of a gun. |
+| `life` | new | The small life of the map: crows, animals, radios, bottles of gas, wells, swings, laundry, notes, smoke, televisions, leaves; see "The life of the map" below. |
 | `hud` | `hud.js`, `glyphs.js`, `siegeHud.js` | `note(parts)`, `feed(parts)`, `hint(action, parts, text)`; more below. |
 | `map` | `worldMap.js`, `mapWorker.js`, `signs.js`, HUD places of `main.js` | `place_of(at) -> String`, `address_of(house, seen) -> String`, `indoors(at) -> bool`, `show_map(on)`, `open`, `world_shown`. |
 | `menu` | `menu.js`, `start.js`, `binds.js`, `i18n.js`, `lang/` | Entry, options, keys, languages. `text(key, params) -> String`; more below. |
@@ -119,6 +120,20 @@ from `welcome.field`, the counts from `purse.bag` (`weapons.bag`). Without `welc
 - `binoculars.gd`: `up`, `busy`, `power`, `raise()`, `lower()`, `target()`, the signal `called(position)` (the artillery takes it). The acts `Glass` and `Unglass` of `Actor` show it to the others.
 - The journey itself is in `players`: `travel` and `arrive` use the camera of a death (`_start_flight`), without the body and the words of a death.
 - `blender/build_field_kit.py` of `kalkune-16` makes the models of `field_kit.glb`: `claymore`, `claymore_far` (from 8 m) and `binoculars`.
+
+## The life of the map
+
+The module `life` (`game/life/`) shows what moves and lies around the houses. `places.json` has a row for each thing: its number `i`, its kind `k`, its place `p`. `tools/life_places.mjs` finds the places with rays
+in the loaded world (`game/tests/life_survey.gd`); after it copy the file to `data/life.json` of the server.
+
+- The server owns crows, cats, dogs, radios, bottles of gas, wells and swings (README of `kalkune-16-server`, "The life of the map"): `welcome.life`, `lset`, `lused`, `luse`. Without `welcome.life` these do not show.
+- Each thing is a `LifeThing` in reach of the eye: `make()`, `change(state, from, by)`, `used(by)`, `usable(from, to)`. A new kind is one file and one row of `KINDS` in `life.gd`.
+- `life_models.gd` reads `life_props.glb` and `life_animals.glb` (`blender/build_life_props.py`, `build_life_animals.py` of `kalkune-16`) in the turn `life` of `Files.REST`. An animal has no skeleton: each pose
+  is a mesh, and `flock.gd` and `runner.gd` show the next one. All have the shader of `Lit`, so they need no new program.
+- `laundry.gd`: a net of 4 x 5 points for each cloth; the points are the bones of its mesh.
+- `life_screens.gd` lights a television where `Ambience` plays one; `windows.gdshaderinc` does it for the far houses. `Lamps.worn` lets some street lamps drop out, the same ones on each page.
+- Notes: `NOTES` of the tool says which text of `menu/lang/life.json` lies where; what a player found is in `Prefs` (`kalkune.notes`).
+- `tools/life.mjs --binary <k16-server>` plays all of it in a window and takes pictures.
 
 ## The squads of the strongpoints
 

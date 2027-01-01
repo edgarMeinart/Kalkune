@@ -716,8 +716,10 @@ func _light_lamps(delta: float, eye: Vector3) -> void:
 	_lamp_time -= delta      # a dip of the lamps (`lamps.dipped`) sets it to 0
 	if _lamp_time > 0.0:
 		return
-	_lamp_time = 0.25
+	_lamp_time = 0.11      # a worn lamp drops out for a tenth of a second
 	var lamps := _world.module(&"lamps")
+	var net := _world.module(&"net")
+	var time: float = net.server_time() if net else 0.0
 	var hour := fposmod(clock(), 24.0)
 	var on := night() if hour >= 16.6667 or hour < 7.3333 else 0.0
 	var near: Array[Array] = []
@@ -737,7 +739,7 @@ func _light_lamps(delta: float, eye: Vector3) -> void:
 		if light.visible:
 			light.position = near[i][1][0]
 			light.light_color = near[i][1][1]
-			light.light_energy = 30.0 / PI * on * clampf((end - near[i][0]) / LAMP_FADE, 0.0, 1.0) * (lamps.dim(light.position) if lamps else 1.0)
+			light.light_energy = 30.0 / PI * on * clampf((end - near[i][0]) / LAMP_FADE, 0.0, 1.0) * (lamps.dim(light.position) * lamps.worn(light.position, time) if lamps else 1.0)
 
 
 # ---------------------------------------------------------------- what the other modules ask
